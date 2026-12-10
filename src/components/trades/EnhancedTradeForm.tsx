@@ -455,8 +455,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
             {/* Instrument Selector */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-1 h-4 bg-indigo-500 rounded-full" />
-                <h2 className="text-base font-bold text-gray-950 dark:text-white uppercase tracking-wider">Instrument</h2>
+                <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Instrument</h2>
               </div>
               <input
                 type="text"
@@ -475,7 +474,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                     onClick={() => handleChange('symbol', s.name)}
                     className={`group relative px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 border ${
                       formData.symbol === s.name
-                        ? 'bg-indigo-500/20 text-indigo-700 dark:text-white border-indigo-500/40 shadow-lg scale-[1.02]'
+                        ? 'bg-indigo-500/20 text-indigo-700 dark:text-white border-indigo-500/40 '
                         : 'bg-white dark:bg-[var(--surface-1)] text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] border-black/5 dark:border-white/[0.04] hover:border-black/15 dark:hover:border-white/[0.1]'
                     }`}
                   >
@@ -488,8 +487,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
             {/* Trading Account */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-1 h-4 bg-indigo-500 rounded-full" />
-                <h2 className="text-base font-bold text-gray-950 dark:text-white uppercase tracking-wider">Trading account</h2>
+                <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Trading account</h2>
               </div>
               <select
                 value={formData.account_id || ''}
@@ -508,8 +506,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
             {/* Direction */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-1 h-4 bg-indigo-500 rounded-full" />
-                <h2 className="text-base font-bold text-gray-950 dark:text-white uppercase tracking-wider">Direction</h2>
+                <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Direction</h2>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <button
@@ -524,7 +521,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   {formData.type === 'Long' && <div className="absolute inset-0 bg-emerald-500/10" />}
                   <span className="relative flex items-center justify-center gap-2.5">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 15l7-7 7 7"/></svg>
-                    BUY / LONG
+                    Buy / Long
                   </span>
                 </button>
                 <button
@@ -539,7 +536,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   {formData.type === 'Short' && <div className="absolute inset-0 bg-red-500/10" />}
                   <span className="relative flex items-center justify-center gap-2.5">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7"/></svg>
-                    SELL / SHORT
+                    Sell / Short
                   </span>
                 </button>
               </div>
@@ -579,7 +576,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   <div>
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-1 h-4 bg-gray-500 rounded-full" />
-                      <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Screenshot</h2>
+                      <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Screenshot</h2>
                     </div>
                     {screenshotPreview ? (
                       <div className="relative rounded-xl overflow-hidden border border-black/10 dark:border-white/[0.08]">
@@ -620,7 +617,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                           <button
                             type="button"
                             onClick={() => setScreenshotTab('upload')}
-                            className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                            className={`flex-1 py-2.5 text-[13px] font-semibold transition-colors ${
                               screenshotTab === 'upload'
                                 ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-500'
                                 : 'text-gray-500 hover:text-gray-800'
@@ -631,7 +628,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                           <button
                             type="button"
                             onClick={() => setScreenshotTab('embed')}
-                            className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                            className={`flex-1 py-2.5 text-[13px] font-semibold transition-colors ${
                               screenshotTab === 'embed'
                                 ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-500'
                                 : 'text-gray-500 hover:text-gray-800'
@@ -711,11 +708,11 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   <div>
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-1 h-4 bg-gray-500 rounded-full" />
-                      <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Parameters</h2>
+                      <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Parameters</h2>
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       <div className="bg-white dark:bg-[var(--surface-1)] rounded-xl border border-black/10 dark:border-white/[0.06] p-4">
-                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Stop loss</label>
+                        <label className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1.5">Stop loss</label>
                         <input
                           type="number"
                           step="any"
@@ -727,7 +724,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                         {errors.stop_loss && <p className="text-[11px] text-red-500 mt-1">{errors.stop_loss}</p>}
                       </div>
                       <div className="bg-white dark:bg-[var(--surface-1)] rounded-xl border border-black/10 dark:border-white/[0.06] p-4">
-                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Take profit</label>
+                        <label className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1.5">Take profit</label>
                         <input
                           type="number"
                           step="any"
@@ -739,7 +736,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                         {errors.take_profit && <p className="text-[11px] text-red-500 mt-1">{errors.take_profit}</p>}
                       </div>
                       <div className="bg-white dark:bg-[var(--surface-1)] rounded-xl border border-black/10 dark:border-white/[0.06] p-4">
-                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Commission</label>
+                        <label className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1.5">Commission</label>
                         <input
                           type="number"
                           step="any"
@@ -756,7 +753,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   <div>
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-1 h-4 bg-gray-500 rounded-full" />
-                      <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Notes</h2>
+                      <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Notes</h2>
                     </div>
                     <textarea
                       value={formData.notes || ''}
@@ -788,8 +785,8 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                 <div className="p-7">
                   {/* Header */}
                   <div className="flex items-center justify-between mb-6">
-                    <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Trade ticket</div>
-                    <div className={`px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider ${
+                    <div className="text-[13px] font-medium text-[var(--fg-muted)]">Trade ticket</div>
+                    <div className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
                       formData.type === 'Long'
                         ? `${getPLColorClasses(1, colorblindMode).bg15} ${getPLColorClasses(1, colorblindMode).text}`
                         : `${getPLColorClasses(-1, colorblindMode).bg15} ${getPLColorClasses(-1, colorblindMode).text}`
@@ -800,7 +797,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
 
                   {/* Symbol */}
                   <div className="mb-6">
-                    <div className="text-3xl font-black tracking-tight" style={{ color: 'var(--foreground)' }}>
+                    <div className="text-3xl font-bold tracking-tight" style={{ color: 'var(--foreground)' }}>
                       {formData.symbol || <span className="text-[var(--fg-subtle)]">---</span>}
                     </div>
                     {formData.symbol && (
@@ -813,32 +810,32 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   {/* Price Details */}
                   <div className="grid grid-cols-2 gap-4 mb-6">
                     <div>
-                      <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Entry</div>
+                      <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Entry</div>
                       <div className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>
                         {formatPreviewNumber(formData.entry_price, isForexPair(formData.symbol || '') ? 5 : 2)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Exit</div>
+                      <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Exit</div>
                       <div className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>
                         {formatPreviewNumber(formData.exit_price, isForexPair(formData.symbol || '') ? 5 : 2)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">{isForex ? 'Lot Size' : 'Quantity'}</div>
+                      <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">{isForex ? 'Lot size' : 'Quantity'}</div>
                       <div className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>
                         {isForex ? formatPreviewNumber(formData.lots, 2) : formatPreviewNumber(formData.quantity, 2)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Pips / Points</div>
+                      <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Pips / points</div>
                       <div className={`text-lg font-bold ${getPLColorClasses(Number(displayPips) || 0, colorblindMode).text}`}>
                         {(Number(displayPips) || 0) >= 0 ? '+' : ''}{(Number(displayPips) || 0).toFixed(1)}
                       </div>
                     </div>
                     {initialTrade?.r_multiple !== undefined && initialTrade?.r_multiple !== null && !isNaN(Number(initialTrade.r_multiple)) && (
                       <div className="col-span-2 mt-1 border-t border-black/[0.05] dark:border-white/[0.04] pt-2 flex justify-between items-center">
-                        <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">R-Multiple</span>
+                        <span className="text-[13px] font-medium text-[var(--fg-muted)]">R-Multiple</span>
                         <span className={`text-sm font-bold ${getPLColorClasses(Number(initialTrade.r_multiple), colorblindMode).text}`}>
                           {Number(initialTrade.r_multiple) > 0 ? '+' : ''}{Number(initialTrade.r_multiple).toFixed(2)}R
                         </span>
@@ -852,8 +849,8 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                       ? `${getPLColorClasses(Number(pnl), colorblindMode).bg10} ${getPLColorClasses(Number(pnl), colorblindMode).border30}`
                       : 'bg-black/[0.01] dark:bg-white/[0.02] border-black/[0.04] dark:border-white/[0.04]'
                   }`}>
-                    <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
-                      Profit / Loss
+                    <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-2">
+                      Profit / loss
                     </div>
                     <AnimatePresence mode="wait">
                       <motion.div
@@ -861,11 +858,10 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
-                        className={`text-5xl font-black tracking-tight ${
+                        className={`text-5xl font-bold tracking-tight tabular-nums ${
                           pnl !== null && !isNaN(Number(pnl)) ? getPLColorClasses(Number(pnl), colorblindMode).text : 'text-[var(--fg-subtle)]'
                         }`}
-                        style={pnl !== null && !isNaN(Number(pnl)) ? { textShadow: `0 0 30px ${getPLColorClasses(Number(pnl), colorblindMode).hexShadow}` } : {}}
-                      >
+                                              >
                         {pnl !== null && !isNaN(Number(pnl)) ? `${Number(pnl) >= 0 ? '+' : ''}$${Math.abs(Number(pnl)).toFixed(2)}` : '$0.00'}
                       </motion.div>
                     </AnimatePresence>
@@ -895,7 +891,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
 
                   {/* Emotion Preview */}
                   {formData.emotional_state && (
-                    <div className="text-center mb-6 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-widest font-bold">
+                    <div className="text-center mb-6 text-[13px] text-[var(--fg-muted)] font-medium">
                       Feeling {formData.emotional_state}
                     </div>
                   )}
@@ -904,12 +900,12 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-4.5 rounded-xl font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base hover:-translate-y-0.5"
+                    className="w-full py-3.5 rounded-xl font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base"
                   >
                     {isSubmitting ? (
                       <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Saving...</>
                     ) : (
-                      <><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>{isEditing ? 'Save Changes' : 'Log Trade'}</>
+                      <><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" /></svg>{isEditing ? 'Save changes' : 'Log trade'}</>
                     )}
                   </button>
 

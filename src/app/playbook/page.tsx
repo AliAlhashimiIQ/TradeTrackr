@@ -14,21 +14,13 @@ import { PlaybookSkeleton } from '@/components/ui/SkeletonLoader';
 import { 
   BookOpen, 
   Plus, 
-  Target, 
   Trash2, 
   Save, 
-  TrendingUp, 
-  TrendingDown, 
-  Layers, 
-  ShieldCheck, 
-  BarChart3, 
-  Clock, 
   X, 
   ArrowUpRight, 
   CheckCircle2, 
   Sparkles,
-  AlertTriangle,
-  FileText
+  AlertTriangle
 } from 'lucide-react';
 
 interface StrategyTag {
@@ -404,11 +396,11 @@ export default function PlaybookPage() {
           {/* Left Strategy Catalog (4 cols) */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Playbook catalog
+              <span className="text-[13px] font-medium text-[var(--fg-muted)]">
+                Your setups
               </span>
-              <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
-                {tags.length} Models
+              <span className="text-[13px] tabular-nums text-[var(--fg-subtle)]">
+                {tags.length}
               </span>
             </div>
 
@@ -497,15 +489,15 @@ export default function PlaybookPage() {
                   <div className="flex items-center gap-2.5 self-end sm:self-center">
                     <button
                       onClick={() => setShowDeleteConfirm(true)}
-                      className="text-xs font-bold text-rose-600 hover:text-rose-700 dark:text-rose-400 px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/20 rounded-xl transition-all active:scale-95"
+                      className="text-[13px] font-medium text-[var(--fg-muted)] hover:text-loss-600 dark:hover:text-loss-400 px-3 py-2 rounded-lg hover:bg-loss-500/10 transition-colors"
                     >
-                      Delete playbook
+                      Delete setup
                     </button>
                     
                     <button
                       onClick={handleSaveStrategy}
                       disabled={isSaving}
-                      className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-md active:scale-95"
+                      className="px-4 py-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-semibold rounded-lg text-[13px] transition-colors flex items-center gap-1.5"
                     >
                       {isSaving ? (
                         <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -521,43 +513,35 @@ export default function PlaybookPage() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {[
                     {
-                      label: 'Net Realized Profit',
+                      label: 'Net profit',
                       value: formatCurrency(activeStats.totalPnL),
-                      color: activeStats.totalPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400',
-                      icon: activeStats.totalPnL >= 0 ? TrendingUp : TrendingDown,
+                      color: activeStats.totalPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                     },
                     {
-                      label: 'Win Rate',
+                      label: 'Win rate',
                       value: `${activeStats.winRate.toFixed(1)}%`,
-                      color: activeStats.winRate >= 50 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-600 dark:text-rose-400',
-                      icon: Target,
+                      color: 'text-[var(--foreground)]'
                     },
                     {
-                      label: 'Profit Factor',
+                      label: 'Profit factor',
                       value: activeStats.profitFactor.toFixed(2),
-                      color: activeStats.profitFactor >= 1.5 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white',
-                      icon: BarChart3,
+                      color: 'text-[var(--foreground)]'
                     },
                     {
-                      label: 'Expectancy / Trade',
+                      label: 'Expectancy per trade',
                       value: formatCurrency(activeStats.expectancy),
-                      color: activeStats.expectancy >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400',
-                      icon: Clock,
+                      color: activeStats.expectancy >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                     },
                   ].map((stat, i) => {
-                    const Icon = stat.icon;
                     return (
                       <div 
                         key={i}
-                        className="p-4 rounded-2xl border border-slate-200/80 dark:border-white/[0.04] bg-slate-50/70 dark:bg-white/[0.02] shadow-sm flex flex-col justify-between"
+                        className="px-4 py-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] flex flex-col gap-1"
                       >
-                        <div className="flex items-center justify-between text-slate-400 mb-1">
-                          <span className="text-[11px] font-black uppercase tracking-wider">
-                            {stat.label}
-                          </span>
-                          <Icon className="w-3.5 h-3.5" />
-                        </div>
-                        <span className={`text-xl font-black font-mono tracking-tight ${stat.color}`}>
+                        <span className="text-[13px] font-medium text-[var(--fg-muted)]">
+                          {stat.label}
+                        </span>
+                        <span className={`text-2xl font-semibold tabular-nums tracking-tight ${stat.color}`}>
                           {stat.value}
                         </span>
                       </div>
@@ -569,14 +553,13 @@ export default function PlaybookPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                   
                   {/* Setup Rules & Entry Criteria Checklist */}
-                  <div className="p-5 rounded-3xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3.5">
+                  <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3.5">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-indigo-500" />
-                        Setup Rules &amp; Entry Checklist
+                      <h3 className="text-[15px] font-semibold text-[var(--foreground)]">
+                        Entry checklist
                       </h3>
-                      <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
-                        {rulesList.length} Rules
+                      <span className="text-[13px] tabular-nums text-[var(--fg-subtle)]">
+                        {rulesList.length} {rulesList.length === 1 ? 'rule' : 'rules'}
                       </span>
                     </div>
 
@@ -589,7 +572,7 @@ export default function PlaybookPage() {
                         rulesList.map((rule, idx) => (
                           <div 
                             key={idx}
-                            className="flex justify-between items-center p-3 rounded-2xl bg-white dark:bg-[#121524] border border-slate-200/80 dark:border-white/[0.06] shadow-sm group"
+                            className="flex justify-between items-center p-3 rounded-lg bg-white dark:bg-[var(--surface-1)] border border-[var(--card-border)] group"
                           >
                             <div className="flex items-center gap-2.5 min-w-0 pr-2">
                               <span className="w-5 h-5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-[11px] font-mono font-black shrink-0">
@@ -633,17 +616,16 @@ export default function PlaybookPage() {
                   </div>
 
                   {/* Strategy Description Specification */}
-                  <div className="p-5 rounded-3xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
-                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-indigo-500" />
-                      Strategy Specification &amp; Logic
+                  <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
+                    <h3 className="text-[15px] font-semibold text-[var(--foreground)]">
+                      How the setup works
                     </h3>
                     <textarea
                       value={description}
                       onChange={e => setDescription(e.target.value)}
-                      placeholder="Document setup logic, timeframe parameters, invalidation points, and target criteria..."
+                      placeholder="Timeframe, where you enter, where the idea is wrong, where you take profit"
                       rows={9}
-                      className="w-full bg-white dark:bg-[#121524] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 leading-relaxed shadow-inner"
+                      className="w-full bg-white dark:bg-[var(--surface-1)] border border-[var(--card-border)] rounded-xl p-4 text-sm text-[var(--foreground)] placeholder-ink-400 dark:placeholder-ink-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 leading-relaxed"
                     />
                   </div>
                 </div>
@@ -651,13 +633,12 @@ export default function PlaybookPage() {
                 {/* Strategy Trades Execution Table */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-indigo-500" />
-                      Strategy Executions ({activeStats.tradesList.length})
+                    <h3 className="text-[15px] font-semibold text-[var(--foreground)]">
+                      Trades on this setup <span className="font-normal text-[var(--fg-subtle)] tabular-nums">{activeStats.tradesList.length}</span>
                     </h3>
                   </div>
 
-                  <div className="border border-slate-200/80 dark:border-white/[0.06] rounded-3xl overflow-hidden bg-white dark:bg-[#0c0f1d] shadow-sm">
+                  <div className="border border-slate-200/80 dark:border-white/[0.06] rounded-xl overflow-hidden bg-white dark:bg-[var(--surface-1)]">
                     {activeStats.tradesList.length === 0 ? (
                       <div className="text-center py-10 text-xs text-slate-400 italic">
                         No trades tagged with this strategy yet.

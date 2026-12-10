@@ -1225,3 +1225,11 @@
 
 /* Chart legends: colored swatch, neutral readable label */
 .recharts-legend-item-text { color: var(--fg-muted) !important; }
+
+/* Bare inputs: when the wrapper draws the field, the input draws nothing. */
+:root:not(.dark) input.bg-transparent,
+:root:not(.dark) textarea.bg-transparent {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}

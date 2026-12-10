@@ -51,7 +51,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
       <div>
         <div className="flex items-center gap-2 mb-3">
           <div className="w-1 h-4 bg-gray-500 rounded-full" />
-          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Mood</h2>
+          <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Mood</h2>
         </div>
         <div className="flex gap-2">
           {EMOTIONS.map(e => (
@@ -74,8 +74,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
       {/* Primary Strategy */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-1 h-4 bg-indigo-500 rounded-full" />
-          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Primary strategy</h2>
+          <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Primary strategy</h2>
         </div>
         <div className="flex gap-2">
           <select
@@ -130,7 +129,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
         {strategyRules.length > 0 && (
           <div className="mt-3.5 p-4 bg-gray-50 dark:bg-[#07080e] border border-black/[0.04] dark:border-white/[0.04] rounded-2xl space-y-3">
             <div className="flex items-center justify-between border-b border-black/[0.04] dark:border-white/[0.04] pb-2">
-              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">
+              <span className="text-[13px] font-semibold text-[var(--foreground)]">
                 Strategy entry checklist
               </span>
               <span className="text-[11px] text-gray-500 font-medium">
@@ -173,7 +172,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
       <div>
         <div className="flex items-center gap-2 mb-3">
           <div className="w-1 h-4 bg-gray-500 rounded-full" />
-          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Strategy tags</h2>
+          <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Strategy tags</h2>
         </div>
         <div className="flex flex-wrap gap-1.5 mb-2">
           {PRESET_TAGS.map(tag => (
@@ -228,7 +227,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
       <div>
         <div className="flex items-center gap-2 mb-3">
           <div className="w-1 h-4 bg-red-600 rounded-full" />
-          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Mistakes logged</h2>
+          <h2 className="text-[15px] font-semibold text-[var(--foreground)]">Mistakes logged</h2>
         </div>
         <div className="flex flex-wrap gap-1.5 mb-2">
           {PRESET_MISTAKES.map(m => (

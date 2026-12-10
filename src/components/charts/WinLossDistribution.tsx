@@ -216,7 +216,7 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
     <div className="w-full bg-white dark:bg-[var(--surface-2)] border border-slate-200 dark:border-white/[0.05] rounded-2xl p-5 shadow-sm">
       <div className="flex justify-between items-center mb-4">
         <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-          Win/Loss Distribution
+          Win and loss sizes
         </div>
         {isClient && (
           <div className="flex items-center space-x-4">
@@ -236,7 +236,7 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
       {/* Stats summary */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
-          <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Win rate</div>
+          <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Win rate</div>
           <div className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-baseline gap-1.5">
             {formattedStats.winRate}
             <span className="text-[11px] text-slate-500 dark:text-gray-500 font-semibold font-mono">
@@ -245,18 +245,18 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
           </div>
         </div>
         <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
-          <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Risk/Reward</div>
+          <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Reward : risk</div>
           <div className={`text-base font-bold ${Number(formattedStats.riskRewardRatio) >= 1 ? 'text-emerald-600 dark:text-green-400' : 'text-rose-600 dark:text-red-400'}`}>
             {formattedStats.riskRewardRatio}
           </div>
         </div>
         <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex justify-between gap-2">
           <div>
-            <div className="text-[11px] font-bold text-emerald-600 dark:text-green-400 uppercase tracking-wider mb-0.5">Avg win</div>
+            <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-0.5">Avg win</div>
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{formattedStats.averageWin}</div>
           </div>
           <div>
-            <div className="text-[11px] font-bold text-rose-600 dark:text-red-400 uppercase tracking-wider mb-0.5">Avg loss</div>
+            <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-0.5">Avg loss</div>
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{formattedStats.averageLoss}</div>
           </div>
         </div>

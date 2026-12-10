@@ -443,7 +443,7 @@ export default function AnalyticsPage() {
             {/* Export Button */}
             <button 
               onClick={() => setShowExportModal(true)}
-              className="flex items-center px-4 py-2.5 bg-white text-slate-950 hover:bg-slate-100 rounded-xl text-sm font-semibold transition-all duration-150 shadow-md"
+              className="flex items-center px-4 py-2.5 bg-[var(--card-bg)] text-[var(--foreground)] border border-[var(--card-border)] hover:bg-[var(--surface-3)] rounded-xl text-sm font-semibold transition-colors duration-150"
             >
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -575,19 +575,19 @@ export default function AnalyticsPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
               <div className={`${subPanelClass} px-4 py-3 min-w-[180px]`}>
-                <div className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Edge</div>
+                <div className="text-[13px] font-medium text-[var(--fg-muted)]">Edge</div>
                 <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">
                   {bestStrategy ? `${bestStrategy.strategy} (${bestStrategy.winRate.toFixed(0)}% WR)` : 'No strategy edge yet'}
                 </div>
               </div>
               <div className={`${subPanelClass} px-4 py-3 min-w-[180px]`}>
-                <div className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Main leak</div>
+                <div className="text-[13px] font-medium text-[var(--fg-muted)]">Main leak</div>
                 <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">
                   {largestLeak?.mistakes?.[0] || 'No logged mistake leak yet'}
                 </div>
               </div>
               <div className={`${subPanelClass} px-4 py-3 min-w-[180px]`}>
-                <div className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Focus this week</div>
+                <div className="text-[13px] font-medium text-[var(--fg-muted)]">Focus this week</div>
                 <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">
                   {metrics ? `Protect DD below ${Math.max(6, Math.round(metrics.maxDrawdownPercent || 0))}%` : 'Add more trades for focus'}
                 </div>
@@ -604,11 +604,11 @@ export default function AnalyticsPage() {
             onClick={() => setActiveTab('overview')}
             className={`px-4 py-2 text-sm font-bold rounded-xl transition-all duration-150 flex items-center gap-2 ${
               activeTab === 'overview'
-                ? 'bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm border border-slate-200 dark:border-transparent'
+                ? 'bg-white dark:bg-[var(--surface-3)] text-[var(--foreground)] shadow-sm border border-slate-200 dark:border-[var(--card-border)]'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-[var(--surface-3)]'
             }`}
           >
-            <svg className={`w-4 h-4 ${activeTab === 'overview' ? 'text-indigo-600 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-4 h-4 ${activeTab === 'overview' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
             Overview
@@ -619,11 +619,11 @@ export default function AnalyticsPage() {
             onClick={() => setActiveTab('breakdown')}
             className={`px-4 py-2 text-sm font-bold rounded-xl transition-all duration-150 flex items-center gap-2 ${
               activeTab === 'breakdown'
-                ? 'bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm border border-slate-200 dark:border-transparent'
+                ? 'bg-white dark:bg-[var(--surface-3)] text-[var(--foreground)] shadow-sm border border-slate-200 dark:border-[var(--card-border)]'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-[var(--surface-3)]'
             }`}
           >
-            <svg className={`w-4 h-4 ${activeTab === 'breakdown' ? 'text-indigo-600 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className={`w-4 h-4 ${activeTab === 'breakdown' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
             Detailed breakdown
@@ -641,7 +641,7 @@ export default function AnalyticsPage() {
             <svg className={`w-4 h-4 ${activeTab === 'mistakes' ? 'text-rose-600 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            Cost of Mistakes
+            Cost of mistakes
           </button>
           <button
             role="tab"
@@ -649,14 +649,14 @@ export default function AnalyticsPage() {
             onClick={() => setActiveTab('propfirm')}
             className={`px-4 py-2 text-sm font-bold rounded-xl transition-all duration-150 flex items-center gap-1.5 ${
               activeTab === 'propfirm'
-                ? 'bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm border border-slate-200 dark:border-transparent'
+                ? 'bg-white dark:bg-[var(--surface-3)] text-[var(--foreground)] shadow-sm border border-slate-200 dark:border-[var(--card-border)]'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-[var(--surface-3)]'
             }`}
           >
-            <svg className={`w-4 h-4 ${activeTab === 'propfirm' ? 'text-indigo-600 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className={`w-4 h-4 ${activeTab === 'propfirm' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34M12 2a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
             </svg>
-            Prop Firm
+            Prop firm
             {challengeStatus && !challengeStatus.isViolated && (
               <span className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
             )}
@@ -780,7 +780,7 @@ export default function AnalyticsPage() {
                   {strategyData.length > 0 ? (
                     <>
                       <div className="flex justify-between text-xs font-medium text-[var(--fg-subtle)]">
-                        <span className="truncate max-w-[70%]">{strategyData[0].strategy} Win Rate</span>
+                        <span className="truncate max-w-[70%]">{strategyData[0].strategy} win rate</span>
                         <span>{strategyData[0].winRate.toFixed(0)}%</span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-[var(--surface-3)] overflow-hidden flex">
@@ -791,7 +791,7 @@ export default function AnalyticsPage() {
                       </div>
                       <div className="flex justify-between text-xs font-semibold">
                         <span className="text-slate-500 dark:text-slate-400">Top strategy</span>
-                        <span className="text-indigo-600 dark:text-indigo-400 font-mono font-bold">{formatCurrency(strategyData[0].pnL)} P&L</span>
+                        <span className="text-[var(--foreground)] font-semibold tabular-nums">{formatCurrency(strategyData[0].pnL)} P&L</span>
                       </div>
                     </>
                   ) : (
@@ -843,15 +843,15 @@ export default function AnalyticsPage() {
             {/* Advanced Stats Strip */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
               {[
-                { label: 'Sharpe Ratio', value: loading ? '-' : (metrics?.sharpeRatio?.toFixed(2) ?? '—'), desc: 'Risk-adjusted return', color: 'text-blue-600 dark:text-blue-400' },
-                { label: 'Sortino Ratio', value: loading ? '-' : (metrics?.sortinoRatio?.toFixed(2) ?? '—'), desc: 'Downside risk only', color: 'text-violet-600 dark:text-violet-400' },
-                { label: 'Expected Value', value: loading ? '-' : formatCurrency(metrics?.expectedValue ?? 0), desc: 'Per trade on average', color: (metrics?.expectedValue ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' },
-                { label: 'Largest Win', value: loading ? '-' : formatCurrency(metrics?.largestWin ?? 0), desc: `Largest loss: ${loading ? '-' : formatCurrency(Math.abs(metrics?.largestLoss ?? 0))}`, color: 'text-emerald-600 dark:text-emerald-400' },
+                { label: 'Sharpe ratio', value: loading ? '-' : (metrics?.sharpeRatio?.toFixed(2) ?? '—'), desc: 'Return per unit of total risk', color: 'text-[var(--foreground)]' },
+                { label: 'Sortino ratio', value: loading ? '-' : (metrics?.sortinoRatio?.toFixed(2) ?? '—'), desc: 'Return per unit of downside risk', color: 'text-[var(--foreground)]' },
+                { label: 'Expected value', value: loading ? '-' : formatCurrency(metrics?.expectedValue ?? 0), desc: 'Per trade on average', color: (metrics?.expectedValue ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' },
+                { label: 'Largest win', value: loading ? '-' : formatCurrency(metrics?.largestWin ?? 0), desc: `Largest loss: ${loading ? '-' : formatCurrency(Math.abs(metrics?.largestLoss ?? 0))}`, color: 'text-emerald-600 dark:text-emerald-400' },
               ].map((s, i) => (
-                <div key={i} className={`${subPanelClass} p-4 hover:scale-[1.01] transition-transform duration-200 relative overflow-hidden shadow-sm`}>
-                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">{s.label}</div>
-                  <div className={`text-xl font-black font-mono mt-1 ${s.color}`}>{s.value}</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{s.desc}</div>
+                <div key={i} className={`${subPanelClass} p-4`}>
+                  <div className="text-[13px] font-medium text-[var(--fg-muted)]">{s.label}</div>
+                  <div className={`text-2xl font-semibold tabular-nums tracking-tight mt-1 ${s.color}`}>{s.value}</div>
+                  <div className="text-xs text-[var(--fg-subtle)] mt-0.5">{s.desc}</div>
                 </div>
               ))}
             </div>
@@ -921,7 +921,7 @@ export default function AnalyticsPage() {
               <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
                 <div className="flex justify-between items-center mb-4">
                   <div>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Cost of Mistakes</h2>
+                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Cost of mistakes</h2>
                     <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Total P&L lost to specific bad habits</p>
                   </div>
                   <div className="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold px-2 py-1 rounded border border-rose-200 dark:border-rose-500/20 uppercase tracking-wider">
@@ -1034,11 +1034,11 @@ export default function AnalyticsPage() {
                       Your best trading occurs during market hours, especially in the morning session.
                     </p>
                     <div className="bg-rose-50 dark:bg-rose-500/5 rounded-xl p-3.5 border border-rose-200 dark:border-rose-500/15 shadow-sm">
-                      <p className="text-rose-600 dark:text-rose-400 text-xs font-bold mb-1 uppercase tracking-wider">Top Mistake to Fix:</p>
+                      <p className="text-loss-600 dark:text-loss-400 text-[13px] font-semibold mb-1">Top mistake to fix</p>
                       <p className="text-slate-600 dark:text-slate-300 text-xs italic leading-relaxed">
                         {filteredTrades.some(t => t.mistakes?.length) 
-                          ? "Check the 'Cost of Mistakes' chart above. Eliminating your #1 mistake could increase your bottom line significantly."
-                          : "Start logging mistakes in your trades to unlock powerful 'Cost of Mistakes' analytics."}
+                          ? "The cost of mistakes chart above shows what your top mistake took from you. Fix that one first."
+                          : "Tag mistakes on your trades and this section will show what each one costs you."}
                       </p>
                     </div>
                   </div>
@@ -1053,14 +1053,14 @@ export default function AnalyticsPage() {
             {/* Summary bar */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               {[
-                { label: 'Trades with Mistakes', value: filteredTrades.filter(t => t.mistakes?.length).length.toString(), color: 'text-rose-600 dark:text-rose-400' },
-                { label: 'Clean Trades', value: filteredTrades.filter(t => !t.mistakes?.length).length.toString(), color: 'text-emerald-600 dark:text-emerald-400' },
-                { label: 'Psychology Score', value: filteredTrades.length ? `${Math.round((filteredTrades.filter(t => !t.mistakes?.length).length / filteredTrades.length) * 100)}%` : '—', color: 'text-indigo-600 dark:text-indigo-400' },
-                { label: 'Unique Mistake Types', value: [...new Set(filteredTrades.flatMap(t => t.mistakes || []))].length.toString(), color: 'text-amber-600 dark:text-amber-400' },
+                { label: 'Trades with mistakes', value: filteredTrades.filter(t => t.mistakes?.length).length.toString(), color: 'text-rose-600 dark:text-rose-400' },
+                { label: 'Clean trades', value: filteredTrades.filter(t => !t.mistakes?.length).length.toString(), color: 'text-emerald-600 dark:text-emerald-400' },
+                { label: 'Discipline score', value: filteredTrades.length ? `${Math.round((filteredTrades.filter(t => !t.mistakes?.length).length / filteredTrades.length) * 100)}%` : '—', color: 'text-[var(--foreground)]' },
+                { label: 'Mistake types', value: [...new Set(filteredTrades.flatMap(t => t.mistakes || []))].length.toString(), color: 'text-[var(--foreground)]' },
               ].map((s, i) => (
-                <div key={i} className={`${subPanelClass} p-4 hover:scale-[1.01] transition-transform duration-200 relative overflow-hidden shadow-sm`}>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider mb-1">{s.label}</div>
-                  <div className={`text-3xl font-black font-mono ${s.color}`}>{s.value}</div>
+                <div key={i} className={`${subPanelClass} p-4`}>
+                  <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">{s.label}</div>
+                  <div className={`text-3xl font-semibold tabular-nums tracking-tight ${s.color}`}>{s.value}</div>
                 </div>
               ))}
             </div>

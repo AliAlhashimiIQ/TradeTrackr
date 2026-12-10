@@ -6,26 +6,7 @@ import { toast } from 'react-hot-toast';
 import { supabase } from '@/lib/supabaseClient';
 import { useAuth } from '@/hooks/useAuth';
 import { JournalSkeleton } from '@/components/ui/SkeletonLoader';
-import { 
-  Sun, 
-  Moon, 
-  TrendingUp, 
-  TrendingDown, 
-  Activity, 
-  Star, 
-  CheckCircle2, 
-  Plus, 
-  Trash2, 
-  Target, 
-  Layers, 
-  Calendar, 
-  Zap, 
-  ShieldCheck, 
-  Save, 
-  Sparkles,
-  Link2,
-  AlertCircle
-} from 'lucide-react';
+import { Sun, Moon, TrendingUp, TrendingDown, Activity, Star, Plus, Trash2, Calendar, Save, Link2 } from 'lucide-react';
 
 export interface JournalEntry {
   id?: string;
@@ -243,12 +224,12 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
         {/* Trade & P&L Summary Micro-Pill */}
         <div className="flex items-center gap-3 bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] px-4 py-2.5 rounded-2xl text-xs font-mono self-start lg:self-center shadow-sm">
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400 dark:text-slate-500 uppercase font-bold text-[11px]">Trades</span>
+            <span className="text-[var(--fg-muted)] font-medium text-xs">Trades</span>
             <span className="text-slate-900 dark:text-white font-black text-sm">{tradesCount}</span>
           </div>
           <div className="h-4 w-px bg-slate-200 dark:bg-white/10" />
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400 dark:text-slate-500 uppercase font-bold text-[11px]">Net P&amp;L</span>
+            <span className="text-[var(--fg-muted)] font-medium text-xs">Net P&amp;L</span>
             <span className={`font-black text-sm ${netPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {netPnL >= 0 ? '+' : ''}${netPnL.toFixed(2)}
             </span>
@@ -286,18 +267,16 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           </button>
         </div>
 
-        {/* Readiness Pill */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-slate-400 dark:text-slate-500">Plan filled in:</span>
-          <span className={`px-3 py-1 rounded-xl text-xs font-mono font-bold border ${
-            checklistPct === 100
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-              : checklistPct >= 50
-              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-              : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
-          }`}>
-            {checklistPct}% Ready
-          </span>
+        {/* Readiness */}
+        <div className="flex items-center gap-3 min-w-[180px]">
+          <span className="text-[13px] text-[var(--fg-muted)] whitespace-nowrap">Plan filled in</span>
+          <div className="flex-1 h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${checklistPct === 100 ? 'bg-gain-500' : 'bg-brand-500'}`}
+              style={{ width: `${checklistPct}%` }}
+            />
+          </div>
+          <span className="text-[13px] font-semibold tabular-nums text-[var(--foreground)]">{checklistPct}%</span>
         </div>
       </div>
 
@@ -314,7 +293,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
             
             {/* Market bias (7 cols) */}
             <div className="lg:col-span-7 bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3">
-              <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+              <label className="text-[15px] font-semibold text-[var(--foreground)] block">
                 Market bias
               </label>
               <div className="grid grid-cols-3 gap-3">
@@ -356,7 +335,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
             {/* Bias Conviction Rating (5 cols) */}
             <div className="lg:col-span-5 bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3 flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                <label className="text-[15px] font-semibold text-[var(--foreground)]">
                   Conviction
                 </label>
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono">
@@ -396,10 +375,9 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
             {/* Daily Process Goal */}
-            <div className="p-5 rounded-3xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
+            <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                  <Target className="w-4 h-4 text-indigo-500" />
+                <label className="text-[15px] font-semibold text-[var(--foreground)] block">
                   Goal and plan for today
                 </label>
               </div>
@@ -414,10 +392,9 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
             </div>
 
             {/* Key Technical Levels */}
-            <div className="p-5 rounded-3xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
+            <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-indigo-500" />
+                <label className="text-[15px] font-semibold text-[var(--foreground)] block">
                   Key levels
                 </label>
               </div>
@@ -433,9 +410,8 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           </div>
 
           {/* Economic Calendar Events */}
-          <div className="p-5 rounded-3xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
-            <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-amber-500" />
+          <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
+            <label className="text-[15px] font-semibold text-[var(--foreground)] block">
               News and events
             </label>
             <textarea
@@ -451,8 +427,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           <div className="bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                <label className="text-[15px] font-semibold text-[var(--foreground)] block">
                   Session discipline rules checklist
                 </label>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
@@ -551,7 +526,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           {/* Discipline Execution Grade */}
           <div className="bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+              <label className="text-[15px] font-semibold text-[var(--foreground)]">
                 Session execution grade
               </label>
               <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
@@ -585,10 +560,9 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           </div>
 
           {/* Post-Market Reflection */}
-          <div className="p-5 rounded-3xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
+          <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                <Moon className="w-4 h-4 text-indigo-500" />
+              <label className="text-[15px] font-semibold text-[var(--foreground)] block">
                 Post-Market Reflection &amp; Behavioral Review
               </label>
             </div>
@@ -603,8 +577,8 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           </div>
 
           {/* Chart Screenshot Link Input */}
-          <div className="p-5 rounded-3xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-2">
-            <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
+          <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-2">
+            <label className="text-[15px] font-semibold text-[var(--foreground)] block">
               <Link2 className="w-4 h-4 text-slate-400" />
               TradingView / Chart Screenshot Link (Optional)
             </label>

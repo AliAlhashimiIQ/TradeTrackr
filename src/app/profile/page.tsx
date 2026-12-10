@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabaseClient';
 import { motion } from 'framer-motion';
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
-import { User, Mail, Calendar, BarChart3, TrendingUp, Camera, CheckCircle2, AlertCircle, Save } from 'lucide-react';
+import { User, Mail, Camera, CheckCircle2, AlertCircle, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 type ProfileData = {
@@ -200,51 +200,36 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* User Stats Sidebar */}
           <div className="lg:col-span-1 space-y-6">
-            <div className="rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.02] p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                Performance telemetry
-              </h2>
-              
-              <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/[0.04]">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">
-                    <Calendar className="w-3.5 h-3.5" />
-                    Member since
-                  </div>
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6">
+              <h2 className="text-[15px] font-semibold text-[var(--foreground)] mb-4">Your record</h2>
+              <dl className="divide-y divide-[var(--card-border)]">
+                <div className="flex items-baseline justify-between py-3">
+                  <dt className="text-[13px] text-[var(--fg-muted)]">Member since</dt>
+                  <dd className="text-sm font-medium text-[var(--foreground)]">
                     {profileData?.created_at ? new Date(profileData.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Unknown'}
-                  </p>
+                  </dd>
                 </div>
-                
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/[0.04]">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">
-                    <BarChart3 className="w-3.5 h-3.5" />
-                    Total logged trades
-                  </div>
-                  <p className="text-2xl font-black font-mono text-indigo-600 dark:text-indigo-400">
+                <div className="flex items-baseline justify-between py-3">
+                  <dt className="text-[13px] text-[var(--fg-muted)]">Trades logged</dt>
+                  <dd className="text-xl font-semibold tabular-nums text-[var(--foreground)]">
                     {userStats.totalTrades}
-                  </p>
+                  </dd>
                 </div>
-                
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/[0.04]">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    Lifetime Net P&L
-                  </div>
-                  <p className={`text-2xl font-black font-mono ${userStats.netPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                <div className="flex items-baseline justify-between py-3">
+                  <dt className="text-[13px] text-[var(--fg-muted)]">Lifetime net P&amp;L</dt>
+                  <dd className={`text-xl font-semibold tabular-nums ${userStats.netPnl >= 0 ? 'text-gain-600 dark:text-gain-400' : 'text-loss-600 dark:text-loss-400'}`}>
                     {userStats.netPnl >= 0 ? '+' : ''}
                     {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(userStats.netPnl)}
-                  </p>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
           </div>
 
           {/* Account Settings Form */}
           <div className="lg:col-span-2">
-            <div className="rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.02] p-6 sm:p-8 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-6">Account settings</h2>
+            <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6 sm:p-8">
+              <h2 className="text-[15px] font-semibold text-[var(--foreground)] mb-6">Account details</h2>
               
               {formData && (
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -258,7 +243,7 @@ export default function ProfilePage() {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="text-2xl font-black font-mono text-indigo-600 dark:text-indigo-400">
+                          <div className="text-2xl font-semibold text-brand-700 dark:text-brand-400">
                             {formData.full_name ? formData.full_name[0].toUpperCase() : formData.email[0]?.toUpperCase() || 'T'}
                           </div>
                         )}
@@ -287,7 +272,7 @@ export default function ProfilePage() {
                   
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
-                      <label htmlFor="username" className="block text-xs font-mono font-bold uppercase tracking-wider mb-2 text-slate-700 dark:text-slate-300">
+                      <label htmlFor="username" className="block text-[13px] font-medium mb-1.5 text-[var(--fg-muted)]">
                         Username
                       </label>
                       <div className="relative">
@@ -307,7 +292,7 @@ export default function ProfilePage() {
                     </div>
                     
                     <div>
-                      <label htmlFor="full_name" className="block text-xs font-mono font-bold uppercase tracking-wider mb-2 text-slate-700 dark:text-slate-300">
+                      <label htmlFor="full_name" className="block text-[13px] font-medium mb-1.5 text-[var(--fg-muted)]">
                         Full name
                       </label>
                       <input
@@ -323,7 +308,7 @@ export default function ProfilePage() {
                   </div>
                   
                   <div>
-                    <label htmlFor="email" className="block text-xs font-mono font-bold uppercase tracking-wider mb-2 text-slate-700 dark:text-slate-300">
+                    <label htmlFor="email" className="block text-[13px] font-medium mb-1.5 text-[var(--fg-muted)]">
                       Email address
                     </label>
                     <div className="relative">
@@ -339,17 +324,17 @@ export default function ProfilePage() {
                         className="w-full pl-10 pr-3.5 py-2.5 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-white/[0.04] rounded-xl text-xs sm:text-sm cursor-not-allowed text-slate-500 dark:text-slate-500 font-mono"
                       />
                     </div>
-                    <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">Email is tied to your Supabase credentials and cannot be modified directly.</p>
+                    <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">This is the email you sign in with. It can&apos;t be changed here.</p>
                   </div>
                   
                   <div className="pt-4 flex justify-end">
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-mono font-bold text-xs rounded-xl shadow-md transition-all disabled:opacity-70 active:scale-95"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-[13px] rounded-lg transition-colors disabled:opacity-70"
                     >
                       <Save className="w-4 h-4" />
-                      {isLoading ? 'Saving Changes…' : 'Save Changes'}
+                      {isLoading ? 'Saving…' : 'Save changes'}
                     </button>
                   </div>
                 </form>
