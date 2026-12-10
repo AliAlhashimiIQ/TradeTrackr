@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trade, TradingAccount } from '@/lib/types';
-import { BrainCircuit, TrendingDown, ShieldCheck, ShieldAlert, ArrowRight, Sparkles, ChevronDown, Flame, Scale, AlertTriangle, Layers, Award, Activity, CheckCircle2, Zap, Target } from 'lucide-react';
+import { TrendingDown, ShieldCheck, ShieldAlert, ArrowRight, ChevronDown, Flame, Scale, AlertTriangle, Layers, Award, Activity, CheckCircle2, Zap, Target } from 'lucide-react';
 
 type SavedView = 'all' | 'forex' | 'mistakes' | 'winners' | 'losers' | 'review';
 type TableDensity = 'compact' | 'comfortable';
@@ -162,20 +162,22 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex flex-wrap gap-2 items-center">
           {[
-            { id: 'all', label: 'All Trades', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg> },
+            { id: 'all', label: 'All trades', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg> },
             { id: 'forex', label: 'Forex', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> },
-            { id: 'mistakes', label: 'Mistakes', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg> },
+            { id: 'mistakes', label: 'With mistakes', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg> },
             { id: 'winners', label: 'Winners', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg> },
             { id: 'losers', label: 'Losers', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" /></svg> },
-            { id: 'review', label: 'Review', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg> },
+            { id: 'review', label: 'Needs review', icon: <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg> },
           ].map(view => (
             <button
               key={view.id}
+              type="button"
               onClick={() => onViewChange(view.id as SavedView)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 border border-transparent ${
+              aria-pressed={activeView === view.id}
+              className={`h-9 px-3 rounded-md text-[13px] font-medium transition-colors flex items-center gap-1.5 border ${
                 activeView === view.id
-                  ? 'bg-brand-600 hover:bg-brand-700 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/5'
+                  ? 'bg-[var(--card-bg)] text-[var(--foreground)] border-[var(--card-border)] shadow-sm'
+                  : 'border-transparent text-[var(--fg-muted)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]'
               }`}
             >
               {view.icon}
@@ -186,8 +188,8 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-gray-500">Density</span>
-            <div className="flex rounded-xl p-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/[0.06] shadow-sm">
+            <span className="text-xs text-[var(--fg-subtle)]">Rows</span>
+            <div role="group" aria-label="Row density" className="flex rounded-md p-0.5 bg-[var(--surface-2)] border border-[var(--card-border)]">
               <button
                 onClick={() => onDensityChange('compact')}
                 className={`px-3 py-1 text-xs rounded-lg transition-all duration-200 ${
@@ -227,39 +229,39 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                 className="popover-container absolute right-0 top-full mt-2 z-30 rounded-2xl border bg-white dark:bg-[var(--surface-raised)] border-slate-200 dark:border-white/[0.08] shadow-2xl p-0.5 w-[220px] text-left"
               >
                 <div className="px-3 py-2.5 border-b border-slate-100 dark:border-white/[0.06]">
-                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.12em]">Toggle Columns</div>
+                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.12em]">Show columns</div>
                 </div>
                 <div className="p-1.5 max-h-[380px] overflow-y-auto scrollbar-thin scrollbar-thumb-white/[0.08]">
                   {[
                     { section: 'Core', items: [
                       { key: 'side', label: 'Side' },
-                      { key: 'entry', label: 'Entry Price' },
-                      { key: 'exit', label: 'Exit Price' },
-                      { key: 'lots', label: 'Volume / Lots' },
+                      { key: 'entry', label: 'Entry price' },
+                      { key: 'exit', label: 'Exit price' },
+                      { key: 'lots', label: 'Volume / lots' },
                       { key: 'pips', label: 'Pips' },
-                      { key: 'pnl', label: 'Profit / Loss' },
+                      { key: 'pnl', label: 'P&L' },
                       { key: 'date', label: 'Date' },
                     ]},
                     { section: 'Time', items: [
-                      { key: 'openTime', label: 'Open Time' },
-                      { key: 'closeTime', label: 'Close Time' },
-                      { key: 'holdTime', label: 'Hold Time' },
+                      { key: 'openTime', label: 'Open time' },
+                      { key: 'closeTime', label: 'Close time' },
+                      { key: 'holdTime', label: 'Hold time' },
                     ]},
                     { section: 'Financial', items: [
                       { key: 'commission', label: 'Commission' },
-                      { key: 'netProfit', label: 'Net Profit' },
-                      { key: 'percentGain', label: 'Percent Gain' },
+                      { key: 'netProfit', label: 'Net profit' },
+                      { key: 'percentGain', label: 'Percent gain' },
                     ]},
                     { section: 'Risk', items: [
-                      { key: 'stopLoss', label: 'Stop Loss' },
-                      { key: 'takeProfit', label: 'Take Profit' },
+                      { key: 'stopLoss', label: 'Stop loss' },
+                      { key: 'takeProfit', label: 'Take profit' },
                     ]},
                     { section: 'Journal', items: [
-                      { key: 'strategy', label: 'Primary Strategy' },
+                      { key: 'strategy', label: 'Strategy' },
                       { key: 'mindset', label: 'Mindset' },
-                      { key: 'tags', label: 'Strategy Tags' },
-                      { key: 'mistakes', label: 'Mistake Tags' },
-                      { key: 'notes', label: 'Learnings' },
+                      { key: 'tags', label: 'Tags' },
+                      { key: 'mistakes', label: 'Mistakes' },
+                      { key: 'notes', label: 'Notes' },
                       { key: 'account', label: 'Account' },
                     ]},
                   ].map(group => (
@@ -298,7 +300,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                     onClick={onToggleWrapTags}
                     className="w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors"
                   >
-                    <span>Wrap Tags & Cells</span>
+                    <span>Wrap long cells</span>
                     <div
                       className={`w-8 h-4 rounded-full relative transition-colors duration-200 shrink-0 border ${
                         wrapTags 
@@ -326,28 +328,28 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
       <div className="mb-6 text-left">
         <button
           onClick={onToggleIntelligence}
-          className="mb-4 px-4 py-2.5 rounded-2xl text-xs font-bold bg-white dark:bg-[#0c0f1d] border border-slate-200/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200 hover:border-indigo-500/50 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-all inline-flex items-center gap-3 shadow-sm active:scale-95 group"
+          type="button"
+          aria-expanded={showIntelligence}
+          className="mb-4 h-10 px-3.5 rounded-lg text-[13px] font-medium bg-[var(--card-bg)] border border-[var(--card-border)] text-[var(--foreground)] hover:bg-[var(--hover-bg)] transition-colors inline-flex items-center gap-2.5"
         >
-          <div className="w-6 h-6 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-            <BrainCircuit className="w-3.5 h-3.5" />
-          </div>
-          <span className="font-extrabold">{showIntelligence ? 'Hide AI Intelligence' : 'AI Performance Intelligence'}</span>
+          <ShieldCheck className="w-4 h-4 text-[var(--fg-subtle)]" strokeWidth={1.75} aria-hidden="true" />
+          <span className="font-semibold">{showIntelligence ? 'Hide discipline review' : 'Discipline review'}</span>
           
           <div className="flex items-center gap-1.5 pl-1">
             {reviewQueue.length > 0 ? (
               <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                {reviewQueue.length} In Review
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                {reviewQueue.length} to review
               </span>
             ) : (
               <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Queue Clear
+                Nothing to review
               </span>
             )}
 
             <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
-              {topMistakeCost.length === 0 ? '$0 Leakage' : `-$${topMistakeCost.reduce((s, [, c]) => s + c, 0).toFixed(0)} Leaks`}
+              {topMistakeCost.length === 0 ? 'No mistake cost' : `-$${topMistakeCost.reduce((s, [, c]) => s + c, 0).toFixed(0)} lost to mistakes`}
             </span>
           </div>
 
@@ -365,7 +367,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
                 
                 {/* Left Panel: Executive Discipline & Leakage Command (5 cols) */}
-                <div className="lg:col-span-5 rounded-3xl p-5 border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#0c0f1d] shadow-sm dark:shadow-2xl flex flex-col justify-between">
+                <div className="lg:col-span-5 rounded-[var(--radius-surface)] p-5 border border-[var(--card-border)] bg-[var(--card-bg)] flex flex-col justify-between">
                   <div>
                     {/* Panel Header */}
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
@@ -374,11 +376,11 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                           <ShieldCheck className="w-4 h-4" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-extrabold text-slate-900 dark:text-white leading-none">
-                            Discipline Health
+                          <h3 className="text-sm font-semibold text-[var(--foreground)] leading-none">
+                            Cost of mistakes
                           </h3>
-                          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
-                            Psychological Drag &amp; Leakage
+                          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                            Money lost on trades tagged with a mistake
                           </span>
                         </div>
                       </div>
@@ -386,12 +388,12 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                       {topMistakeCost.length === 0 ? (
                         <span className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                          100% Clean
+                          No mistakes
                         </span>
                       ) : (
                         <span className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/25 flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3 text-rose-500" />
-                          Leakage Detected
+                          Mistakes found
                         </span>
                       )}
                     </div>
@@ -404,7 +406,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                           <div className="flex items-center justify-between">
                             <div>
                               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
-                                Capital Drag Rate
+                                Lost to mistakes
                               </span>
                               <span className="text-3xl font-black font-mono text-emerald-600 dark:text-emerald-400 tracking-tight block">
                                 $0.00
@@ -415,7 +417,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                             </div>
                           </div>
                           <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 font-medium">
-                            No realized losses currently attributed to FOMO, Revenge Trading, or Rule Violations.
+                            No losing trades in this view are tagged FOMO, revenge or broken rule.
                           </p>
                         </div>
 
@@ -423,28 +425,28 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                         <div className="grid grid-cols-3 gap-2">
                           <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.04] text-center">
                             <Target className="w-3.5 h-3.5 mx-auto mb-1 text-emerald-500" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Plan Health</span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Plan followed</span>
                             <span className="text-xs font-mono font-black text-slate-900 dark:text-white">100%</span>
                           </div>
 
                           <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.04] text-center">
                             <Flame className="w-3.5 h-3.5 mx-auto mb-1 text-emerald-500" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">FOMO Hits</span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">FOMO trades</span>
                             <span className="text-xs font-mono font-black text-slate-900 dark:text-white">0</span>
                           </div>
 
                           <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.04] text-center">
                             <ShieldCheck className="w-3.5 h-3.5 mx-auto mb-1 text-emerald-500" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Risk Guard</span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Risk</span>
                             <span className="text-xs font-mono font-black text-slate-900 dark:text-white">Optimal</span>
                           </div>
                         </div>
 
                         {/* AI Behavioral Tip */}
                         <div className="p-3 rounded-xl bg-indigo-500/[0.04] border border-indigo-500/15 flex items-start gap-2.5">
-                          <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                          <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" strokeWidth={1.75} />
                           <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                            <strong className="text-slate-900 dark:text-white font-bold">Pro Tip:</strong> Keep tagging your trade setups and emotional states in the table. Real-time mistake tracking calculates exact dollar leaks when rules are broken.
+                            <strong className="text-slate-900 dark:text-white font-bold">Tip:</strong> Keep tagging your trade setups and emotional states in the table. Real-time mistake tracking calculates exact dollar leaks when rules are broken.
                           </p>
                         </div>
                       </div>
@@ -454,14 +456,14 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                         <div className="p-3.5 rounded-2xl bg-rose-500/[0.06] border border-rose-500/20 flex items-center justify-between">
                           <div>
                             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
-                              Total Realized Leakage
+                              Lost to mistakes
                             </span>
                             <span className="text-2xl font-black font-mono text-rose-600 dark:text-rose-400">
                               -${topMistakeCost.reduce((sum, [, cost]) => sum + cost, 0).toFixed(2)}
                             </span>
                           </div>
                           <span className="text-xs font-mono font-bold px-2 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
-                            {topMistakeCost.length} Flagged Triggers
+                            {topMistakeCost.length} {topMistakeCost.length === 1 ? 'habit' : 'habits'}
                           </span>
                         </div>
 
@@ -495,28 +497,28 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                   </div>
                 </div>
 
-                {/* Right Panel: Smart Review Queue (7 cols) */}
-                <div className="lg:col-span-7 rounded-3xl p-5 border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#0e111d] shadow-sm dark:shadow-2xl flex flex-col justify-between">
+                {/* Right Panel: Trades to review (7 cols) */}
+                <div className="lg:col-span-7 rounded-[var(--radius-surface)] p-5 border border-[var(--card-border)] bg-[var(--card-bg)] flex flex-col justify-between">
                   <div>
                     {/* Panel Header */}
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-white/[0.04]">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-sm">
-                          <Sparkles className="w-4 h-4" />
+                          <ShieldAlert className="w-4 h-4" strokeWidth={1.75} />
                         </div>
                         <div>
-                          <h3 className="text-sm font-extrabold text-slate-900 dark:text-white leading-none">
-                            Smart Review Queue
+                          <h3 className="text-sm font-semibold text-[var(--foreground)] leading-none">
+                            Trades to review
                           </h3>
                           <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
-                            Priority Audits &amp; Missing Tags
+                            Flagged for FOMO, size, missing plan or a large loss
                           </span>
                         </div>
                       </div>
 
                       <span className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                        {reviewQueue.length} Needs Review
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 " />
+                        {reviewQueue.length} open
                       </span>
                     </div>
 
@@ -524,11 +526,11 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                       /* Empty Queue State */
                       <div className="py-12 px-4 flex flex-col items-center justify-center text-center rounded-2xl bg-slate-50/50 dark:bg-white/[0.015] border border-dashed border-slate-200 dark:border-white/[0.06]">
                         <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-3 shadow-inner">
-                          <Sparkles className="w-6 h-6" />
+                          <CheckCircle2 className="w-6 h-6" strokeWidth={1.75} />
                         </div>
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">Queue Completely Clear</h4>
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">All caught up</h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
-                          All logged trades have complete strategy tags, risk parameters, and disciplined execution scores.
+                          Every trade in this view has a strategy, a stop and no red flags.
                         </p>
                       </div>
                     ) : (
@@ -661,7 +663,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Symbol</label>
                   <select value={symbolFilter || ''} onChange={e => onFilterChange('symbolFilter', e.target.value || null)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500/50">
-                    <option value="">All Symbols</option>
+                    <option value="">All symbols</option>
                     {uniqueSymbols.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
@@ -681,12 +683,12 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                   </label>
                   <select value={dateFilter} onChange={e => onFilterChange('dateFilter', e.target.value)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500/50">
-                    <option value="All">All Time</option><option value="7d">7 Days</option><option value="30d">30 Days</option><option value="90d">90 Days</option><option value="1y">1 Year</option>
+                    <option value="All">All time</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="1y">Last 12 months</option>
                   </select>
                 </div>
                 {/* Custom Date Range */}
                 <div>
-                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">From Date</label>
+                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">From</label>
                   <input
                     type="date"
                     value={startDate}
@@ -695,7 +697,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">To Date</label>
+                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">To</label>
                   <input
                     type="date"
                     value={endDate}
@@ -707,7 +709,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Account</label>
                   <select value={accountFilter || ''} onChange={e => onFilterChange('accountFilter', e.target.value || null)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500/50">
-                    <option value="">All Accounts</option>
+                    <option value="">All accounts</option>
                     {userAccounts.map(acc => <option key={acc.id} value={acc.id}>{acc.name} ({acc.account_number})</option>)}
                   </select>
                 </div>

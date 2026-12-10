@@ -29,217 +29,101 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
   onToggleFilters,
   formatCurrency,
 }) => {
+  const wins = Math.round((quickMetrics.winRate / 100) * filteredTradesCount);
+  const losses = filteredTradesCount - wins;
+  const longCount = filteredTrades.filter(t => t.type === 'Long').length;
+  const shortCount = filteredTrades.filter(t => t.type === 'Short').length;
+  const sideTotal = longCount + shortCount;
+  const absAvgLoss = Math.abs(quickMetrics.avgLoss);
+  const avgTotal = quickMetrics.avgWin + absAvgLoss;
+  const pf = quickMetrics.profitFactor;
+  const pfNote = filteredTradesCount === 0
+    ? 'No closed trades yet'
+    : pf >= 2 ? 'Strong edge' : pf >= 1 ? 'Profitable, thin edge' : 'Losing more than you win';
+  const pnlTone = quickMetrics.totalPnL > 0 ? 'text-gain-600 dark:text-gain-400' : quickMetrics.totalPnL < 0 ? 'text-loss-600 dark:text-loss-400' : 'text-[var(--foreground)]';
+
   return (
     <>
-      {/* Page Title & Log Trade Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--foreground)]">
-            Trading Journal
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Log, track, and optimize your trading performance
+          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">Trades</h1>
+          <p className="text-sm text-[var(--fg-muted)] mt-1">
+            Every closed trade with its numbers. Filter, tag and review the ones that cost you.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={onToggleFilters}
-            className={`p-2.5 min-h-[44px] min-w-[44px] justify-center rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${
-              showFilters
-                ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/35 shadow-[0_0_12px_rgba(99,102,241,0.12)]'
-                : 'bg-black/[0.04] dark:bg-[var(--surface-1)] text-gray-500 dark:text-gray-400 border-black/[0.08] dark:border-white/[0.06] hover:text-gray-700 dark:hover:text-white hover:border-black/[0.15] dark:hover:border-white/[0.12]'
-            }`}
-            title="Toggle Filter Panel"
+            aria-pressed={showFilters}
+            className={`btn-secondary h-10 px-3.5 ${showFilters ? '!border-brand-500/50 !text-brand-700 dark:!text-brand-300 !bg-brand-500/[0.06]' : ''}`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M4 6h16M7 12h10M10 18h4" />
             </svg>
+            Filters
           </button>
-          <button
-            onClick={onLogTradeClick}
-            className="px-5 py-2.5 min-h-[44px] bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 shadow-lg transition-all duration-200 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          <button type="button" onClick={onLogTradeClick} className="btn-primary h-10 px-4">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 5v14M5 12h14" />
             </svg>
-            Log Trade
+            Log trade
           </button>
         </div>
       </div>
 
-      {/* Metrics Cards Grid */}
-      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {[
-          {
-            label: 'Total P&L',
-            value: formatCurrency(quickMetrics.totalPnL),
-            color: quickMetrics.totalPnL >= 0 ? '#15b472' : '#eb4750',
-            icon: (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            )
-          },
-          {
-            label: 'Win Rate',
-            value: `${quickMetrics.winRate.toFixed(1)}%`,
-            color: quickMetrics.winRate >= 50 ? '#15b472' : '#eb4750',
-            icon: (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            )
-          },
-          {
-            label: 'Profit Factor',
-            value: quickMetrics.profitFactor.toFixed(2),
-            color: quickMetrics.profitFactor >= 1 ? '#15b472' : '#eb4750',
-            icon: (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            )
-          },
-          {
-            label: 'Total Trades',
-            value: tradesCount.toString(),
-            color: '#1489ef',
-            icon: (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-            )
-          },
-        ].map((m, i) => (
-          <div key={i} className="stat-card group relative p-5 hover:scale-[1.01] transition-all duration-300 flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] shadow-sm">
-            <div>
-              <div className="flex items-center justify-between mb-3 relative z-10">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">{m.label}</span>
-                <div className="p-2 rounded-lg group-hover:scale-110 transition-transform duration-300" style={{ background: `${m.color}12`, color: m.color }}>{m.icon}</div>
-              </div>
-              <div className="text-2xl font-black tracking-tight relative z-10" style={{ color: m.color }}>
-                {m.value}
-              </div>
-            </div>
-
-            {/* Custom Visual Mini Charts */}
-            {m.label === 'Total P&L' && (
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.04] space-y-2 relative z-10">
-                <div className="flex justify-between text-xs text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">
-                  <span>Avg Win</span>
-                  <span>Avg Loss</span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.04] overflow-hidden flex">
-                  <div
-                    style={{
-                      width: `${(quickMetrics.avgWin + Math.abs(quickMetrics.avgLoss)) > 0 ? (quickMetrics.avgWin / (quickMetrics.avgWin + Math.abs(quickMetrics.avgLoss))) * 100 : 50}%`,
-                      background: 'linear-gradient(90deg, #15b472, #41ce8a)'
-                    }}
-                    className="h-full"
-                  />
-                  <div
-                    style={{
-                      width: `${(quickMetrics.avgWin + Math.abs(quickMetrics.avgLoss)) > 0 ? (Math.abs(quickMetrics.avgLoss) / (quickMetrics.avgWin + Math.abs(quickMetrics.avgLoss))) * 100 : 50}%`,
-                      background: 'linear-gradient(90deg, #f77172, #eb4750)'
-                    }}
-                    className="h-full"
-                  />
-                </div>
-                <div className="flex justify-between text-xs font-bold font-mono tabular-nums">
-                  <span className="text-emerald-600 dark:text-emerald-400">{formatCurrency(quickMetrics.avgWin)}</span>
-                  <span className="text-rose-600 dark:text-rose-400">-{formatCurrency(Math.abs(quickMetrics.avgLoss))}</span>
-                </div>
-              </div>
-            )}
-
-            {m.label === 'Win Rate' && (
-              <div className="mt-3 pt-2 border-t border-slate-100 dark:border-white/[0.04] relative z-10 space-y-1.5">
-                <div className="flex justify-center">
-                  <svg className="w-[145px] h-[55px]" viewBox="0 0 100 50">
-                    <path d="M 10 45 A 35 35 0 0 1 90 45" fill="none" stroke="#e2e8f0" className="dark:stroke-white/[0.05]" strokeWidth="9.5" strokeLinecap="round" />
-                    <path
-                      d="M 10 45 A 35 35 0 0 1 90 45"
-                      fill="none"
-                      stroke="url(#winRateGrad)"
-                      strokeWidth="9.5"
-                      strokeLinecap="round"
-                      strokeDasharray="110"
-                      strokeDashoffset={110 - (110 * quickMetrics.winRate) / 100}
-                      style={{ transition: 'stroke-dashoffset 0.8s ease-in-out' }}
-                    />
-                    <defs>
-                      <linearGradient id="winRateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#eb4750" />
-                        <stop offset="50%" stopColor="#f59e0b" />
-                        <stop offset="100%" stopColor="#15b472" />
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                </div>
-                <div className="flex justify-between items-center text-xs text-slate-400 dark:text-gray-500 font-bold tracking-wide px-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 block" />
-                    <span>{Math.round((quickMetrics.winRate / 100) * filteredTradesCount)} Wins</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-rose-400 block" />
-                    <span>{filteredTradesCount - Math.round((quickMetrics.winRate / 100) * filteredTradesCount)} Losses</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {m.label === 'Profit Factor' && (() => {
-              const gpRatio = quickMetrics.profitFactor > 0 ? (quickMetrics.profitFactor / (quickMetrics.profitFactor + 1)) * 100 : 50;
-              return (
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.04] flex items-center justify-between gap-3 relative z-10">
-                  <div className="text-xs text-slate-400 dark:text-gray-500 leading-normal font-bold max-w-[65%]">
-                    <span>Proportion of gross profit vs gross loss</span>
-                  </div>
-                  <svg className="w-12 h-12 shrink-0 transform -rotate-90" viewBox="0 0 36 36">
-                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#eb4750" strokeWidth="5.5" className="opacity-95" />
-                    <circle
-                      cx="18"
-                      cy="18"
-                      r="15.915"
-                      fill="none"
-                      stroke="#15b472"
-                      strokeWidth="5.5"
-                      strokeDasharray={`${gpRatio} 100`}
-                      className="transition-all duration-500"
-                    />
-                  </svg>
-                </div>
-              );
-            })()}
-
-            {m.label === 'Total Trades' && (() => {
-              const longCount = filteredTrades.filter(t => t.type === 'Long').length;
-              const shortCount = filteredTrades.filter(t => t.type === 'Short').length;
-              const total = longCount + shortCount;
-              const longPct = total > 0 ? (longCount / total) * 100 : 50;
-              return (
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.04] space-y-2 relative z-10">
-                  <div className="flex justify-between text-xs text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">
-                    <span>Buy ({longCount})</span>
-                    <span>Sell ({shortCount})</span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-white/[0.04] overflow-hidden flex">
-                    <div style={{ width: `${longPct}%` }} className="h-full bg-emerald-500" />
-                    <div style={{ width: `${100 - longPct}%` }} className="h-full bg-red-500" />
-                  </div>
-                  <div className="flex justify-between text-xs text-slate-400 dark:text-gray-500 font-bold px-0.5 font-mono">
-                    <span>{total > 0 ? `${longPct.toFixed(0)}%` : '--'}</span>
-                    <span>{total > 0 ? `${(100 - longPct).toFixed(0)}%` : '--'}</span>
-                  </div>
-                </div>
-              );
-            })()}
+      <section aria-label="Trade summary" className="card !p-0 grid grid-cols-2 lg:grid-cols-4 mb-6 divide-[var(--hairline)] [&>*]:border-[var(--hairline)] [&>*:nth-child(odd)]:border-r lg:[&>*]:border-r lg:[&>*:last-child]:border-r-0 [&>*:nth-child(-n+2)]:border-b lg:[&>*]:border-b-0">
+        <LedgerCell label="Net P&L">
+          <p className={`text-[26px] leading-none font-semibold tabular-nums ${pnlTone}`}>{formatCurrency(quickMetrics.totalPnL)}</p>
+          <div className="mt-4 h-1.5 w-full rounded-full overflow-hidden flex bg-[var(--surface-2)]" aria-hidden="true">
+            <div className="h-full bg-gain-500" style={{ width: `${avgTotal > 0 ? (quickMetrics.avgWin / avgTotal) * 100 : 50}%` }} />
+            <div className="h-full bg-loss-500" style={{ width: `${avgTotal > 0 ? (absAvgLoss / avgTotal) * 100 : 50}%` }} />
           </div>
-        ))}
-      </div>
+          <div className="mt-2 flex justify-between text-xs text-[var(--fg-subtle)] tabular-nums">
+            <span>Avg win <span className="text-gain-600 dark:text-gain-400 font-medium">{formatCurrency(quickMetrics.avgWin)}</span></span>
+            <span>Avg loss <span className="text-loss-600 dark:text-loss-400 font-medium">-{formatCurrency(absAvgLoss)}</span></span>
+          </div>
+        </LedgerCell>
+
+        <LedgerCell label="Win rate">
+          <p className="text-[26px] leading-none font-semibold tabular-nums text-[var(--foreground)]">{quickMetrics.winRate.toFixed(1)}%</p>
+          <div className="mt-4 h-1.5 w-full rounded-full overflow-hidden bg-[var(--surface-2)]" aria-hidden="true">
+            <div className="h-full bg-[var(--foreground)] opacity-70" style={{ width: `${Math.min(100, Math.max(0, quickMetrics.winRate))}%` }} />
+          </div>
+          <p className="mt-2 text-xs text-[var(--fg-subtle)] tabular-nums">{wins} won, {losses} lost</p>
+        </LedgerCell>
+
+        <LedgerCell label="Profit factor">
+          <p className={`text-[26px] leading-none font-semibold tabular-nums ${filteredTradesCount > 0 && pf < 1 ? 'text-loss-600 dark:text-loss-400' : 'text-[var(--foreground)]'}`}>{pf.toFixed(2)}</p>
+          <p className="mt-4 text-xs text-[var(--fg-muted)]">{pfNote}</p>
+          <p className="mt-1 text-xs text-[var(--fg-subtle)]">Gross profit divided by gross loss</p>
+        </LedgerCell>
+
+        <LedgerCell label="Trades">
+          <p className="text-[26px] leading-none font-semibold tabular-nums text-[var(--foreground)]">{tradesCount}</p>
+          <div className="mt-4 h-1.5 w-full rounded-full overflow-hidden flex bg-[var(--surface-2)]" aria-hidden="true">
+            <div className="h-full bg-brand-500" style={{ width: `${sideTotal > 0 ? (longCount / sideTotal) * 100 : 50}%` }} />
+            <div className="h-full bg-[var(--fg-subtle)] opacity-50" style={{ width: `${sideTotal > 0 ? (shortCount / sideTotal) * 100 : 50}%` }} />
+          </div>
+          <div className="mt-2 flex justify-between text-xs text-[var(--fg-subtle)] tabular-nums">
+            <span>Long {longCount}</span>
+            <span>Short {shortCount}</span>
+          </div>
+        </LedgerCell>
+      </section>
     </>
   );
 });
+
+TradesHeader.displayName = 'TradesHeader';
+
+function LedgerCell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="p-5 min-w-0">
+      <p className="text-xs font-medium text-[var(--fg-subtle)] mb-3">{label}</p>
+      {children}
+    </div>
+  );
+}
 
 export default TradesHeader;

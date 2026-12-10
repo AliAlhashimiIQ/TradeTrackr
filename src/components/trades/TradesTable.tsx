@@ -653,7 +653,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                     : `${sideColor.bg15} ${sideColor.text} ${sideColor.border30} hover:${sideColor.border50} ${sideColor.shadow}`
                 }`}
               >
-                {inlineRowData.type === 'Long' ? 'BUY' : 'SELL'}
+                {inlineRowData.type === 'Long' ? 'Buy' : 'Sell'}
               </button>
             </div>
           );
@@ -871,7 +871,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
               className="w-full border border-indigo-500/20 focus:border-indigo-500/60 rounded-xl px-2 py-1.5 text-xs focus:outline-none transition-all duration-200 focus:ring-1 focus:ring-indigo-500/20"
               style={{ background: 'var(--input-bg)', color: 'var(--foreground)', colorScheme: 'auto' }}
             >
-              <option value="">No Account</option>
+              <option value="">No account</option>
               {userAccounts.map(acc => (
                 <option key={acc.id} value={acc.id}>{acc.name}</option>
               ))}
@@ -904,7 +904,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
               className="w-full border border-indigo-500/20 focus:border-indigo-500/60 rounded-xl px-2 py-1.5 text-xs focus:outline-none transition-all duration-200 focus:ring-1 focus:ring-indigo-500/20"
               style={{ background: 'var(--input-bg)', color: 'var(--foreground)', colorScheme: 'auto' }}
             >
-              <option value="">No Strategy</option>
+              <option value="">No strategy</option>
               {userStrategies?.map(strat => (
                 <option key={strat.id} value={strat.name}>{strat.name}</option>
               ))}
@@ -945,7 +945,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
                   className="popover-container absolute left-0 top-full mt-1.5 z-30 bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl p-2 w-[160px] space-y-1 text-left"
                 >
-                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Mindset</div>
+                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set mindset</div>
                   <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                     {EMOTIONS.map(emotion => {
                       const isSelected = inlineRowData.emotional_state === emotion.value;
@@ -1149,10 +1149,10 @@ export const TradesTable: React.FC<TradesTableProps> = ({
               const LABEL_MAP: Record<string, string> = {
                 side: 'Side', entry: 'Entry', exit: 'Exit', lots: 'Lots / Qty',
                 pips: 'Pips', pnl: 'P&L', percentGain: '% Gain', commission: 'Commission',
-                netProfit: 'Net Profit', date: 'Date', openTime: 'Open Time',
-                closeTime: 'Close Time', holdTime: 'Hold Time', stopLoss: 'Stop Loss',
-                takeProfit: 'Take Profit', account: 'Account', strategy: 'Strategy',
-                mindset: 'Mindset', tags: 'Strategy Tags', mistakes: 'Mistake Tags',
+                netProfit: 'Net profit', date: 'Date', openTime: 'Open time',
+                closeTime: 'Close time', holdTime: 'Hold time', stopLoss: 'Stop loss',
+                takeProfit: 'Take profit', account: 'Account', strategy: 'Strategy',
+                mindset: 'Mindset', tags: 'Tags', mistakes: 'Mistakes',
                 notes: 'Learnings'
               };
               const ALIGN_RIGHT = new Set(['entry','exit','lots','pips','pnl','percentGain','commission','netProfit','holdTime','stopLoss','takeProfit']);
@@ -1232,8 +1232,8 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   )}
                   <div
                     className={`grid gap-4 px-5 ${
-                      tableDensity === 'compact' ? 'py-3' : 'py-4'
-                    } items-center bg-white dark:bg-[#0c0d14] hover:bg-slate-50 dark:hover:bg-[#12131f] transition-all duration-200 border-b border-slate-100 dark:border-white/[0.03] group/row min-w-full w-max text-left`}
+                      tableDensity === 'compact' ? 'py-1.5' : 'py-2.5'
+                    } items-center bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] transition-colors duration-150 border-b border-[var(--hairline)] group/row min-w-full w-max text-left`}
                     style={{ gridTemplateColumns: 'var(--grid-template-columns)' }}
                   >
                     {/* Checkbox + inline add button */}
@@ -1281,8 +1281,8 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                               e.stopPropagation();
                               if (showConfirm) {
                                 showConfirm({
-                                  title: "Remove Screenshot",
-                                  description: "Are you sure you want to remove the screenshot from this trade?",
+                                  title: "Remove screenshot?",
+                                  description: "The chart image will be removed from this trade. The trade itself stays.",
                                   confirmLabel: "Remove",
                                   variant: "danger",
                                   onConfirm: async () => {
@@ -1323,7 +1323,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         const isLong = trade.type === 'Long';
                         const directionColors = getPLColorClasses(isLong ? 1 : -1, colorblindMode);
                         return (
-                          <div className={`${tableDensity === 'compact' ? 'w-6 h-6' : 'w-7 h-7'} rounded-lg flex items-center justify-center font-bold flex-shrink-0 transition-transform duration-200 group-hover/row:scale-105 ${directionColors.bg10} ${directionColors.text} ring-1 ${directionColors.ring20}`}>
+                          <div aria-hidden="true" className={`w-4 h-4 flex items-center justify-center flex-shrink-0 ${directionColors.text}`}>
                             {isLong ? (
                               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0-7 7m7-7 7 7" />
@@ -1338,7 +1338,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       })()}
                       <div className="min-w-0 truncate">
                         <div className="flex items-center gap-1 min-w-0">
-                          <span className={`${tableDensity === 'compact' ? 'text-xs' : 'text-sm'} font-bold text-gray-900 dark:text-white group-hover/row:text-indigo-500 dark:group-hover/row:text-indigo-300 transition-colors duration-200 truncate`}>{trade.symbol}</span>
+                          <span className={`${tableDensity === 'compact' ? 'text-xs' : 'text-sm'} font-semibold text-[var(--foreground)] truncate`}>{trade.symbol}</span>
                         </div>
                       </div>
                     </div>
@@ -1349,16 +1349,15 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       switch (colKey) {
                         case 'side': return (
                           <div key={colKey} className="flex items-center pr-2 h-full">
-                            <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg inline-flex items-center"
-                              style={trade.type === 'Long'
-                                ? { background:'linear-gradient(135deg,rgba(16,185,129,0.1),rgba(16,185,129,0.04))', color:'#41ce8a', border:'1px solid rgba(16,185,129,0.2)', boxShadow:'0 0 8px rgba(16,185,129,0.08)' }
-                                : { background:'linear-gradient(135deg,rgba(239,68,68,0.1),rgba(239,68,68,0.04))', color:'#f77172', border:'1px solid rgba(239,68,68,0.2)', boxShadow:'0 0 8px rgba(239,68,68,0.08)' }
-                              }>{trade.type === 'Long' ? 'BUY' : 'SELL'}</span>
+                            <span className={`text-xs font-medium px-1.5 py-0.5 rounded border inline-flex items-center ${trade.type === 'Long'
+                                ? 'text-gain-700 dark:text-gain-400 border-gain-500/30 bg-gain-500/[0.06]'
+                                : 'text-loss-700 dark:text-loss-400 border-loss-500/30 bg-loss-500/[0.06]'
+                              }`}>{trade.type === 'Long' ? 'Buy' : 'Sell'}</span>
                           </div>
                         );
-                        case 'entry': return <div key={colKey} className={`${ds} text-gray-300 text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade.entry_price ?? 0).toFixed(isForexPair(trade.symbol) ? 5 : 2)}</div>;
-                        case 'exit': return <div key={colKey} className={`${ds} text-gray-300 text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade.exit_price ?? 0).toFixed(isForexPair(trade.symbol) ? 5 : 2)}</div>;
-                        case 'lots': return <div key={colKey} className={`${ds} text-gray-400 text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{trade.lots !== undefined && trade.lots !== null ? formatLots(trade.lots) : trade.quantity}</div>;
+                        case 'entry': return <div key={colKey} className={`${ds} text-[var(--foreground)] text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade.entry_price ?? 0).toFixed(isForexPair(trade.symbol) ? 5 : 2)}</div>;
+                        case 'exit': return <div key={colKey} className={`${ds} text-[var(--foreground)] text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade.exit_price ?? 0).toFixed(isForexPair(trade.symbol) ? 5 : 2)}</div>;
+                        case 'lots': return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{trade.lots !== undefined && trade.lots !== null ? formatLots(trade.lots) : trade.quantity}</div>;
                         case 'pips': {
                           const hasPips = trade.pips !== undefined && trade.pips !== null;
                           const pipColors = getPLColorClasses(trade.pips ?? 0, colorblindMode);
@@ -1368,7 +1367,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                           const pnlColors = getPLColorClasses(trade.profit_loss ?? 0, colorblindMode);
                           return (
                             <div key={colKey} className={`${ds} font-bold tabular-nums text-right pr-2 h-full flex items-center justify-end`}>
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg" style={{ color:pnlColors.hexColor, background:pnlColors.hexBg, textShadow:(trade.profit_loss ?? 0) !== 0 ? `0 0 12px ${pnlColors.hexShadow}` : 'none' }}>
+                              <span className="inline-flex items-center" style={{ color:pnlColors.hexColor }}>
                                 {(trade.profit_loss ?? 0) > 0 ? '+' : ''}{formatCurrency(trade.profit_loss ?? 0)}
                               </span>
                             </div>
@@ -1379,27 +1378,27 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                           const pct = trade.profit_loss != null ? getPercentGain(trade.profit_loss, trade.account_id, userAccounts, startingBalance) : null;
                           return <div key={colKey} className={`${ds} text-right tabular-nums ${gainColors.text70} pr-2 h-full flex items-center justify-end`}>{pct != null ? `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%` : '--'}</div>;
                         }
-                        case 'commission': return <div key={colKey} className={`${ds} text-gray-400 text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade as any).commission != null ? formatCurrency((trade as any).commission) : '$0.00'}</div>;
+                        case 'commission': return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade as any).commission != null ? formatCurrency((trade as any).commission) : '$0.00'}</div>;
                         case 'netProfit': {
                           const net = (trade.profit_loss ?? 0) - ((trade as any).commission ?? 0);
                           const netColors = getPLColorClasses(net, colorblindMode);
                           return <div key={colKey} className={`${ds} text-right tabular-nums ${netColors.text} pr-2 h-full flex items-center justify-end`}>{net > 0 ? '+' : ''}{formatCurrency(net)}</div>;
                         }
-                        case 'date': return <div key={colKey} className={`${ds} text-gray-400 text-left pr-2 h-full flex items-center`}>{new Date(trade.entry_time).toLocaleDateString('en-US', { month:'short', day:'numeric' })}</div>;
-                        case 'openTime': return <div key={colKey} className={`${ds} text-gray-400 text-left tabular-nums pr-2 h-full flex items-center`}>{new Date(trade.entry_time).toLocaleString('en-US', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })}</div>;
-                        case 'closeTime': return <div key={colKey} className={`${ds} text-gray-400 text-left tabular-nums pr-2 h-full flex items-center`}>{new Date(trade.exit_time).toLocaleString('en-US', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })}</div>;
+                        case 'date': return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-left pr-2 h-full flex items-center`}>{new Date(trade.entry_time).toLocaleDateString('en-US', { month:'short', day:'numeric' })}</div>;
+                        case 'openTime': return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-left tabular-nums pr-2 h-full flex items-center`}>{new Date(trade.entry_time).toLocaleString('en-US', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })}</div>;
+                        case 'closeTime': return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-left tabular-nums pr-2 h-full flex items-center`}>{new Date(trade.exit_time).toLocaleString('en-US', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })}</div>;
                         case 'holdTime': {
                           const m = Math.round((new Date(trade.exit_time).getTime() - new Date(trade.entry_time).getTime()) / 60000);
-                          return <div key={colKey} className={`${ds} text-gray-400 text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{m >= 60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m}m`}</div>;
+                          return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{m >= 60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m}m`}</div>;
                         }
-                        case 'stopLoss': return <div key={colKey} className={`${ds} text-gray-400 text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade as any).stop_loss ? (trade as any).stop_loss.toFixed(isForexPair(trade.symbol) ? 5 : 2) : '--'}</div>;
-                        case 'takeProfit': return <div key={colKey} className={`${ds} text-gray-400 text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade as any).take_profit ? (trade as any).take_profit.toFixed(isForexPair(trade.symbol) ? 5 : 2) : '--'}</div>;
-                        case 'account': return <div key={colKey} className={`${ds} text-gray-400 text-left truncate pr-2 h-full flex items-center`}>{trade.account_id && accountsMap.has(trade.account_id) ? accountsMap.get(trade.account_id) : '--'}</div>;
+                        case 'stopLoss': return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade as any).stop_loss ? (trade as any).stop_loss.toFixed(isForexPair(trade.symbol) ? 5 : 2) : '--'}</div>;
+                        case 'takeProfit': return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-right tabular-nums pr-2 h-full flex items-center justify-end`}>{(trade as any).take_profit ? (trade as any).take_profit.toFixed(isForexPair(trade.symbol) ? 5 : 2) : '--'}</div>;
+                        case 'account': return <div key={colKey} className={`${ds} text-[var(--fg-muted)] text-left truncate pr-2 h-full flex items-center`}>{trade.account_id && accountsMap.has(trade.account_id) ? accountsMap.get(trade.account_id) : '--'}</div>;
                         case 'strategy': return (
                           <div key={colKey} className="relative flex items-center gap-1.5 pr-4 min-w-0 h-full pr-2">
                             {trade.strategy ? (
                               <button type="button" onClick={() => setActivePopover(activePopover?.tradeId === trade.id && activePopover?.type === 'strategy' ? null : { tradeId: trade.id, type: 'strategy' })}
-                                className="popover-trigger px-2.5 py-1 rounded-lg text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 text-xs font-semibold tracking-wide capitalize hover:bg-indigo-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all truncate">
+                                className="popover-trigger px-2 py-0.5 rounded-md text-[var(--foreground)] bg-[var(--surface-2)] border border-[var(--card-border)] text-xs font-medium capitalize hover:border-brand-500/40 transition-colors truncate">
                                 {trade.strategy}
                               </button>
                             ) : (
@@ -1412,11 +1411,11 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                               {activePopover?.tradeId === trade.id && activePopover?.type === 'strategy' && (
                                 <motion.div initial={{ opacity:0, y:6, scale:0.95 }} animate={{ opacity:1, y:0, scale:1 }} exit={{ opacity:0, y:6, scale:0.95 }} transition={{ duration:0.15, ease:[0.16,1,0.3,1] }}
                                   className="popover-container absolute left-0 top-full mt-1.5 z-30 bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl p-2 w-[180px] space-y-1 text-left">
-                                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Strategy</div>
+                                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set strategy</div>
                                   <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                                     <button type="button" onClick={() => { setActivePopover(null); onUpdateStrategy?.(trade, null); }}
                                       className={`w-full flex items-center justify-between text-left px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${!trade.strategy ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold' : 'text-slate-700 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]'}`}>
-                                      <span>No Strategy</span>{!trade.strategy && <span className="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>}
+                                      <span>No strategy</span>{!trade.strategy && <span className="text-indigo-600 dark:text-indigo-400 font-bold">✓</span>}
                                     </button>
                                     {userStrategies?.map(strat => {
                                       const isSelected = trade.strategy === strat.name;
@@ -1450,7 +1449,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                               {activePopover?.tradeId === trade.id && activePopover?.type === 'mindset' && (
                                 <motion.div initial={{ opacity:0, y:6, scale:0.95 }} animate={{ opacity:1, y:0, scale:1 }} exit={{ opacity:0, y:6, scale:0.95 }} transition={{ duration:0.15, ease:[0.16,1,0.3,1] }}
                                   className="popover-container absolute left-0 top-full mt-1 z-30 bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl p-2 w-[160px] space-y-1 text-left">
-                                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Mindset</div>
+                                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set mindset</div>
                                   <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                                     {EMOTIONS.map(emotion => {
                                       const isSelected = trade.emotional_state === emotion.value;
@@ -1625,7 +1624,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                 >
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 6v12m6-6H6" /></svg>
                 </div>
-                <span className="text-xs font-semibold">New Trade</span>
+                <span className="text-xs font-semibold">Add a trade</span>
               </button>
             </>
           )}
@@ -1698,9 +1697,8 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   key={trade.id}
                   className="card p-4 rounded-2xl relative overflow-hidden text-left"
                   style={{
-                    backgroundColor: '#0d0e16',
-                    backgroundImage: 'linear-gradient(160deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.01) 100%)',
-                    borderColor: 'rgba(255,255,255,0.08)',
+                    backgroundColor: 'var(--card-bg)',
+                    borderColor: 'var(--card-border)',
                     borderWidth: '1px',
                   }}
                 >
@@ -1708,7 +1706,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   {/* Card Header: Symbol, Type, P&L */}
                   <div className="flex items-center justify-between mb-3 relative z-10">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-white tracking-tight">{trade.symbol}</span>
+                      <span className="text-sm font-semibold text-[var(--foreground)]">{trade.symbol}</span>
                       {(() => {
                         const sideColors = getPLColorClasses(isLong ? 1 : -1, colorblindMode);
                         return (
@@ -1720,7 +1718,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                               border: `1px solid ${sideColors.hexBg.replace('0.06', '0.2')}`
                             }}
                           >
-                            {isLong ? 'BUY' : 'SELL'}
+                            {isLong ? 'Buy' : 'Sell'}
                           </span>
                         );
                       })()}
