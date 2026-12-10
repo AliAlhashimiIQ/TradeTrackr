@@ -675,19 +675,14 @@ export default function AnalyticsPage() {
             {/* Key Metrics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
               {/* Win Rate Card */}
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] p-5 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-all duration-200 flex flex-col justify-between">
+              <div className="card p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Win rate</span>
-                    <div className="p-2 bg-blue-500/10 rounded-lg text-blue-500 dark:text-blue-400">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
+                    <span className="text-xs font-medium text-[var(--fg-subtle)]">Win rate</span>
                   </div>
                   
                   <div className="flex items-baseline space-x-2">
-                    <div className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
+                    <div className="text-[28px] leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
                       {loading ? '-' : `${metrics?.winRate.toFixed(0)}%`}
                     </div>
                     
@@ -696,67 +691,43 @@ export default function AnalyticsPage() {
                         <svg className="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
                         </svg>
-                        <span>Good</span>
+                        <span>Above 50%</span>
                       </div>
                     ) : !loading && metrics ? (
                       <div className="text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-md">
-                        <span>Improve</span>
+                        <span>Below 50%</span>
                       </div>
                     ) : null}
                   </div>
                 </div>
 
-                {/* Semicircular Gauge Arc */}
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.05] space-y-2">
-                  <div className="flex justify-center">
-                    <svg className="w-[140px] h-[55px]" viewBox="0 0 100 50">
-                      <path d="M 10 45 A 35 35 0 0 1 90 45" fill="none" stroke="currentColor" className="text-slate-100 dark:text-white/[0.06]" strokeWidth="9.5" strokeLinecap="round" />
-                      <path
-                        d="M 10 45 A 35 35 0 0 1 90 45"
-                        fill="none"
-                        stroke="url(#winRateGrad)"
-                        strokeWidth="9.5"
-                        strokeLinecap="round"
-                        strokeDasharray="110"
-                        strokeDashoffset={110 - (110 * (metrics?.winRate ?? 0)) / 100}
-                        style={{ transition: 'stroke-dashoffset 0.8s ease-in-out' }}
-                      />
-                      <defs>
-                        <linearGradient id="winRateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#eb4750" />
-                          <stop offset="50%" stopColor="#f59e0b" />
-                          <stop offset="100%" stopColor="#15b472" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
+                {/* Win rate bar */}
+                <div className="mt-4 pt-3 border-t border-[var(--hairline)] space-y-2">
+                  <div className="h-1.5 w-full rounded-full bg-[var(--surface-2)] overflow-hidden" aria-hidden="true">
+                    <div className="h-full bg-[var(--foreground)] opacity-70" style={{ width: `${Math.min(100, Math.max(0, metrics?.winRate ?? 0))}%` }} />
                   </div>
                   <div className="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 font-semibold tracking-wide px-1">
                     <div className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 block" />
-                      <span>{metrics?.winningTrades} Wins</span>
+                      <span>{metrics?.winningTrades} won</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-rose-500 block" />
-                      <span>{metrics ? metrics.totalTrades - metrics.winningTrades : 0} Losses</span>
+                      <span>{metrics ? metrics.totalTrades - metrics.winningTrades : 0} lost</span>
                     </div>
                   </div>
                 </div>
               </div>
               
               {/* R Distribution (Avg R:R) Card */}
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] p-5 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-all duration-200 flex flex-col justify-between">
+              <div className="card p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Avg R:R</span>
-                    <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-600 dark:text-emerald-400">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                      </svg>
-                    </div>
+                    <span className="text-xs font-medium text-[var(--fg-subtle)]">Avg R:R</span>
                   </div>
                   
                   <div className="flex items-baseline space-x-1.5">
-                    <div className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
+                    <div className="text-[28px] leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
                       {loading ? '-' : `${metrics?.riskRewardRatio.toFixed(2)}`}
                     </div>
                     <div className="text-slate-400 text-lg font-bold">R</div>
@@ -765,7 +736,7 @@ export default function AnalyticsPage() {
                 
                 {/* Ratio Win vs Loss progress bar */}
                 <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.05] space-y-2">
-                  <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                  <div className="flex justify-between text-xs font-medium text-[var(--fg-subtle)]">
                     <span>Avg win</span>
                     <span>Avg loss</span>
                   </div>
@@ -793,18 +764,13 @@ export default function AnalyticsPage() {
               </div>
               
               {/* Strategy Usage Card */}
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] p-5 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-all duration-200 flex flex-col justify-between">
+              <div className="card p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Strategy usage</span>
-                    <div className="p-2 bg-purple-500/10 rounded-lg text-purple-600 dark:text-purple-400">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                      </svg>
-                    </div>
+                    <span className="text-xs font-medium text-[var(--fg-subtle)]">Strategy usage</span>
                   </div>
                   
-                  <div className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
+                  <div className="text-[28px] leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
                     {loading ? '-' : strategyData.length}
                   </div>
                 </div>
@@ -813,7 +779,7 @@ export default function AnalyticsPage() {
                 <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.05] space-y-2">
                   {strategyData.length > 0 ? (
                     <>
-                      <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                      <div className="flex justify-between text-xs font-medium text-[var(--fg-subtle)]">
                         <span className="truncate max-w-[70%]">{strategyData[0].strategy} Win Rate</span>
                         <span>{strategyData[0].winRate.toFixed(0)}%</span>
                       </div>
@@ -835,19 +801,14 @@ export default function AnalyticsPage() {
               </div>
 
               {/* Total Pips Card */}
-              <div className="rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] p-5 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-all duration-200 flex flex-col justify-between">
+              <div className="card p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Total pips</span>
-                    <div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-600 dark:text-indigo-400">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                      </svg>
-                    </div>
+                    <span className="text-xs font-medium text-[var(--fg-subtle)]">Total pips</span>
                   </div>
                   
                   <div className="flex items-baseline space-x-1.5">
-                    <div className={`text-3xl sm:text-4xl font-black font-mono tracking-tight ${totalPips >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                    <div className={`text-[28px] leading-none font-semibold tabular-nums tracking-tight ${totalPips >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                       {loading ? '-' : formatPips(totalPips)}
                     </div>
                     <div className="text-slate-400 text-lg font-bold">PIPS</div>
@@ -861,7 +822,7 @@ export default function AnalyticsPage() {
                   const pct = filteredTrades.length > 0 ? (forexCount / filteredTrades.length) * 100 : 50;
                   return (
                     <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.05] space-y-2">
-                      <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+                      <div className="flex justify-between text-xs font-medium text-[var(--fg-subtle)]">
                         <span>Forex ({forexCount})</span>
                         <span>Other ({nonForexCount})</span>
                       </div>
