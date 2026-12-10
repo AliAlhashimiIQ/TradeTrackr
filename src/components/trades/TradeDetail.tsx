@@ -286,8 +286,8 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     : 'bg-rose-500/[0.04] dark:bg-rose-500/[0.06] border-rose-500/20'
                 } shadow-sm`}>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Realized net return
+                    <span className="text-[13px] font-medium text-[var(--fg-muted)]">
+                      Net P&amp;L
                     </span>
                     <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
                       isProfit 
@@ -316,14 +316,14 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
 
                 {/* Entry / Exit Matrix */}
                 <div className="p-5 rounded-2xl bg-slate-50/60 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] shadow-sm">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-4 flex items-center gap-2">
+                  <h3 className="text-[15px] font-semibold text-[var(--foreground)] mb-4 flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5" />
-                    Price &amp; Timing Execution
+                    Execution
                   </h3>
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1">
                         Entry price
                       </span>
                       <span className="font-mono text-lg font-bold text-slate-900 dark:text-white block">
@@ -335,7 +335,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     </div>
 
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1">
                         Exit price
                       </span>
                       <span className="font-mono text-lg font-bold text-slate-900 dark:text-white block">
@@ -349,8 +349,8 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
 
                   <div className="grid grid-cols-3 gap-3 mt-3">
                     <div className="p-3 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
-                        Volume / Lots
+                      <span className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1">
+                        Size
                       </span>
                       <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
                         {trade.lots !== undefined && trade.lots !== null ? formatLots(trade.lots) : (trade.quantity ?? '—')}
@@ -358,7 +358,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     </div>
 
                     <div className="p-3 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1">
                         Duration
                       </span>
                       <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
@@ -367,7 +367,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     </div>
 
                     <div className="p-3 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1">
                         R-Multiple
                       </span>
                       <span className={`font-mono text-sm font-bold ${
@@ -385,13 +385,13 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                 
                 {/* Strategy & Emotion Card */}
                 <div className="p-5 rounded-2xl bg-slate-50/60 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] shadow-sm space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-2">
+                  <h3 className="text-[15px] font-semibold text-[var(--foreground)] flex items-center gap-2">
                     <Layers className="w-3.5 h-3.5" />
-                    Strategy &amp; Psychology
+                    Strategy and mindset
                   </h3>
 
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
+                    <span className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1.5">
                       Primary strategy
                     </span>
                     {trade.strategy ? (
@@ -405,8 +405,8 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                   </div>
 
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
-                      Psychological state
+                    <span className="text-[13px] font-medium text-[var(--fg-muted)] block mb-1.5">
+                      Mood
                     </span>
                     {trade.emotional_state ? (
                       <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-xs font-bold capitalize">
@@ -422,7 +422,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                 {/* Tags & Mistakes Card */}
                 <div className="p-5 rounded-2xl bg-slate-50/60 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] shadow-sm space-y-4">
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5 flex items-center gap-2">
+                    <h3 className="text-[15px] font-semibold text-[var(--foreground)] mb-2.5 flex items-center gap-2">
                       <Tag className="w-3.5 h-3.5" />
                       Strategy tags
                     </h3>
@@ -441,7 +441,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
 
                   {trade.mistakes && trade.mistakes.length > 0 && (
                     <div className="pt-3 border-t border-slate-100 dark:border-white/[0.04]">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-2.5 flex items-center gap-2">
+                      <h3 className="text-[15px] font-semibold text-loss-600 dark:text-loss-400 mb-2.5 flex items-center gap-2">
                         <AlertTriangle className="w-3.5 h-3.5" />
                         Mistakes logged
                       </h3>
@@ -577,7 +577,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                 />
               </div>
               <div className="w-full max-w-4xl mt-4 flex items-center justify-between border-t border-slate-100 dark:border-white/[0.04] pt-4">
-                <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Playback speed</span>
+                <span className="text-[13px] text-[var(--fg-muted)] font-medium">Playback speed</span>
                 <div className="flex bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.06] rounded-xl p-1 gap-1">
                   {[0.5, 1.0, 1.5, 2.0].map((spd) => (
                     <button

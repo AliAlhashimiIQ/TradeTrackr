@@ -132,14 +132,14 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
                 : 'bg-rose-500/[0.06] dark:bg-rose-950/20 border-rose-500/30'
             }`}>
               <div>
-                <p className={`text-xs font-mono font-bold uppercase tracking-widest mb-1 ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>Net P&L</p>
-                <div className={`text-4xl font-black font-mono tracking-tight ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                <p className={`text-[13px] font-medium mb-1 ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>Net P&L</p>
+                <div className={`text-4xl font-semibold tabular-nums tracking-tight ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                   {isWin ? '+' : ''}{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(trade.profit_loss)}
                 </div>
               </div>
               <div className="text-right">
-                <p className={`text-xs font-mono font-bold uppercase tracking-widest mb-1 ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>Pips</p>
-                <div className={`text-2xl font-black font-mono ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                <p className={`text-[13px] font-medium mb-1 ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>Pips</p>
+                <div className={`text-2xl font-semibold tabular-nums ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                   {trade.pips !== null && trade.pips !== undefined ? (trade.pips > 0 ? `+${trade.pips}` : trade.pips) : '—'}
                 </div>
               </div>
@@ -150,19 +150,19 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
               <h2 className="text-base font-bold text-slate-900 dark:text-white mb-6">Execution details</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div>
-                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Entry price</p>
+                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Entry price</p>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">{trade.entry_price}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Exit price</p>
+                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Exit price</p>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">{trade.exit_price}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Lots / Qty</p>
+                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Size</p>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">{trade.lots || trade.quantity || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Duration</p>
+                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Duration</p>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">
                     {trade.exit_time ? (() => {
                       const mins = Math.round((new Date(trade.exit_time).getTime() - new Date(trade.entry_time).getTime()) / 60000);
@@ -194,10 +194,10 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
             
             {/* Tags & Mistakes */}
             <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">Categorization</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">Tags and mistakes</h2>
               
               <div className="mb-6">
-                <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-2">Tags</p>
+                <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-2">Tags</p>
                 <div className="flex flex-wrap gap-2">
                   {trade.tags && trade.tags.length > 0 ? (
                     trade.tags.map(tag => (
@@ -213,7 +213,7 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
 
               {trade.mistakes && trade.mistakes.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-2">Mistakes</p>
+                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-2">Mistakes</p>
                   <div className="flex flex-wrap gap-2">
                     {trade.mistakes.map((mistake, idx) => (
                       <span key={idx} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 rounded-xl text-xs font-semibold">
@@ -229,7 +229,7 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
             {/* Emotional State */}
             {trade.emotional_state && (
               <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Emotional state</h2>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Mood</h2>
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
