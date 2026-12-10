@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, checkRateLimit, rateLimitExceeded } from '@/lib/apiAuth';
-import { createClient } from '@supabase/supabase-js';
 
 export async function GET(request: NextRequest) {
   // 1. Authenticate request via session cookie or Authorization header

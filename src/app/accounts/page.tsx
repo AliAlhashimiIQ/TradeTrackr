@@ -10,7 +10,6 @@ import { TradingAccount } from '@/lib/types'
 import {
   getTradingAccounts,
   addTradingAccount,
-  updateTradingAccount,
   deleteTradingAccount,
   getUnassignedTradesCount,
   assignLegacyTradesToAccount,
@@ -85,7 +84,7 @@ export default function AccountsPage() {
       if (data.length > 0 && !selectedMigrationAccountId) {
         setSelectedMigrationAccountId(data[0].id)
       }
-    } catch (err) {
+    } catch {
       toast.error('Failed to load accounts')
     } finally {
       setAccountsLoading(false)
@@ -99,7 +98,7 @@ export default function AccountsPage() {
       const count = await assignLegacyTradesToAccount(user.id, selectedMigrationAccountId)
       toast.success(`Success! Assigned ${count} legacy trades to the selected account.`)
       setUnassignedCount(0)
-    } catch (err) {
+    } catch {
       toast.error('Failed to migrate trades')
     } finally {
       setIsMigrating(false)
@@ -166,7 +165,7 @@ export default function AccountsPage() {
       toast.success('Account deleted successfully')
       fetchAccounts()
       refreshGlobalAccounts() // keep sidebar + import dropdown in sync
-    } catch (err) {
+    } catch {
       toast.error('Failed to delete account')
     }
   }

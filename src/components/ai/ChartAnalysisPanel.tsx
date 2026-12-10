@@ -23,8 +23,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
   analysis,
   onApply,
   className = '',
-  screenshotUrl,
-  screenshotId = 'screenshot_' + Date.now()
+  screenshotUrl
 }) => {
   const [editMode, setEditMode] = useState(false);
   const [editedAnalysis, setEditedAnalysis] = useState<TradingViewAnalysisResult>({...analysis});

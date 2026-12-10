@@ -47,7 +47,7 @@ const formatPercent = (value: number) => {
   return `${value.toFixed(1)}%`;
 };
 
-const StrategyPerformance: React.FC<StrategyPerformanceProps> = ({ data = [], loading = false }) => {
+const StrategyPerformance: React.FC<StrategyPerformanceProps> = ({ data = [] }) => {
   const [metric, setMetric] = useState<'pnL' | 'winRate' | 'trades'>('pnL');
   const [chartType, setChartType] = useState<'bar' | 'radar'>('bar');
 

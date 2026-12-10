@@ -41,7 +41,7 @@ const TradeAIChatBox: React.FC<TradeAIChatBoxProps> = ({ selectedTrades }) => {
     try {
       const aiResponse = await answerTradeQuestion(selectedTrades, input);
       setChat((prev) => [...prev, { sender: 'ai', message: aiResponse }]);
-    } catch (e) {
+    } catch {
       setChat((prev) => [...prev, { sender: 'ai', message: 'Sorry, I could not process your request.' }]);
     } finally {
       setIsLoading(false);

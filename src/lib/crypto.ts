@@ -83,7 +83,7 @@ export async function decryptPassword(encryptedBase64: string): Promise<string> 
     
     const dec = new TextDecoder();
     return dec.decode(decrypted);
-  } catch (err) {
+  } catch {
     // Graceful fallback: return the original string if it is legacy plain-text
     return encryptedBase64;
   }

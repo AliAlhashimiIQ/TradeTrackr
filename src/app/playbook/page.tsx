@@ -9,7 +9,7 @@ import { getPLColorClasses } from '@/lib/utils';
 import { useSettings } from '@/providers/SettingsProvider';
 import TradeDetail from '@/components/trades/TradeDetail';
 import toast from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { PlaybookSkeleton } from '@/components/ui/SkeletonLoader';
 import { 
   BookOpen, 
@@ -25,9 +25,6 @@ import {
   Clock, 
   X, 
   ArrowUpRight, 
-  CheckCircle2, 
-  Sparkles,
-  AlertTriangle,
   FileText
 } from 'lucide-react';
 
@@ -167,7 +164,7 @@ export default function PlaybookPage() {
       try {
         const parsedRules = selectedTag.rules ? JSON.parse(selectedTag.rules) : [];
         setRulesList(Array.isArray(parsedRules) ? parsedRules : []);
-      } catch (e) {
+      } catch {
         setRulesList(selectedTag.rules ? [selectedTag.rules] : []);
       }
     } else {

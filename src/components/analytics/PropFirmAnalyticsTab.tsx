@@ -52,9 +52,9 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
     )
   }
 
-  const { firm, tier, startDate, startBalance, currentBalance, pnl, pnlPercent,
+  const { firm, tier, startDate, startBalance, pnl, pnlPercent,
     profitTargetAmount, maxDailyLossAmount, maxTotalLossAmount,
-    progressPercent, dailyDrawdownPercent, totalDrawdownPercent, daysElapsed, daysRemaining, isViolated } = challengeStatus
+    progressPercent, daysElapsed, daysRemaining, isViolated } = challengeStatus
 
   // Filter trades to the challenge window
   const challengeTrades = useMemo(() =>

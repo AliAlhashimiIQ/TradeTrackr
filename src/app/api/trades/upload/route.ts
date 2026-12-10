@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
     const sanitizedFileName = videoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const fileName = `${userId}/trade-video-${timestamp}-${sanitizedFileName}`;
     
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from('trade-videos')
       .upload(fileName, videoFile, {
         contentType: videoFile.type,

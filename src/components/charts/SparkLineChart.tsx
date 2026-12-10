@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Card } from "@tremor/react";
 import { LineChart } from "@tremor/react";
 
 interface SparkLineChartProps {
@@ -18,7 +17,6 @@ const SparkLineChart: React.FC<SparkLineChartProps> = ({
   categories,
   colors,
   showAnimation = true,
-  showGradient = false,
   className = '',
 }) => {
   // Transform data into the format expected by Tremor

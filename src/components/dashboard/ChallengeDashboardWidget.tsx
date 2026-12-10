@@ -46,7 +46,7 @@ function getCountryCurrency(country: string): string {
 
 export default function ChallengeDashboardWidget({ status, trades = [] }: Props) {
   const {
-    firm, tier, pnl, pnlPercent, profitTargetAmount,
+    firm, tier, pnl, profitTargetAmount,
     maxDailyLossAmount, maxTotalLossAmount,
     todayPnL, daysElapsed, daysRemaining,
     isViolated, violationReason,

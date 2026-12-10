@@ -106,7 +106,7 @@ const TradePresetButtons: React.FC<TradePresetButtonsProps> = ({
     if (savedSymbols) {
       try {
         setCustomSymbols(JSON.parse(savedSymbols));
-      } catch (e) {
+      } catch {
         setCustomSymbols([]);
       }
     }
@@ -117,7 +117,7 @@ const TradePresetButtons: React.FC<TradePresetButtonsProps> = ({
       let parsedSymbols: string[] = [];
       try {
         parsedSymbols = JSON.parse(recentSymbols);
-      } catch (e) {
+      } catch {
         parsedSymbols = [];
       }
         if (Array.isArray(parsedSymbols) && parsedSymbols.length > 0) {
@@ -172,7 +172,7 @@ const TradePresetButtons: React.FC<TradePresetButtonsProps> = ({
     let symbols: string[] = [];
     try {
       symbols = recentSymbols ? JSON.parse(recentSymbols) : [];
-    } catch (e) {
+    } catch {
       symbols = [];
     }
     symbols = [symbol, ...symbols.filter((s: string) => s !== symbol)].slice(0, 10);

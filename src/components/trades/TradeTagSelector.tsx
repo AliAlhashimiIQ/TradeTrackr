@@ -41,7 +41,7 @@ const TradeTagSelector: React.FC<TradeTagSelectorProps> = ({
       if (saved) {
         try {
           return JSON.parse(saved);
-        } catch (e) {
+        } catch {
           return [];
         }
       }

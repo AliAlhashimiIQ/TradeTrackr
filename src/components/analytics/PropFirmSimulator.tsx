@@ -11,7 +11,7 @@ import {
   Tooltip, 
   ReferenceLine 
 } from 'recharts'
-import { Sliders, TrendingUp, AlertTriangle, ShieldAlert } from 'lucide-react'
+import { Sliders, AlertTriangle, ShieldAlert } from 'lucide-react'
 
 interface Props {
   accountSize?: number

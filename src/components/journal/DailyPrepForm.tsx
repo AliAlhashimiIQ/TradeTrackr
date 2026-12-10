@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { supabase } from '@/lib/supabaseClient';
 import { useAuth } from '@/hooks/useAuth';
@@ -13,18 +13,14 @@ import {
   TrendingDown, 
   Activity, 
   Star, 
-  CheckCircle2, 
   Plus, 
   Trash2, 
   Target, 
   Layers, 
   Calendar, 
-  Zap, 
   ShieldCheck, 
   Save, 
-  Sparkles,
-  Link2,
-  AlertCircle
+  Link2
 } from 'lucide-react';
 
 export interface JournalEntry {

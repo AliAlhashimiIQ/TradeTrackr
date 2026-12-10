@@ -6,12 +6,9 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  Legend,
   ScatterChart,
   Scatter,
   Rectangle,
-  Cell,
-  LabelList,
 } from 'recharts';
 import { HeatmapData } from '@/lib/tradeMetrics';
 

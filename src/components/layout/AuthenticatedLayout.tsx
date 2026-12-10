@@ -13,7 +13,6 @@ import { supabase } from '@/lib/supabaseClient';
 import { usePathname } from 'next/navigation';
 import Logo from '@/components/ui/Logo';
 
-import CommandPalette from '@/components/layout/CommandPalette';
 
 export default function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const { user, loading } = useAuth();

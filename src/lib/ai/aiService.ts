@@ -1,5 +1,4 @@
 import { Trade } from '../types';
-import { aiServiceConfig } from '../aiConfig';
 
 /**
  * AI Service for the trading application
@@ -441,7 +440,7 @@ export async function answerTradeQuestion(trades: Trade[], question: string): Pr
       const err = await res.json().catch(() => ({}));
       if (err && err.error) return `AI error: ${err.error}`;
     }
-  } catch (e) {
+  } catch {
     // Fallback to in-app logic below
   }
   // --- Fallback to previous logic if API fails ---

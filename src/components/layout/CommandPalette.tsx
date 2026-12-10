@@ -16,7 +16,6 @@ import {
   X,
   Plus,
   Calendar,
-  BookOpen,
   FileText,
   Sun,
   Layers

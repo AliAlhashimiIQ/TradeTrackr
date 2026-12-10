@@ -80,7 +80,7 @@ export async function getRecentTrades(userId: string, limit: number = 5): Promis
     
     const trades = (data as Trade[]) || [];
     return await attachTagsToTrades(trades);
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -123,7 +123,7 @@ export async function getAllTrades(userId?: string, options?: GetAllTradesOption
     
     const trades = (data as Trade[]) || [];
     return await attachTagsToTrades(trades);
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -370,7 +370,7 @@ export async function addTradeTagsToDatabase(tradeId: string, userId: string, ta
     }));
     
     await supabase.from('trade_tags').insert(tradeTagsData);
-  } catch (error) {
+  } catch {
     // silently fail
   }
 }
@@ -533,7 +533,7 @@ export async function getTradeMetrics(userId: string): Promise<TradeMetrics> {
       winning_trades: winningTrades.length,
       losing_trades: losingTrades.length
     };
-  } catch (error) {
+  } catch {
     return {
       total_pnl: 0,
       win_rate: 0,
@@ -556,7 +556,7 @@ export async function getOpenPositions(userId: string): Promise<OpenPosition[]> 
     if (error) throw error;
     
     return data as OpenPosition[] || [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -615,7 +615,7 @@ export async function getEquityCurveData(userId: string): Promise<ChartData> {
       labels: Object.keys(tradesByDate),
       values: Object.values(tradesByDate)
     };
-  } catch (error) {
+  } catch {
     return {
       labels: [],
       values: []
@@ -634,7 +634,7 @@ export async function getTradeNotes(tradeId: string): Promise<TradeNote[]> {
     if (error) throw error;
     
     return data as TradeNote[] || [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -721,7 +721,7 @@ export async function getUserTags(userId: string): Promise<any[]> {
 
     if (error) throw error;
     return data || [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -738,7 +738,7 @@ export async function getTradeTagsById(tradeId: string): Promise<any[]> {
 
     if (error) throw error;
     return data?.map(item => item.tags) || [];
-  } catch (error) {
+  } catch {
     return [];
   }
 }

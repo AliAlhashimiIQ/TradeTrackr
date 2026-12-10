@@ -16,8 +16,7 @@ type InsightTab = 'Strategy' | 'Instrument' | 'Timing';
 
 const DashboardInsights: React.FC<DashboardInsightsProps> = ({ 
   dateRange,
-  trades,
-  metrics
+  trades
 }) => {
   const [activeTab, setActiveTab] = useState<InsightTab>('Strategy');
   

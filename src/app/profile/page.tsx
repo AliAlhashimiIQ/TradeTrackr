@@ -4,9 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabaseClient';
-import { motion } from 'framer-motion';
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
-import { User, Mail, Calendar, BarChart3, TrendingUp, Camera, CheckCircle2, AlertCircle, Save } from 'lucide-react';
+import { User, Mail, Calendar, BarChart3, TrendingUp, Camera, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 type ProfileData = {

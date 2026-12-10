@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 
 export default function AccountSwitcher() {
   const router = useRouter()
-  const { accounts, selectedAccountIds, selectedAccount, selectAccount, setSelection } = useAccount()
+  const { accounts, selectedAccountIds, selectAccount, setSelection } = useAccount()
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 

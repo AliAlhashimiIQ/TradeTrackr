@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ResponsiveContainer,
-  LineChart,
   Line,
   BarChart,
   Bar,
@@ -18,9 +17,7 @@ import {
   Area,
   ComposedChart,
   ReferenceLine,
-  ReferenceArea,
 } from 'recharts';
-import { TimeSeriesPerformance } from '@/lib/tradeMetrics';
 
 interface DataPoint {
   date: string;

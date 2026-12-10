@@ -1,5 +1,5 @@
 import useSWR from 'swr';
-import type { Trade, TradeMetrics } from '@/lib/types';
+import type { TradeMetrics } from '@/lib/types';
 import { DateRange } from '@/components/dashboard/DateRangeSelector';
 import { PerformanceMetrics, calculatePerformanceMetrics, generateEquityCurveData } from '@/lib/tradeMetrics';
 import { getAllTrades } from '@/lib/tradingApi';

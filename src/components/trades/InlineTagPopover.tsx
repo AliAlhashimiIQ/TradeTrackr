@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trade } from '@/lib/types';
@@ -133,7 +133,7 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
     try {
       const parsed = JSON.parse(selectedStrategy.rules);
       return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   }, [selectedStrategy]);

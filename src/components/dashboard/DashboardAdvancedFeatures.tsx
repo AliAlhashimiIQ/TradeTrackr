@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { DateRange } from '@/components/dashboard/DateRangeSelector';
-import { formatCurrency } from '@/lib/utils';
 import TradeInsights from '@/components/ai/TradeInsights';
 import TradeSuggestions from '@/components/ai/TradeSuggestions';
 import { useTrades } from '@/hooks/useTrades';

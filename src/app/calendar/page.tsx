@@ -377,7 +377,7 @@ export default function CalendarPage() {
   }
 
   /* ═══════════════════ DAY CELL ═══════════════════ */
-  const DayCell = ({ date, isOutsideMonth = false, large = false }: { date: Date | null; isOutsideMonth?: boolean; large?: boolean }) => {
+  const DayCell = ({ date, isOutsideMonth = false }: { date: Date | null; isOutsideMonth?: boolean; large?: boolean }) => {
     if (!date) {
       return <div className="aspect-[4/3] sm:aspect-[1.5] rounded-2xl bg-slate-50/10 dark:bg-white/[0.01] border border-transparent opacity-20" />;
     }

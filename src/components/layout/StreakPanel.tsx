@@ -11,7 +11,6 @@ import {
   Zap, 
   Calendar, 
   TrendingUp, 
-  Sparkles, 
   Snowflake, 
   Target, 
   X, 

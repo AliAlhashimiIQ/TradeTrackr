@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import dynamic from 'next/dynamic';
@@ -22,7 +22,6 @@ const MistakesCostChart = dynamic(() => import('@/components/charts/MistakesCost
 
 import AdvancedFilters, { FilterOptions } from '@/components/analytics/AdvancedFilters';
 import ExportData from '@/components/analytics/ExportData';
-import { getAllTrades } from '@/lib/tradingApi';
 import { Trade } from '@/lib/types';
 import { isForexPair, formatPips } from '@/lib/forexUtils';
 import {

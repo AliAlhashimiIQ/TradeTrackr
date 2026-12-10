@@ -1,6 +1,5 @@
 import { TradingViewAnalysisResult, analyzeTradingScreenshot } from "@/lib/ai/aiService";
 import React, { useState, useRef, useEffect } from 'react';
-import NextImage from 'next/image';
 
 interface TradeScreenshotUploaderProps {
   onScreenshotsChange: (files: File[]) => void;

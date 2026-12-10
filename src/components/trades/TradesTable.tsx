@@ -215,7 +215,6 @@ export const TradesTable: React.FC<TradesTableProps> = ({
   onRenameTagGlobally,
   onUpdateTagColor,
   onDeleteTagGlobally,
-  onUploadScreenshot,
   onUpdateScreenshot,
   onDeleteTrade,
   onEditTradeClick,
@@ -895,7 +894,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                     if (Array.isArray(prevRules)) {
                       updatedTags = updatedTags.filter(t => !prevRules.includes(t));
                     }
-                  } catch (err) {}
+                  } catch {}
                 }
                 
                 onInlineChange('strategy', stratName);

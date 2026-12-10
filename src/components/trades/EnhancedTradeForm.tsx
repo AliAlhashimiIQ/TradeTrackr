@@ -161,7 +161,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
       setNewStratName('');
       setShowAddStratForm(false);
       toast.success('Strategy created!');
-    } catch (e) {
+    } catch {
       toast.error('Strategy already exists or failed to create.');
     }
   };
@@ -176,7 +176,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
         if (Array.isArray(prevRules)) {
           updatedTags = updatedTags.filter(t => !prevRules.includes(t));
         }
-      } catch (e) {}
+      } catch {}
     }
     
     handleChange('strategy', strategyName);
@@ -192,7 +192,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
     try {
       const parsed = JSON.parse(selectedStrategyDetails.rules);
       return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   }, [selectedStrategyDetails]);

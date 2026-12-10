@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState, useCallback } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -29,7 +29,7 @@ import Confetti from 'react-confetti'
 import {
   TrendingUp, TrendingDown, Target, BarChart3, Zap, Activity,
   AlertTriangle, Flame, Shield, ArrowUpRight, BookOpen,
-  ChevronRight, Eye, CalendarDays, Minus
+  ChevronRight, Eye, CalendarDays
 } from 'lucide-react'
 
 // ─── Formatters ───────────────────────────────────────────────────────────────
@@ -287,7 +287,7 @@ export default function Dashboard() {
   const [dateRange, setDateRange] = useState<DateRange>('30d')
   const [challengeStatus, setChallengeStatus] = useState<ChallengeStatus | null>(null)
   const { streak: journalStreak } = useStreak()
-  const { streakFreezes, frozenDates } = useSettings()
+  const { frozenDates } = useSettings()
   const [isDemoLoading, setIsDemoLoading] = useState(false)
   const [showConfetti, setShowConfetti] = useState(false)
   const [windowDimensions, setWindowDimensions] = useState({ width: 0, height: 0 })

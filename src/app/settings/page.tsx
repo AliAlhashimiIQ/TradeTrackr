@@ -17,7 +17,7 @@ import { SettingsSkeleton } from '@/components/ui/SkeletonLoader';
 function SettingsContent() {
   const { user, loading, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
-  const { colorblindMode, setColorblindMode } = useSettings();
+  const { setColorblindMode } = useSettings();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeSection, setActiveSection] = useState<'general' | 'notifications' | 'data' | 'danger' | 'account' | 'billing'>(

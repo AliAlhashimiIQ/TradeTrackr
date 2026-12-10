@@ -8,7 +8,7 @@ import { getAllTrades } from '@/lib/tradingApi';
 import { Trade } from '@/lib/types';
 import { toLocalYMD } from '@/lib/utils';
 import { useAccount } from '@/providers/AccountProvider';
-import { SkeletonCard, JournalSkeleton } from '@/components/ui/SkeletonLoader';
+import { JournalSkeleton } from '@/components/ui/SkeletonLoader';
 import DatePickerPopover from '@/components/ui/DatePickerPopover';
 
 export default function JournalPage() {

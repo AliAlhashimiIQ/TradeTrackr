@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trade, TradingAccount } from '@/lib/types';
-import { BrainCircuit, TrendingDown, ShieldCheck, ShieldAlert, ArrowRight, Sparkles, ChevronDown, Flame, Scale, AlertTriangle, Layers, Award, Activity, CheckCircle2, Zap, Target } from 'lucide-react';
+import { BrainCircuit, ShieldCheck, ArrowRight, Sparkles, ChevronDown, Flame, Scale, AlertTriangle, Layers, CheckCircle2, Target } from 'lucide-react';
 
 type SavedView = 'all' | 'forex' | 'mistakes' | 'winners' | 'losers' | 'review';
 type TableDensity = 'compact' | 'comfortable';

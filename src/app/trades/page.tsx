@@ -877,7 +877,7 @@ const DEFAULT_VISIBLE_COLUMNS = {
         if (Array.isArray(prevRules)) {
           updatedTags = updatedTags.filter(t => !prevRules.includes(t));
         }
-      } catch (e) {}
+      } catch {}
     }
     
     const updated = trades.map(t => t.id === trade.id ? { ...t, strategy: strategyName, tags: updatedTags } : t);
