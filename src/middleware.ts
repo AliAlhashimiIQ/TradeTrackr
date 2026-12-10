@@ -23,8 +23,25 @@ export async function middleware(req: NextRequest) {
     }
   )
 
-  // IMPORTANT: use getUser() not getSession() — getUser() validates the JWT with the server
-  const { data: { user } } = await supabase.auth.getUser()
+  // IMPORTANT: use getUser() not getSession() — getUser() validates the JWT with the server.
+  // Cap the wait so a slow or paused Supabase project cannot hang every request until the
+  // platform kills the middleware (504 MIDDLEWARE_INVOCATION_TIMEOUT). On timeout the request
+  // continues without a server-side redirect; pages still check auth on the client and
+  // Row Level Security still protects every query.
+  const AUTH_TIMEOUT_MS = 5000
+  let authTimer: ReturnType<typeof setTimeout> | undefined
+  const timedOut = new Promise<'timeout'>(resolve => {
+    authTimer = setTimeout(() => resolve('timeout'), AUTH_TIMEOUT_MS)
+  })
+  const authResult = await Promise.race([supabase.auth.getUser(), timedOut]).catch(() => 'timeout' as const)
+  clearTimeout(authTimer)
+
+  if (authResult === 'timeout') {
+    console.error('[middleware] Supabase auth check timed out; continuing without redirect')
+    return supabaseResponse
+  }
+
+  const user = authResult.data.user
 
   const path = req.nextUrl.pathname
 
