@@ -79,3 +79,11 @@ Colorblind mode swaps gain to blue and loss to orange through the same variables
 - Uppercase, widely tracked micro labels on everything
 - Title Case Buttons And Headings
 - More than one primary button in a view
+
+## Logo
+
+- The mark is a "T" whose stem is a candlestick hanging from a price level. Source of truth: `public/logo.svg`; the React version is `src/components/ui/Logo.tsx` (keep the geometry identical).
+- Default: white glyph on a brand-600 (`#0070db`) tile with 6/24 corner radius. On brand blue or photos, use `glyphOnly` in white; on plain light surfaces it may also run as a single ink or brand-blue glyph.
+- Wordmark: "TradeTrackr" in Schibsted Grotesk semibold, letter-spacing -0.02em, gap of about 0.4× the mark size.
+- Minimum size 16 px. Don't recolour the candle green or red, add gradients or shadows, or rotate the mark.
+- Browser and home-screen icons live in `src/app/` (`icon.svg`, `favicon.ico`, `apple-icon.png`). Exports for ads and social are in `marketing/brand/`.

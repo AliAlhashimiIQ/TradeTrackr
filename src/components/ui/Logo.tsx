@@ -10,10 +10,12 @@ interface LogoProps {
 }
 
 /**
- * The TradeTrackr mark: a tick whose long stroke rises like a price move,
- * with one pullback on the way up (a higher low). Discipline, then growth.
+ * The TradeTrackr mark: a "T" whose stem is a candlestick hanging from a
+ * price level. The letter for the name, the candle for the trade.
+ * Source of truth: public/logo.svg (keep the geometry in sync).
  */
 export const Logo: React.FC<LogoProps> = ({ className = '', size = 24, glyphOnly = false }) => {
+  const ink = glyphOnly ? 'currentColor' : '#ffffff'
   return (
     <svg
       className={className}
@@ -25,14 +27,9 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 24, glyphOnly
       aria-hidden="true"
     >
       {!glyphOnly && <rect width="24" height="24" rx="6" fill="#0070db" />}
-      <path
-        d="M5.75 12.5 L9.5 16.25 L13.25 11 L15 12.75 L18.25 7"
-        stroke={glyphOnly ? 'currentColor' : '#ffffff'}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="18.25" cy="7" r="1.5" fill={glyphOnly ? 'currentColor' : '#ffffff'} />
+      <rect x="4.8" y="4.6" width="14.4" height="2.4" rx="1.2" fill={ink} />
+      <path d="M12 7V9.4M12 15.6V19.4" stroke={ink} strokeWidth="1.7" strokeLinecap="round" />
+      <rect x="8.8" y="9.2" width="6.4" height="6.6" rx="1.5" fill={ink} />
     </svg>
   )
 }
