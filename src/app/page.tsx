@@ -606,6 +606,8 @@ function SiteFooter() {
           <a href="#faq" className="hover:text-[var(--foreground)]">FAQ</a>
           <Link href="/login" className="hover:text-[var(--foreground)]">Sign in</Link>
           <Link href="/signup" className="hover:text-[var(--foreground)]">Create account</Link>
+          <Link href="/terms" className="hover:text-[var(--foreground)]">Terms</Link>
+          <Link href="/privacy" className="hover:text-[var(--foreground)]">Privacy</Link>
         </nav>
       </div>
       <p className="max-w-6xl mx-auto px-5 sm:px-8 pb-10 text-xs leading-relaxed text-[var(--fg-subtle)]">

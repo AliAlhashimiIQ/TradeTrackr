@@ -88,7 +88,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const noHeaderPaths = ['/login', '/signup', '/welcome', '/auth/reset-password', '/auth/callback']
+  const noHeaderPaths = ['/login', '/signup', '/welcome', '/auth/reset-password', '/auth/callback', '/terms', '/privacy']
   const showHeader = user && !noHeaderPaths.some(p => pathname === p || pathname?.startsWith(p + '/'))
 
   return (
