@@ -1126,7 +1126,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
             </div>
             {/* Fixed: trade/screenshot */}
             <div className="relative group/header text-center flex items-center justify-center h-full pr-2">
-              <span className="truncate">Trade</span>
+              <span className="truncate">Chart</span>
               {renderResizeHandle('screenshot')}
             </div>
             {/* Fixed: symbol */}

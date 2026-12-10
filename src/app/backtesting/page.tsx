@@ -187,15 +187,13 @@ export default function BacktestingPage() {
       <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 text-slate-900 dark:text-white transition-colors duration-300">
         
         {/* Glowing Badge & Title Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 mb-4 tracking-wider uppercase">
-            Interactive Beta Replay
-          </span>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-slate-900 dark:text-white">
-            Backtesting Simulator
+        <div className="max-w-2xl mb-10">
+          <p className="text-xs font-medium text-[var(--fg-subtle)] mb-2">Preview</p>
+          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">
+            Backtesting
           </h1>
-          <p className="text-slate-500 dark:text-gray-400 text-base sm:text-lg">
-            Train your eyes, refine your edge, and practice execution candle-by-candle on historical index data.
+          <p className="text-sm text-[var(--fg-muted)] mt-1">
+            Replay past price action one candle at a time and practice your entries before risking money.
           </p>
         </div>
 
@@ -370,7 +368,7 @@ export default function BacktestingPage() {
             {/* Execution logs log */}
             <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 flex-1 flex flex-col justify-between shadow-xl min-h-48">
               <div>
-                <span className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest block mb-3 font-mono">SIMULATION_LOGS</span>
+                <span className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest block mb-3 font-mono">Session log</span>
                 <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                   {simulationLogs.map((log, idx) => (
                     <div key={idx} className="text-[11px] font-mono text-slate-600 dark:text-indigo-300 border-l border-indigo-500/20 pl-2 py-0.5 leading-normal">

@@ -54,7 +54,7 @@ export default function AIInsights({ insights: initialInsights, isLoading: initi
           AI Insights
         </h3>
         <div className="p-3.5 bg-gray-50 dark:bg-[var(--surface-3)] rounded-xl text-xs text-gray-500 dark:text-gray-400 text-center border border-black/5 dark:border-white/[0.04]">
-          <p>Add at least 10 trades to unlock AI-powered insights.</p>
+          <p>Add at least 10 trades to see insights about your habits.</p>
         </div>
       </div>
     );

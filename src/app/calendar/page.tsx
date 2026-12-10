@@ -659,16 +659,16 @@ export default function CalendarPage() {
             <div className="flex items-center text-xs text-slate-400 dark:text-gray-500 font-semibold gap-1.5 mb-1">
               <Link href="/dashboard" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Dashboard</Link>
               <span>/</span>
-              <span>{monthName} {currentYear} Overview</span>
+              <span>{monthName} {currentYear}</span>
             </div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Performance Command
+            <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">
+              Calendar
             </h1>
           </div>
 
           <Link
             href="/trades/new"
-            className="flex items-center px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all shadow-md cursor-pointer self-start md:self-auto"
+            className="btn-primary h-10 px-4 self-start md:self-auto"
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />

@@ -225,9 +225,9 @@ export default function ImportPage() {
 
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-1">Import Trades</h1>
+          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)] mb-1">Import trades</h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm">
-            Import from MT5 HTML statements or any CSV file. Duplicates are detected and skipped automatically.
+            Upload an MT5 statement or a CSV file. Trades you already have are skipped, so re-importing is safe.
           </p>
         </div>
 

@@ -363,16 +363,11 @@ export default function PlaybookPage() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-white/[0.06]">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shadow-sm">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-              Trading Playbook &amp; Edge Catalog
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
-            Define algorithmic and discretionary edges, enforce pre-trade execution rules, and monitor win-rate telemetry.
+          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">
+            Playbook
+          </h1>
+          <p className="text-sm text-[var(--fg-muted)] mt-1">
+            Write down each setup and its rules. See which ones actually pay you.
           </p>
         </div>
 

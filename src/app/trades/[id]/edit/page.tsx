@@ -79,8 +79,8 @@ export default function EditTradePage({ params }: { params: { id: string } }) {
     return (
       <AuthenticatedLayout>
         <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-4">Trade Not Found</h1>
-          <p className="text-slate-500 dark:text-gray-400 mb-8">This trade doesn't exist or you don't have permission to edit it.</p>
+          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)] mb-4">Trade not found</h1>
+          <p className="text-slate-500 dark:text-gray-400 mb-8">It may have been deleted, or it belongs to another account.</p>
           <button 
             onClick={() => router.push('/trades')}
             className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors font-bold text-sm shadow-md"
@@ -96,8 +96,8 @@ export default function EditTradePage({ params }: { params: { id: string } }) {
     <AuthenticatedLayout>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            Edit Trade <span className="font-mono text-indigo-600 dark:text-indigo-400">#{trade.symbol}</span>
+          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">
+            Edit trade <span className="text-[var(--fg-muted)]">{trade.symbol}</span>
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
             Update trade parameters, execution prices, tags, and psychological notes.

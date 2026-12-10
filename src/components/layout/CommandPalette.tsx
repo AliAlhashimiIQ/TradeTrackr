@@ -110,7 +110,7 @@ export default function CommandPalette() {
       id: 'dashboard',
       category: 'Navigation',
       title: 'Go to Dashboard',
-      subtitle: 'Command Center & quick portfolio stats overview',
+      subtitle: 'Today, your numbers and recent trades',
       icon: LayoutDashboard,
       shortcut: 'G D',
       action: () => {
@@ -242,7 +242,7 @@ export default function CommandPalette() {
       return [
         {
           id: 'quick-log',
-          category: 'Quick Command',
+          category: 'Quick action',
           title: 'Quick Log Trade',
           subtitle: `Parse & open trade form: ${parsedLog.type || 'Long'} ${parsedLog.lots ? parsedLog.lots + ' lots' : ''} ${parsedLog.symbol || ''} ${parsedLog.entryPrice ? '@ ' + parsedLog.entryPrice : ''}`,
           icon: Plus,
@@ -438,7 +438,7 @@ export default function CommandPalette() {
             <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded font-mono text-[11px]">↑↓</kbd> Navigate</span>
             <span><kbd className="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded font-mono text-[11px]">↵</kbd> Select</span>
           </div>
-          <div className="font-mono text-[11px]">TradeTrackr Command Palette</div>
+          <div className="font-mono text-[11px]">Jump to a page or action</div>
         </div>
       </div>
     </div>

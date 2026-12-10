@@ -307,8 +307,8 @@ function SettingsContent() {
     <AuthenticatedLayout>
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Settings</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your account preferences</p>
+          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">Settings</h1>
+          <p className="text-sm text-[var(--fg-muted)] mt-1">Currency, theme, prop firm rules, billing and your data.</p>
         </div>
 
         <div className="flex flex-col md:flex-row gap-6">
@@ -491,32 +491,27 @@ function SettingsContent() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
                 transition={{ duration: 0.25 }}
-                className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[var(--surface-1)] p-6 sm:p-8 shadow-xl backdrop-blur-xl"
+                className="card p-6 sm:p-8"
               >
                 {/* Background Ambient Glow */}
 
                 {/* Section Header & Live Status */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-200/80 dark:border-white/[0.06]">
                   <div>
-                    <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
-                      <span>Billing & Subscriptions</span>
-                      <span className="text-[11px] px-2.5 py-0.5 rounded-md font-mono font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                        Trader Plans
-                      </span>
-                    </h2>
+                    <h2 className="text-xl font-semibold text-[var(--foreground)]">Plan and billing</h2>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                      Institutional prop firm drawdown locks, AI psychology insights, and unlimited backtesting.
+                      Start free. Upgrade when the journal starts saving you more than it costs.
                     </p>
                   </div>
                   
                   {/* Status Badge */}
-                  <div className="flex items-center gap-2.5 self-start md:self-auto bg-slate-100 dark:bg-white/[0.04] px-3.5 py-2 rounded-2xl border border-slate-200 dark:border-white/[0.08]">
+                  <div className="flex items-center gap-2.5 self-start md:self-auto bg-slate-100 dark:bg-white/[0.04] px-3.5 py-2 rounded-md border border-[var(--card-border)]">
                     <span className="relative flex h-2 w-2">
                       <span className="hidden absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                     </span>
                     <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                      Current Plan: <span className="font-mono font-bold uppercase text-indigo-600 dark:text-indigo-400">{subscriptionTier}</span>
+                      Your plan: <span className="font-semibold capitalize text-[var(--foreground)]">{subscriptionTier === 'institutional' ? 'Prop' : subscriptionTier}</span>
                     </span>
                   </div>
                 </div>
@@ -533,7 +528,7 @@ function SettingsContent() {
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      Monthly Billing
+                      Monthly
                     </button>
                     <button
                       type="button"
@@ -544,9 +539,9 @@ function SettingsContent() {
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
-                      <span>Annual Billing</span>
+                      <span>Yearly</span>
                       <span className="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                        SAVE 20%
+                        Save 20%
                       </span>
                     </button>
                   </div>
@@ -556,7 +551,7 @@ function SettingsContent() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
                   
                   {/* 1. Free Sandbox Tier */}
-                  <div className={`relative rounded-3xl p-6 border flex flex-col justify-between transition-all duration-300 ${
+                  <div className={`relative rounded-[var(--radius-surface)] p-6 border flex flex-col justify-between transition-all duration-300 ${
                     subscriptionTier === 'free'
                       ? 'border-slate-300 dark:border-white/20 bg-white dark:bg-white/[0.03] shadow-md'
                       : 'border-slate-200 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.01]'
@@ -564,8 +559,8 @@ function SettingsContent() {
                     <div>
                       <div className="flex justify-between items-start mb-4">
                         <div>
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white">Free Sandbox</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Basic manual journal</p>
+                          <h3 className="text-base font-semibold text-[var(--foreground)]">Free</h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">To try the journal</p>
                         </div>
                         {subscriptionTier === 'free' && (
                           <span className="text-[11px] bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-mono font-bold px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-white/15">
@@ -576,25 +571,25 @@ function SettingsContent() {
 
                       <div className="my-6">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-4xl font-black font-mono text-slate-900 dark:text-white tracking-tight">$0</span>
-                          <span className="text-xs text-slate-500 font-mono font-semibold">/ month</span>
+                          <span className="text-4xl font-semibold tabular-nums text-[var(--foreground)] tracking-tight">$0</span>
+                          <span className="text-sm text-[var(--fg-subtle)]">/ month</span>
                         </div>
                       </div>
 
                       <div className="w-full h-px bg-slate-200 dark:bg-white/[0.06] mb-6" />
 
-                      <ul className="space-y-3.5 text-xs text-slate-700 dark:text-slate-300 mb-8 font-medium">
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span>Up to <strong className="font-mono font-bold">25 manual trades</strong> / mo</span>
+                      <ul className="space-y-3 text-sm text-[var(--fg-muted)] mb-8">
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span><strong className="font-semibold">25</strong> manual trades a month</span>
                         </li>
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span>Standard metrics & performance calendar</span>
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span>P&L calendar and core stats</span>
                         </li>
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-mono font-bold">1</strong> Trading account link</span>
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span><strong className="font-semibold">1</strong> trading account</span>
                         </li>
                       </ul>
                     </div>
@@ -602,28 +597,25 @@ function SettingsContent() {
                     <button
                       type="button"
                       disabled={subscriptionTier === 'free'}
-                      className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono bg-slate-100 dark:bg-white/[0.05] text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-white/[0.06] cursor-not-allowed"
+                      className="btn-secondary w-full h-11 opacity-60 cursor-not-allowed"
                     >
-                      {subscriptionTier === 'free' ? 'Current Active Plan' : 'Free Tier'}
+                      {subscriptionTier === 'free' ? 'Your current plan' : 'Free plan'}
                     </button>
                   </div>
 
                   {/* 2. Pro Trader (FEATURED / PROP READY) */}
-                  <div className={`relative rounded-3xl p-6 border-2 flex flex-col justify-between transition-all duration-300 ${
+                  <div className={`relative rounded-[var(--radius-surface)] p-6 border-[1.5px] flex flex-col justify-between transition-all duration-300 ${
                     subscriptionTier === 'pro'
-                      ? 'border-indigo-500 bg-indigo-500/[0.04] dark:bg-indigo-950/30 shadow-xl'
-                      : 'border-indigo-500/60 dark:border-indigo-500/80 bg-white dark:bg-[#0e111d] shadow-xl hover:border-indigo-500'
+                      ? 'border-brand-500 bg-brand-500/[0.03]'
+                      : 'border-brand-500 bg-[var(--card-bg)] shadow-md'
                   }`}>
                     <div>
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-sans font-bold uppercase tracking-wider bg-indigo-600 !text-white shadow-sm mb-3 whitespace-nowrap">
-                        <Zap className="w-3 h-3 !text-white fill-white shrink-0" />
-                        <span className="!text-white font-bold">Most Popular · Prop Ready</span>
-                      </div>
+                      <p className="text-xs font-medium text-brand-700 dark:text-brand-300 mb-3">Best for most traders</p>
 
                       <div className="flex justify-between items-start mb-4">
                         <div>
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white">Pro Trader</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">For active funded & retail traders</p>
+                          <h3 className="text-base font-semibold text-[var(--foreground)]">Pro</h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">For traders who review every day</p>
                         </div>
                         {subscriptionTier === 'pro' && (
                           <span className="text-[11px] bg-indigo-600 text-white font-mono font-bold px-2.5 py-0.5 rounded-full shadow-sm">
@@ -634,34 +626,34 @@ function SettingsContent() {
 
                       <div className="my-6">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-4xl font-black font-mono text-slate-900 dark:text-white tracking-tight">
+                          <span className="text-4xl font-semibold tabular-nums text-[var(--foreground)] tracking-tight">
                             ${billingInterval === 'yearly' ? '8' : '10'}
                           </span>
-                          <span className="text-xs text-slate-500 font-mono font-semibold">/ month</span>
+                          <span className="text-sm text-[var(--fg-subtle)]">/ month</span>
                         </div>
                         {billingInterval === 'yearly' && (
-                          <p className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed $96 annually (Save $24)</p>
+                          <p className="text-xs text-[var(--fg-muted)] mt-1">$96 billed yearly, you save $24</p>
                         )}
                       </div>
 
                       <div className="w-full h-px bg-slate-200 dark:bg-white/[0.06] mb-6" />
 
-                      <ul className="space-y-3.5 text-xs text-slate-700 dark:text-slate-300 mb-8 font-medium">
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-bold">Unlimited</strong> trade logging</span>
+                      <ul className="space-y-3 text-sm text-[var(--fg-muted)] mb-8">
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span><strong className="font-semibold">Unlimited</strong> trades</span>
                         </li>
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-bold">MT4/MT5 & CSV</strong> statement parsers</span>
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span>MT4, MT5 and CSV import</span>
                         </li>
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-bold">Sharpe & Sortino</strong> risk telemetry</span>
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span>Sharpe, Sortino and drawdown stats</span>
                         </li>
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-mono font-bold">3</strong> Trading accounts link</span>
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span>Up to <strong className="font-semibold">3</strong> trading accounts</span>
                         </li>
                       </ul>
                     </div>
@@ -670,27 +662,25 @@ function SettingsContent() {
                       type="button"
                       onClick={() => handleCheckout('price_pro_monthly', 'pro')}
                       disabled={isCheckingOut || subscriptionTier === 'pro'}
-                      className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono tracking-wide bg-indigo-600 hover:bg-indigo-500 text-white transition-all shadow-md active:scale-[0.98] disabled:opacity-50"
+                      className="btn-primary w-full h-11 disabled:opacity-50"
                     >
-                      {isCheckingOut ? 'Opening Stripe Checkout...' : subscriptionTier === 'pro' ? 'Current Active Plan' : 'Upgrade to Pro'}
+                      {isCheckingOut ? 'Opening checkout…' : subscriptionTier === 'pro' ? 'Your current plan' : 'Upgrade to Pro'}
                     </button>
                   </div>
 
                   {/* 3. Institutional Tier */}
-                  <div className={`relative rounded-3xl p-6 border flex flex-col justify-between transition-all duration-300 ${
+                  <div className={`relative rounded-[var(--radius-surface)] p-6 border flex flex-col justify-between transition-all duration-300 ${
                     subscriptionTier === 'institutional'
                       ? 'border-slate-800 dark:border-white/30 bg-white dark:bg-white/[0.04] shadow-xl'
                       : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/[0.15]'
                   }`}>
                     <div>
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/15 mb-3">
-                        <Crown className="w-3 h-3 text-amber-500 fill-amber-500" /> Apex Intelligence
-                      </div>
+                      <p className="text-xs font-medium text-[var(--fg-subtle)] mb-3">For funded and challenge accounts</p>
 
                       <div className="flex justify-between items-start mb-4">
                         <div>
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white">Institutional</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Prop firm & AI power tools</p>
+                          <h3 className="text-base font-semibold text-[var(--foreground)]">Prop</h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Everything you need to pass and stay funded</p>
                         </div>
                         {subscriptionTier === 'institutional' && (
                           <span className="text-[11px] bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono font-bold px-2.5 py-0.5 rounded-full shadow">
@@ -701,34 +691,34 @@ function SettingsContent() {
 
                       <div className="my-6">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-4xl font-black font-mono text-slate-900 dark:text-white tracking-tight">
+                          <span className="text-4xl font-semibold tabular-nums text-[var(--foreground)] tracking-tight">
                             ${billingInterval === 'yearly' ? '24' : '30'}
                           </span>
-                          <span className="text-xs text-slate-500 font-mono font-semibold">/ month</span>
+                          <span className="text-sm text-[var(--fg-subtle)]">/ month</span>
                         </div>
                         {billingInterval === 'yearly' && (
-                          <p className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed $288 annually (Save $72)</p>
+                          <p className="text-xs text-[var(--fg-muted)] mt-1">$288 billed yearly, you save $72</p>
                         )}
                       </div>
 
                       <div className="w-full h-px bg-slate-200 dark:bg-white/[0.06] mb-6" />
 
-                      <ul className="space-y-3.5 text-xs text-slate-700 dark:text-slate-300 mb-8 font-medium">
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-bold">Prop Firm Drawdown Locks</strong></span>
+                      <ul className="space-y-3 text-sm text-[var(--fg-muted)] mb-8">
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span>Prop firm drawdown and daily loss locks</span>
                         </li>
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-bold">"What-If" Mistake</strong> Simulator</span>
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span>What-if: your results without mistakes</span>
                         </li>
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-bold">AI Pattern & Psychology</strong> Coach</span>
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span>AI coach for patterns and psychology</span>
                         </li>
-                        <li className="flex items-center gap-2.5">
-                          <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span><strong className="font-bold">Unlimited accounts</strong> & replay</span>
+                        <li className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
+                          <span>Unlimited accounts and replay</span>
                         </li>
                       </ul>
                     </div>
@@ -737,9 +727,9 @@ function SettingsContent() {
                       type="button"
                       onClick={() => handleCheckout('price_institutional_monthly', 'institutional')}
                       disabled={isCheckingOut || subscriptionTier === 'institutional'}
-                      className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono tracking-wide bg-slate-900 text-white hover:bg-slate-800 dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500 transition-all shadow-md active:scale-[0.98] disabled:opacity-50"
+                      className="btn-secondary w-full h-11 disabled:opacity-50"
                     >
-                      {isCheckingOut ? 'Opening Stripe Checkout...' : subscriptionTier === 'institutional' ? 'Current Active Plan' : 'Upgrade to Institutional'}
+                      {isCheckingOut ? 'Opening checkout…' : subscriptionTier === 'institutional' ? 'Your current plan' : 'Upgrade to Prop'}
                     </button>
                   </div>
 
@@ -749,13 +739,13 @@ function SettingsContent() {
                 <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-3">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span><strong className="font-semibold text-slate-700 dark:text-slate-300">256-Bit SSL Encrypted</strong> Checkout</span>
+                    <span>Secure checkout</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span>Powered by <strong className="font-semibold text-slate-700 dark:text-slate-300">Stripe</strong></span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span>Cancel or switch tiers anytime in 1 click</span>
+                    <span>Cancel or change plan any time</span>
                   </div>
                 </div>
               </motion.div>

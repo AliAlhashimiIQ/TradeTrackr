@@ -191,9 +191,9 @@ export default function ProfilePage() {
     <AuthenticatedLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Trader Profile</h1>
+          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">Profile</h1>
           <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1">
-            Manage your personal telemetry identity and trader credentials.
+            Your name, login email and lifetime numbers.
           </p>
         </div>
             

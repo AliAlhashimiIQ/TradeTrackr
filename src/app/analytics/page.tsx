@@ -386,8 +386,8 @@ export default function AnalyticsPage() {
         {/* Dashboard Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-semibold text-gray-900 dark:text-slate-100 tracking-tight">Analytics Dashboard</h1>
-            <p className="text-gray-500 dark:text-slate-400 mt-1">Track your performance, leaks, and what to improve next.</p>
+            <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">Analytics</h1>
+            <p className="text-sm text-[var(--fg-muted)] mt-1">Where your edge is, where you leak money, and what to fix next.</p>
           </div>
           
           <div className="flex flex-wrap items-center gap-3">
