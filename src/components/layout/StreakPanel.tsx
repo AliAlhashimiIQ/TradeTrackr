@@ -1,26 +1,10 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Flame, 
-  Shield, 
-  Award, 
-  CheckCircle2, 
-  Lock, 
-  Zap, 
-  Calendar, 
-  TrendingUp, 
-  Sparkles, 
-  Snowflake, 
-  Target, 
-  X, 
-  BarChart3,
-  Clock,
-  ShieldCheck
-} from 'lucide-react';
+import { Check, X } from 'lucide-react';
 
-// ─── Badge Definitions ─────────────────────────────────────────────────────────
+// ─── Milestone definitions ────────────────────────────────────────────────────
 
 interface BadgeStats {
   totalDays: number;
@@ -33,103 +17,74 @@ interface BadgeDef {
   id: string;
   name: string;
   description: string;
-  threshold: string;
-  accentColor: string;
-  glowColor: string;
   check: (s: BadgeStats) => boolean;
-  icon: React.ReactNode;
+  /** Where the trader stands against this milestone, shown while it is not yet reached. */
+  progress: (s: BadgeStats) => string;
 }
 
 const BADGES: BadgeDef[] = [
   {
     id: 'ignition',
-    name: 'Ignition',
-    description: 'First day logged',
-    threshold: '1 day',
-    accentColor: '#f59e0b',
-    glowColor: 'rgba(245, 158, 11, 0.12)',
+    name: 'First day logged',
+    description: 'Log a trade on any weekday',
     check: s => s.totalDays >= 1,
-    icon: <Flame className="w-5 h-5 text-amber-500" />,
+    progress: () => 'Not yet',
   },
   {
     id: 'week_warrior',
-    name: 'Week Warrior',
-    description: '5-day streak achieved',
-    threshold: '5 days',
-    accentColor: '#eab308',
-    glowColor: 'rgba(234, 179, 8, 0.12)',
+    name: '5-day streak',
+    description: 'A full trading week',
     check: s => s.longestStreak >= 5,
-    icon: <Zap className="w-5 h-5 text-yellow-500" />,
+    progress: s => `${s.longestStreak} / 5`,
   },
   {
     id: 'consistent',
-    name: 'Consistent',
-    description: '10-day streak achieved',
-    threshold: '10 days',
-    accentColor: '#15b472',
-    glowColor: 'rgba(16, 185, 129, 0.12)',
+    name: '10-day streak',
+    description: 'Two weeks without a gap',
     check: s => s.longestStreak >= 10,
-    icon: <Target className="w-5 h-5 text-emerald-500" />,
+    progress: s => `${s.longestStreak} / 10`,
   },
   {
     id: 'momentum',
-    name: 'Momentum',
-    description: '25-day streak achieved',
-    threshold: '25 days',
-    accentColor: '#1489ef',
-    glowColor: 'rgba(99, 102, 241, 0.12)',
+    name: '25-day streak',
+    description: 'Five straight weeks',
     check: s => s.longestStreak >= 25,
-    icon: <TrendingUp className="w-5 h-5 text-indigo-500" />,
+    progress: s => `${s.longestStreak} / 25`,
   },
   {
     id: 'elite',
-    name: 'Elite Master',
-    description: '50-day streak achieved',
-    threshold: '50 days',
-    accentColor: '#0d9488',
-    glowColor: 'rgba(139, 92, 246, 0.12)',
+    name: '50-day streak',
+    description: 'Ten straight weeks',
     check: s => s.longestStreak >= 50,
-    icon: <ShieldCheck className="w-5 h-5 text-violet-500" />,
+    progress: s => `${s.longestStreak} / 50`,
   },
   {
     id: 'legend',
-    name: 'Trading Legend',
-    description: '100-day streak achieved',
-    threshold: '100 days',
-    accentColor: '#f59e0b',
-    glowColor: 'rgba(245, 158, 11, 0.18)',
+    name: '100-day streak',
+    description: 'Twenty straight weeks',
     check: s => s.longestStreak >= 100,
-    icon: <Award className="w-5 h-5 text-amber-500" />,
+    progress: s => `${s.longestStreak} / 100`,
   },
   {
     id: 'ice_shield',
-    name: 'Ice Shield',
-    description: 'Streak protected by freeze',
-    threshold: 'Use freeze',
-    accentColor: '#06b6d4',
-    glowColor: 'rgba(6, 182, 212, 0.12)',
+    name: 'Saved by a freeze',
+    description: 'A freeze covered a missed day',
     check: s => s.usedFreezes,
-    icon: <Snowflake className="w-5 h-5 text-cyan-500" />,
+    progress: () => 'Not yet',
   },
   {
     id: 'veteran',
-    name: 'Veteran Journaler',
-    description: '30 total journaling days',
-    threshold: '30 days total',
-    accentColor: '#14b8a6',
-    glowColor: 'rgba(20, 184, 166, 0.12)',
+    name: '30 days journaled',
+    description: 'In total, not in a row',
     check: s => s.totalDays >= 30,
-    icon: <Calendar className="w-5 h-5 text-teal-500" />,
+    progress: s => `${s.totalDays} / 30`,
   },
   {
     id: 'century',
-    name: 'Century Club',
-    description: '100 trades recorded',
-    threshold: '100 trades',
-    accentColor: '#eb4750',
-    glowColor: 'rgba(244, 63, 94, 0.12)',
+    name: '100 trades logged',
+    description: 'Across all accounts',
     check: s => s.totalTrades >= 100,
-    icon: <BarChart3 className="w-5 h-5 text-rose-500" />,
+    progress: s => `${s.totalTrades} / 100`,
   },
 ];
 
@@ -188,9 +143,10 @@ function generateHeatmap(tradeDates: string[], frozenDates: string[]): HeatmapCe
   return cells;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 function getMonthLabels(cells: HeatmapCell[]): { col: number; label: string }[] {
   const labels: { col: number; label: string }[] = [];
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   let lastMonth = -1;
   cells.forEach((cell, i) => {
     if (i % 7 === 0) {
@@ -204,283 +160,154 @@ function getMonthLabels(cells: HeatmapCell[]): { col: number; label: string }[] 
   return labels;
 }
 
+function readableDate(dateStr: string): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}, ${y}`;
+}
+
+// Hatched fill for days a freeze covered: same hue as a logged day, clearly not the same thing.
+const FROZEN_FILL =
+  'repeating-linear-gradient(135deg, rgba(20,137,239,0.55) 0 2px, transparent 2px 5px)';
+
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
-function ProgressRing({ current, progress }: { current: number; progress: number }) {
-  const r = 44;
-  const circumference = 2 * Math.PI * r;
-  const offset = circumference - (progress / 100) * circumference;
-
+function SectionHeading({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
-    <div className="relative flex items-center justify-center shrink-0 w-28 h-28">
-      <svg width="112" height="112" viewBox="0 0 112 112" className="absolute inset-0 -rotate-90">
-        {/* Background track */}
-        <circle
-          cx="56"
-          cy="56"
-          r={r}
-          fill="none"
-          stroke="currentColor"
-          className="text-slate-200/80 dark:text-white/[0.06]"
-          strokeWidth="7"
-        />
-        {/* Animated progress arc */}
-        <motion.circle
-          cx="56"
-          cy="56"
-          r={r}
-          fill="none"
-          stroke="url(#streakRingGrad)"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
-        />
-        <defs>
-          <linearGradient id="streakRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f59e0b" />
-            <stop offset="50%" stopColor="#ec4899" />
-            <stop offset="100%" stopColor="#0d9488" />
-          </linearGradient>
-        </defs>
-      </svg>
-      
-      {/* Inner Metric */}
-      <div className="relative flex flex-col items-center justify-center">
-        <motion.div
-          className="text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white leading-none flex items-center"
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          {current}
-        </motion.div>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-0.5">
-          {current === 1 ? 'Day' : 'Days'}
-        </span>
-      </div>
+    <div className="flex items-baseline justify-between gap-4 mb-3">
+      <h3 className="text-[15px] font-semibold text-[var(--foreground)]">{title}</h3>
+      {aside && <span className="text-[13px] text-[var(--fg-muted)] tabular-nums">{aside}</span>}
     </div>
   );
 }
 
-function StatCard({ 
-  label, 
-  value, 
-  icon, 
-  accent 
-}: { 
-  label: string; 
-  value: number | string; 
-  icon: React.ReactNode; 
-  accent?: string; 
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center p-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-slate-50/60 dark:bg-white/[0.02] shadow-sm transition-all hover:bg-slate-100/70 dark:hover:bg-white/[0.04]">
-      <div className="flex items-center gap-1 text-slate-400 dark:text-slate-500 mb-1">
-        {icon}
-        <span className="text-[11px] font-bold uppercase tracking-wider">{label}</span>
-      </div>
-      <span
-        className={`text-xl font-black font-mono tracking-tight leading-none ${
-          accent || 'text-slate-900 dark:text-white'
-        }`}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function BadgeCard({ badge, earned }: { badge: BadgeDef; earned: boolean }) {
-  return (
-    <motion.div
-      className={`relative flex items-center gap-3 p-3 rounded-2xl border transition-all duration-200 cursor-default group overflow-hidden ${
-        earned
-          ? 'bg-white dark:bg-[#121524] shadow-sm hover:shadow-md hover:-translate-y-0.5'
-          : 'bg-slate-50/50 dark:bg-white/[0.01] border-slate-200/60 dark:border-white/[0.03] opacity-45'
-      }`}
-      style={earned ? {
-        borderColor: `${badge.accentColor}35`,
-        background: `linear-gradient(135deg, ${badge.glowColor}, transparent)`,
-      } : undefined}
-    >
-      {/* Icon */}
-      <div
-        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-          earned
-            ? 'border-transparent shadow-sm'
-            : 'border-slate-200 dark:border-white/[0.06] bg-slate-100 dark:bg-white/[0.03] text-slate-400'
-        }`}
-        style={earned ? {
-          background: `${badge.accentColor}18`,
-          borderColor: `${badge.accentColor}30`,
-        } : undefined}
-      >
-        {earned ? badge.icon : <Lock className="w-4 h-4 text-slate-400 dark:text-slate-600" />}
-      </div>
-
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
-          <p className={`text-xs font-bold leading-tight truncate ${earned ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>
-            {badge.name}
-          </p>
-          {earned && (
-            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: badge.accentColor }} />
-          )}
-        </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug truncate">
-          {badge.description}
-        </p>
-      </div>
-
-      {/* Status Pill */}
-      {earned ? (
-        <div 
-          className="px-2 py-0.5 rounded-md text-[11px] font-bold font-mono uppercase tracking-wider flex items-center gap-1 shrink-0"
-          style={{ 
-            backgroundColor: `${badge.accentColor}15`, 
-            color: badge.accentColor,
-            border: `1px solid ${badge.accentColor}30` 
-          }}
-        >
-          <CheckCircle2 className="w-2.5 h-2.5" />
-          <span>Unlocked</span>
-        </div>
-      ) : (
-        <span className="text-[11px] font-mono text-slate-400 dark:text-slate-600 shrink-0 font-medium">
-          {badge.threshold}
-        </span>
-      )}
-    </motion.div>
-  );
-}
-
-function ActivityHeatmap({ tradeDates, frozenDates }: { tradeDates: string[]; frozenDates: string[] }) {
+function ActivityGrid({ tradeDates, frozenDates }: { tradeDates: string[]; frozenDates: string[] }) {
   const cells = useMemo(() => generateHeatmap(tradeDates, frozenDates), [tradeDates, frozenDates]);
   const monthLabels = useMemo(() => getMonthLabels(cells), [cells]);
 
-  const DAY_LABELS = ['M', '', 'W', '', 'F', '', ''];
-
   const weeks: HeatmapCell[][] = [];
   for (let i = 0; i < cells.length; i += 7) {
-    weeks.push(cells.slice(i, i + 7));
+    // Streaks only count weekdays, so the grid shows Monday to Friday.
+    weeks.push(cells.slice(i, i + 5));
   }
 
+  const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const columns = `2.25rem repeat(${weeks.length}, minmax(0, 1fr))`;
+
   return (
-    <div className="flex flex-col gap-2">
-      {/* Month Labels */}
-      <div className="flex gap-[3px] pl-[20px]">
+    <div>
+      <div className="grid gap-x-1 gap-y-1" style={{ gridTemplateColumns: columns }}>
+        {/* Month row */}
+        <div />
         {weeks.map((_, wi) => {
           const label = monthLabels.find(l => l.col === wi);
           return (
-            <div key={wi} className="flex-1 text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase" style={{ minWidth: 12, maxWidth: 12 }}>
+            <div key={`m-${wi}`} className="h-4 text-[12px] leading-4 text-[var(--fg-muted)] whitespace-nowrap overflow-visible">
               {label?.label ?? ''}
             </div>
           );
         })}
-      </div>
 
-      {/* Grid */}
-      <div className="flex gap-2 items-start">
-        {/* Day Labels */}
-        <div className="flex flex-col gap-[3px]">
-          {DAY_LABELS.map((label, i) => (
-            <div key={i} className="h-[12px] text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 leading-none flex items-center justify-end pr-1" style={{ width: 14 }}>
-              {label}
-            </div>
-          ))}
-        </div>
-
-        {/* Cells */}
-        <div className="flex gap-[3px] flex-1">
-          {weeks.map((week, wi) => (
-            <div key={wi} className="flex flex-col gap-[3px]" style={{ flex: '1 1 0' }}>
-              {week.map((cell, di) => (
+        {/* Weekday rows */}
+        {DAY_LABELS.map((day, di) => (
+          <React.Fragment key={day}>
+            <div className="h-5 text-[12px] leading-5 text-[var(--fg-muted)]">{day}</div>
+            {weeks.map((week, wi) => {
+              const cell = week[di];
+              if (!cell) return <div key={`${wi}-${di}`} />;
+              const status = cell.hasActivity ? 'Trade logged' : cell.isFrozen ? 'Covered by a freeze' : 'No trades';
+              return (
                 <div
                   key={`${wi}-${di}`}
-                  title={!cell.isWeekend && !cell.isFuture ? `${cell.date}${cell.hasActivity ? ' — Trade Logged' : cell.isFrozen ? ' — Freeze Protected' : ' — No Trades'}` : undefined}
-                  className={`h-[12px] rounded-[3px] transition-all duration-200 ${
-                    cell.isFuture || cell.isWeekend
-                      ? 'bg-transparent'
+                  title={cell.isFuture ? undefined : `${readableDate(cell.date)}: ${status}`}
+                  className={`h-5 rounded-[4px] ${
+                    cell.isFuture
+                      ? 'border border-dashed border-[var(--card-border)]'
                       : cell.hasActivity
-                      ? 'bg-indigo-600 dark:bg-indigo-500 shadow-[0_0_6px_rgba(99,102,241,0.3)]'
+                      ? 'bg-brand-600 dark:bg-brand-500'
                       : cell.isFrozen
-                      ? 'bg-cyan-500 dark:bg-cyan-400 shadow-[0_0_6px_rgba(6,182,212,0.3)]'
-                      : 'bg-slate-200/70 dark:bg-white/[0.04]'
-                  }`}
-                  style={{
-                    outline: cell.isToday && !cell.isWeekend ? `1.5px solid rgba(99,102,241,0.8)` : 'none',
-                    outlineOffset: '0.5px',
-                  }}
+                      ? 'border border-brand-500/50'
+                      : 'bg-[var(--surface-3)]'
+                  } ${cell.isToday ? 'ring-2 ring-offset-1 ring-[var(--foreground)] ring-offset-[var(--card-bg)]' : ''}`}
+                  style={cell.isFrozen && !cell.isFuture ? { backgroundImage: FROZEN_FILL } : undefined}
                 />
-              ))}
-            </div>
-          ))}
-        </div>
+              );
+            })}
+          </React.Fragment>
+        ))}
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-end gap-3.5 mt-1 border-t border-slate-100 dark:border-white/[0.04] pt-2">
-        {[
-          { color: 'bg-indigo-600 dark:bg-indigo-500', label: 'Trade Logged' },
-          { color: 'bg-cyan-500 dark:bg-cyan-400', label: 'Freeze Shield' },
-          { color: 'bg-slate-200 dark:bg-white/[0.04]', label: 'No Trades' },
-        ].map(item => (
-          <div key={item.label} className="flex items-center gap-1.5">
-            <div className={`w-2.5 h-2.5 rounded-[2px] ${item.color}`} />
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">{item.label}</span>
-          </div>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-[12px] text-[var(--fg-muted)]">
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded-[3px] bg-brand-600 dark:bg-brand-500" />
+          Trade logged
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded-[3px] border border-brand-500/50" style={{ backgroundImage: FROZEN_FILL }} />
+          Covered by a freeze
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded-[3px] bg-[var(--surface-3)]" />
+          No trades
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded-[3px] ring-2 ring-[var(--foreground)] ring-inset" />
+          Today
+        </span>
       </div>
     </div>
   );
 }
 
-function FreezeTokens({ count }: { count: number }) {
+function FreezeMeter({ count }: { count: number }) {
   return (
-    <div className="flex items-center justify-between p-4 rounded-2xl border border-cyan-500/20 bg-cyan-500/[0.03] dark:bg-cyan-500/[0.04]">
-      <div className="flex items-center gap-2.5">
-        {Array.from({ length: 3 }).map((_, i) => {
-          const active = i < count;
-          return (
-            <motion.div
+    <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex gap-1.5" aria-hidden="true">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <span
               key={i}
-              className={`relative w-10 h-10 rounded-xl border flex items-center justify-center ${
-                active
-                  ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-600 dark:text-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.25)]'
-                  : 'bg-slate-100/80 dark:bg-white/[0.02] border-dashed border-slate-300 dark:border-white/[0.1] text-slate-300 dark:text-white/10'
-              }`}
-              initial={false}
-              animate={active ? { scale: [1, 1.05, 1] } : {}}
-              transition={{ duration: 0.3, delay: i * 0.1 }}
-            >
-              <Snowflake className="w-5 h-5" />
-            </motion.div>
-          );
-        })}
-      </div>
-
-      <div className="text-right">
-        <div className="flex items-baseline justify-end gap-1">
-          <span className="text-base font-black font-mono text-cyan-600 dark:text-cyan-400">
-            {count}
-          </span>
-          <span className="text-xs font-mono text-slate-400 dark:text-slate-500">
-            / 3 Available
-          </span>
+              className={`h-2 w-10 rounded-full ${i < count ? 'bg-brand-600 dark:bg-brand-500' : 'bg-[var(--surface-3)]'}`}
+            />
+          ))}
         </div>
-        <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-0.5">
-          Streak Shields
-        </p>
+        <span className="text-[13px] font-medium text-[var(--foreground)] tabular-nums">
+          {count} of 3 available
+        </span>
       </div>
+      <p className="mt-3 text-[13px] leading-relaxed text-[var(--fg-muted)]">
+        If you miss one weekday, a freeze is used automatically and your streak carries on. You earn one every
+        5 streak days, and can hold up to 3.
+      </p>
     </div>
   );
 }
 
-// ─── Main Panel ─────────────────────────────────────────────────────────────────
+function MilestoneRow({ badge, earned, stats }: { badge: BadgeDef; earned: boolean; stats: BadgeStats }) {
+  return (
+    <li className="flex items-center gap-3 py-3">
+      <span
+        className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center ${
+          earned ? 'bg-gain-600 text-white dark:bg-gain-500' : 'border border-[var(--card-border)]'
+        }`}
+        aria-hidden="true"
+      >
+        {earned && <Check className="w-3 h-3" strokeWidth={3} />}
+      </span>
+      <div className="flex-1 min-w-0">
+        <p className={`text-[14px] font-medium leading-tight ${earned ? 'text-[var(--foreground)]' : 'text-[var(--fg-muted)]'}`}>
+          {badge.name}
+        </p>
+        <p className="text-[12px] text-[var(--fg-muted)] mt-0.5 truncate">{badge.description}</p>
+      </div>
+      <span className="text-[12px] text-[var(--fg-muted)] tabular-nums shrink-0">
+        {earned ? <span className="sr-only">Reached</span> : badge.progress(stats)}
+      </span>
+    </li>
+  );
+}
+
+// ─── Main panel ───────────────────────────────────────────────────────────────
 
 interface StreakPanelProps {
   isOpen: boolean;
@@ -498,30 +325,48 @@ interface StreakPanelProps {
 }
 
 export function StreakPanel({
-  isOpen, 
-  onClose, 
-  currentStreak, 
-  longestStreak, 
-  totalDays, 
-  thisWeek, 
+  isOpen,
+  onClose,
+  currentStreak,
+  longestStreak,
+  totalDays,
+  thisWeek,
   thisMonth,
-  totalTrades, 
-  streakFreezes, 
-  tradeDates, 
-  frozenDates, 
+  totalTrades,
+  streakFreezes,
+  tradeDates,
+  frozenDates,
   isStreakActiveToday,
 }: StreakPanelProps) {
   const { progress, next } = getMilestones(currentStreak);
 
   const badgeStats: BadgeStats = {
-    totalDays, 
-    totalTrades, 
-    longestStreak, 
+    totalDays,
+    totalTrades,
+    longestStreak,
     usedFreezes: frozenDates.length > 0,
   };
 
   const earnedBadges = BADGES.filter(b => b.check(badgeStats));
   const lockedBadges = BADGES.filter(b => !b.check(badgeStats));
+  const orderedBadges = [...earnedBadges, ...lockedBadges];
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
+  const daysToNext = next - currentStreak;
+  const ledger = [
+    { label: 'Days journaled', value: totalDays },
+    { label: 'This week', value: thisWeek },
+    { label: 'This month', value: thisMonth },
+    { label: 'Trades logged', value: totalTrades },
+  ];
 
   return (
     <AnimatePresence>
@@ -532,147 +377,138 @@ export function StreakPanel({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.15 }}
             onClick={onClose}
-            className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-xl"
+            className="fixed inset-0 z-[200] bg-black/50"
           />
 
           {/* Modal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="fixed inset-0 z-[201] flex items-center justify-center p-3 sm:p-6 pointer-events-none"
           >
-            <div className="relative w-full max-w-[620px] max-h-[90vh] overflow-y-auto rounded-3xl pointer-events-auto border border-slate-200/90 dark:border-white/[0.08] shadow-2xl bg-white dark:bg-[#0c0f1d] text-slate-900 dark:text-slate-100 flex flex-col">
-              
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="streak-panel-title"
+              className="relative w-full max-w-[600px] max-h-[90vh] overflow-y-auto rounded-2xl pointer-events-auto border border-[var(--card-border)] shadow-xl bg-[var(--surface-1)] text-[var(--foreground)]"
+            >
               {/* Header */}
-              <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/[0.06] bg-white/95 dark:bg-[#0c0f1d]/95 backdrop-blur-md">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-amber-500 border border-amber-500/30 shadow-sm">
-                    <Flame className="w-5 h-5 animate-pulse" />
-                  </div>
-                  <div>
-                    <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-                      Discipline &amp; Journaling Streak
-                    </h2>
-                    <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                      {earnedBadges.length} of {BADGES.length} Badges Earned ({Math.round((earnedBadges.length / BADGES.length) * 100)}% Complete)
-                    </p>
-                  </div>
+              <div className="sticky top-0 z-20 flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[var(--card-border)] bg-[var(--surface-1)]">
+                <div>
+                  <h2 id="streak-panel-title" className="text-lg font-semibold tracking-tight">
+                    Journal streak
+                  </h2>
+                  <p className="text-[13px] text-[var(--fg-muted)] mt-0.5">
+                    Every weekday you log a trade counts. Weekends don&apos;t break it.
+                  </p>
                 </div>
-
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/[0.1] border border-slate-200/80 dark:border-white/[0.08] transition-all"
-                  aria-label="Close modal"
+                  className="p-1.5 -mr-1.5 rounded-md text-[var(--fg-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-3)] transition-colors"
+                  aria-label="Close"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-6 space-y-6">
+              <div className="px-6 py-6 space-y-8">
+                {/* Current streak */}
+                <section>
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <p className="text-[13px] font-medium text-[var(--fg-muted)]">Current streak</p>
+                      <p className="mt-1 flex items-baseline gap-2">
+                        <span className="text-5xl font-semibold tabular-nums tracking-tight leading-none">
+                          {currentStreak}
+                        </span>
+                        <span className="text-[15px] text-[var(--fg-muted)]">
+                          {currentStreak === 1 ? 'day' : 'days'}
+                        </span>
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[13px] text-[var(--fg-muted)]">Best</p>
+                      <p className="text-[15px] font-semibold tabular-nums">
+                        {longestStreak} {longestStreak === 1 ? 'day' : 'days'}
+                      </p>
+                    </div>
+                  </div>
 
-                {/* Hero Card: Ring + Milestone HUD */}
-                <div className="p-5 rounded-3xl border border-indigo-500/20 shadow-sm flex flex-col sm:flex-row items-center gap-5">
-                  <ProgressRing current={currentStreak} progress={progress} />
+                  <p className="mt-4 flex items-center gap-2 text-[13px]">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${isStreakActiveToday ? 'bg-gain-500' : 'bg-loss-500'}`}
+                      aria-hidden="true"
+                    />
+                    {isStreakActiveToday ? (
+                      <span className="text-[var(--foreground)]">Logged today. You&apos;re covered until tomorrow.</span>
+                    ) : (
+                      <span className="text-[var(--foreground)]">Nothing logged yet today. Log a trade to keep the streak.</span>
+                    )}
+                  </p>
 
-                  <div className="flex-1 min-w-0 w-full space-y-3">
-                    {/* Status Pill */}
-                    <div className="flex items-center justify-between">
-                      <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border ${
-                        isStreakActiveToday
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                          : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
-                      }`}>
-                        <span className={`w-2 h-2 rounded-full ${isStreakActiveToday ? 'bg-emerald-500 hidden' : 'bg-rose-500'}`} />
-                        <span>{isStreakActiveToday ? 'Active Today' : 'At Risk'}</span>
-                      </div>
-
-                      <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
-                        Best: <strong className="text-slate-900 dark:text-white">{longestStreak}d</strong>
+                  <div className="mt-5">
+                    <div className="flex items-baseline justify-between text-[13px]">
+                      <span className="text-[var(--fg-muted)]">
+                        {currentStreak >= 100
+                          ? 'Every streak milestone reached'
+                          : `${daysToNext} more ${daysToNext === 1 ? 'day' : 'days'} to a ${next}-day streak`}
+                      </span>
+                      <span className="text-[var(--fg-muted)] tabular-nums">
+                        {currentStreak} / {next}
                       </span>
                     </div>
-
-                    {/* Progress Bar & Milestone Text */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-                        <span>
-                          {currentStreak >= 100
-                            ? 'All Milestones Mastered'
-                            : `${next - currentStreak} Days to ${next}-Day Milestone`}
-                        </span>
-                        <span className="font-mono text-indigo-600 dark:text-indigo-400 font-black">
-                          {currentStreak} / {next}d
-                        </span>
-                      </div>
-
-                      <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-white/[0.06] overflow-hidden p-0.5">
-                        <motion.div
-                          className="h-full rounded-full bg-amber-500"
-                          initial={{ width: 0 }}
-                          animate={{ width: `${Math.min(100, Math.max(5, progress))}%` }}
-                          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                        />
-                      </div>
+                    <div className="mt-2 h-1.5 w-full rounded-full bg-[var(--surface-3)] overflow-hidden">
+                      <motion.div
+                        className="h-full rounded-full bg-brand-600 dark:bg-brand-500"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${progress}%` }}
+                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                      />
                     </div>
                   </div>
-                </div>
+                </section>
 
-                {/* 4 Stats Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <StatCard label="Total Days" value={totalDays} icon={<Calendar className="w-3 h-3" />} accent="text-indigo-600 dark:text-indigo-400" />
-                  <StatCard label="This Week" value={thisWeek} icon={<Zap className="w-3 h-3" />} accent="text-emerald-600 dark:text-emerald-400" />
-                  <StatCard label="This Month" value={thisMonth} icon={<Clock className="w-3 h-3" />} />
-                  <StatCard label="Total Trades" value={totalTrades} icon={<BarChart3 className="w-3 h-3" />} />
-                </div>
+                {/* Ledger strip */}
+                <dl className="grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card-border)]">
+                  {ledger.map(item => (
+                    <div key={item.label} className="px-4 py-3 bg-[var(--card-bg)]">
+                      <dt className="text-[13px] font-medium text-[var(--fg-muted)]">{item.label}</dt>
+                      <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
 
-                {/* 13-Week Activity Heatmap */}
-                <div className="p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.015] space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5" />
-                      Activity Heatmap (Last 13 Weeks)
-                    </h3>
-                  </div>
-                  <ActivityHeatmap tradeDates={tradeDates} frozenDates={frozenDates} />
-                </div>
+                {/* Activity */}
+                <section>
+                  <SectionHeading title="Last 13 weeks" />
+                  <ActivityGrid tradeDates={tradeDates} frozenDates={frozenDates} />
+                </section>
 
-                {/* Freeze Token Shields */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-2">
-                      <Shield className="w-3.5 h-3.5" />
-                      Freeze Shield Protection
-                    </h3>
-                    <span className="text-[11px] font-mono text-slate-400 font-bold">1 Token earned every 5-day milestone</span>
-                  </div>
-                  <FreezeTokens count={streakFreezes} />
-                </div>
+                {/* Freezes */}
+                <section>
+                  <SectionHeading title="Streak freezes" />
+                  <FreezeMeter count={streakFreezes} />
+                </section>
 
-                {/* Badges Gallery (2-Column Grid) */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-2">
-                      <Award className="w-3.5 h-3.5" />
-                      Achievement Badges
-                    </h3>
-                    <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
-                      {earnedBadges.length} / {BADGES.length} Unlocked
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {earnedBadges.map(badge => (
-                      <BadgeCard key={badge.id} badge={badge} earned={true} />
+                {/* Milestones */}
+                <section>
+                  <SectionHeading title="Milestones" aside={`${earnedBadges.length} of ${BADGES.length} reached`} />
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8 [&>li]:border-b [&>li]:border-[var(--card-border)]">
+                    {orderedBadges.map(badge => (
+                      <MilestoneRow
+                        key={badge.id}
+                        badge={badge}
+                        earned={earnedBadges.includes(badge)}
+                        stats={badgeStats}
+                      />
                     ))}
-                    {lockedBadges.map(badge => (
-                      <BadgeCard key={badge.id} badge={badge} earned={false} />
-                    ))}
-                  </div>
-                </div>
-
+                  </ul>
+                </section>
               </div>
             </div>
           </motion.div>
