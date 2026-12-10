@@ -283,7 +283,7 @@ export default function BacktestingPage() {
                   type="button"
                   onClick={() => handleExecuteTrade('LONG')}
                   disabled={tradeState === 'ACTIVE'}
-                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95"
+                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-gain-700 hover:bg-gain-600 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95"
                 >
                   Buy (Long)
                 </button>
@@ -291,7 +291,7 @@ export default function BacktestingPage() {
                   type="button"
                   onClick={() => handleExecuteTrade('SHORT')}
                   disabled={tradeState === 'ACTIVE'}
-                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95"
+                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-loss-600 hover:bg-loss-700 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95"
                 >
                   Sell (Short)
                 </button>

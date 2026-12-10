@@ -156,7 +156,7 @@ export function getPLColorClasses(value: number, isColorblind = false): PLColors
         shadow: isPositive 
           ? 'shadow-[0_0_16px_rgba(37,99,235,0.08)]' 
           : 'shadow-[0_0_16px_rgba(234,88,12,0.08)]',
-        hexColor: isPositive ? '#0070db' : '#ea580c',
+        hexColor: isPositive ? '#005bb7' : '#b5440a',
         hexBg: isPositive ? 'rgba(37,99,235,0.05)' : 'rgba(234,88,12,0.05)',
         hexShadow: isPositive ? 'rgba(37,99,235,0.1)' : 'rgba(234,88,12,0.1)'
       };
@@ -189,7 +189,7 @@ export function getPLColorClasses(value: number, isColorblind = false): PLColors
         shadow: isPositive 
           ? 'shadow-[0_0_16px_rgba(5,150,105,0.08)]' 
           : 'shadow-[0_0_16px_rgba(220,38,38,0.08)]',
-        hexColor: isPositive ? '#059669' : '#dc2626',
+        hexColor: isPositive ? '#077649' : '#c02535',
         hexBg: isPositive ? 'rgba(5,150,105,0.05)' : 'rgba(220,38,38,0.05)',
         hexShadow: isPositive ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)'
       };

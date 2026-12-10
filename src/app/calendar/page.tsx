@@ -628,8 +628,8 @@ export default function CalendarPage() {
           {/* Monthly Goal Card */}
           <div className="bg-brand-600 hover:bg-brand-700 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col gap-4">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-black uppercase tracking-widest text-indigo-100">Monthly goal</span>
-              <span className="text-[11px] font-black bg-white/20 px-2 py-0.5 rounded-lg border border-white/10">3.2%</span>
+              <span className="text-[11px] font-black uppercase tracking-widest text-white">Monthly goal</span>
+              <span className="text-[11px] font-black bg-black/20 px-2 py-0.5 rounded-lg border border-white/10">3.2%</span>
             </div>
             
             <div className="flex flex-col">
@@ -639,7 +639,7 @@ export default function CalendarPage() {
               </div>
             </div>
 
-            <p className="text-[11px] text-indigo-100/90 leading-relaxed font-medium">
+            <p className="text-[11px] text-[#ffffff] leading-relaxed font-medium">
               Wait for better setups to recover drawdown and reach target. Stick to risk rules.
             </p>
           </div>

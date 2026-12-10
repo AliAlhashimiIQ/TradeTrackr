@@ -346,7 +346,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
                           : 'text-slate-400'
                       }`} />
                       <span className="font-extrabold">{b.label}</span>
-                      <span className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">{b.sub}</span>
+                      <span className="text-[11px] text-[var(--fg-muted)] font-normal">{b.sub}</span>
                     </button>
                   );
                 })}

@@ -239,7 +239,7 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
           <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Win rate</div>
           <div className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-baseline gap-1.5">
             {formattedStats.winRate}
-            <span className="text-[11px] text-slate-405 dark:text-gray-500 font-semibold font-mono">
+            <span className="text-[11px] text-slate-500 dark:text-gray-500 font-semibold font-mono">
               ({stats.winningTrades}/{stats.winningTrades + stats.losingTrades})
             </span>
           </div>

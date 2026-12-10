@@ -467,7 +467,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
       >
         <div />
         <div />
-        <div className="font-bold text-white text-[11px]">TOTALS ({filteredTrades.length})</div>
+        <div className="font-semibold text-[var(--foreground)] text-xs">Totals ({filteredTrades.length})</div>
         {visibleColumns.side && <div />}
         {visibleColumns.entry && <div />}
         {visibleColumns.exit && <div />}

@@ -484,7 +484,7 @@ export default function AccountsPage() {
               exit={{ opacity: 0, height: 0, y: -10 }}
               className="overflow-hidden"
             >
-              <div className="p-5 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-white space-y-3 relative">
+              <div className="p-5 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-[var(--foreground)] space-y-3 relative">
                 {/* Glow */}
                 
                 <div className="flex items-center justify-between relative z-10">
@@ -496,7 +496,7 @@ export default function AccountsPage() {
                       </svg>
                     </div>
                     <div>
-                      <h4 className="text-sm font-semibold text-white">
+                      <h4 className="text-sm font-semibold text-[var(--foreground)]">
                         {syncingAccountId === 'all' 
                           ? 'Syncing all accounts…' 
                           : `Syncing account: ${accounts.find(a => a.id === syncingAccountId)?.name}...`}
@@ -611,7 +611,7 @@ export default function AccountsPage() {
                       <tr key={acc.id} className="hover:bg-white/[0.01] transition-colors relative group">
                         
                         {/* Name with connection dot */}
-                        <td className="p-4 font-semibold text-white">
+                        <td className="p-4 font-semibold text-[var(--foreground)]">
                           <div className="flex items-center gap-2.5">
                             <div className="relative flex h-2.5 w-2.5">
                               {acc.connection_status === 'CONNECTED' && (
@@ -637,7 +637,7 @@ export default function AccountsPage() {
                           </div>
                         </td>
                         
-                        <td className="p-4 text-gray-300 font-mono">{acc.account_number}</td>
+                        <td className="p-4 text-[var(--fg-muted)] font-mono">{acc.account_number}</td>
                         <td className="p-4 text-gray-400 max-w-[150px] truncate" title={acc.server_name}>{acc.server_name}</td>
                         
                         {/* Type Badge */}
@@ -661,7 +661,7 @@ export default function AccountsPage() {
                           </div>
                         </td>
                         
-                        <td className="p-4 font-bold text-white">
+                        <td className="p-4 font-semibold text-[var(--foreground)] tabular-nums">
                           ${Number(acc.balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </td>
                         
@@ -689,7 +689,7 @@ export default function AccountsPage() {
                           <div className="flex items-center gap-1.5">
                             {/* Wrench Config */}
                             <button
-                              className="p-2 text-gray-500 hover:text-white hover:bg-white/5 rounded-lg transition-all"
+                              className="p-2 text-gray-500 hover:text-[var(--foreground)] hover:bg-white/5 rounded-lg transition-all"
                               title="Configure Settings"
                               disabled={isSyncing}
                             >
@@ -722,7 +722,7 @@ export default function AccountsPage() {
                             
                             {/* Share */}
                             <button
-                              className="p-2 text-gray-500 hover:text-white hover:bg-white/5 rounded-lg transition-all"
+                              className="p-2 text-gray-500 hover:text-[var(--foreground)] hover:bg-white/5 rounded-lg transition-all"
                               title="Share Performance"
                             >
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -732,7 +732,7 @@ export default function AccountsPage() {
                             
                             {/* Edit */}
                             <button
-                              className="p-2 text-gray-500 hover:text-white hover:bg-white/5 rounded-lg transition-all"
+                              className="p-2 text-gray-500 hover:text-[var(--foreground)] hover:bg-white/5 rounded-lg transition-all"
                               title="Edit Account Details"
                             >
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -764,7 +764,7 @@ export default function AccountsPage() {
         
         {/* Helper Note */}
         <div className="card p-5 border border-white/[0.04] bg-white/[0.01]">
-          <h4 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+          <h4 className="text-sm font-semibold text-[var(--foreground)] mb-2 flex items-center gap-2">
             <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -806,7 +806,7 @@ export default function AccountsPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="flex items-center gap-1.5 text-xs font-semibold hover:text-white transition-colors"
+                  className="flex items-center gap-1.5 text-xs font-semibold hover:text-[var(--foreground)] transition-colors"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
@@ -816,7 +816,7 @@ export default function AccountsPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="p-1.5 hover:bg-white/5 hover:text-white rounded-lg transition-all"
+                  className="p-1.5 hover:bg-white/5 hover:text-[var(--foreground)] rounded-lg transition-all"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -839,7 +839,7 @@ export default function AccountsPage() {
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white tracking-tight">MT5</h3>
+                  <h3 className="text-base font-bold text-[var(--foreground)] tracking-tight">MT5</h3>
                   <p className="text-gray-500 text-[11px] mt-0.5">Link your MetaTrader 5 account credentials to sync trades</p>
                 </div>
               </div>
@@ -896,7 +896,7 @@ export default function AccountsPage() {
                             setNewAccServer(srv)
                             setServerSearchOpen(false)
                           }}
-                          className="w-full text-left px-4 py-2.5 text-xs text-gray-300 hover:text-white hover:bg-indigo-600/20 transition-all font-medium"
+                          className="w-full text-left px-4 py-2.5 text-xs text-gray-300 hover:text-[var(--foreground)] hover:bg-indigo-600/20 transition-all font-medium"
                         >
                           {srv}
                         </button>
@@ -961,7 +961,7 @@ export default function AccountsPage() {
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
-                    className="px-5 py-2.5 text-sm font-semibold border border-white/[0.08] hover:border-white/[0.15] text-gray-300 hover:text-white rounded-xl bg-white/[0.02] hover:bg-white/[0.04] transition-all"
+                    className="px-5 py-2.5 text-sm font-semibold border border-white/[0.08] hover:border-white/[0.15] text-gray-300 hover:text-[var(--foreground)] rounded-xl bg-white/[0.02] hover:bg-white/[0.04] transition-all"
                   >
                     Cancel
                   </button>

@@ -479,7 +479,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                         : 'bg-white dark:bg-[var(--surface-1)] text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] border-black/5 dark:border-white/[0.04] hover:border-black/15 dark:hover:border-white/[0.1]'
                     }`}
                   >
-                    <span className="mr-1.5 text-[11px] font-bold text-indigo-500/70 dark:text-indigo-400/70">{s.tag}</span>{s.name}
+                    <span className="mr-1.5 text-[11px] font-bold text-brand-700 dark:text-brand-400">{s.tag}</span>{s.name}
                   </button>
                 ))}
               </div>
@@ -801,7 +801,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   {/* Symbol */}
                   <div className="mb-6">
                     <div className="text-3xl font-black tracking-tight" style={{ color: 'var(--foreground)' }}>
-                      {formData.symbol || <span className="text-gray-300 dark:text-gray-700">---</span>}
+                      {formData.symbol || <span className="text-[var(--fg-subtle)]">---</span>}
                     </div>
                     {formData.symbol && (
                       <div className="text-xs text-gray-500 mt-1">
@@ -862,7 +862,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         className={`text-5xl font-black tracking-tight ${
-                          pnl !== null && !isNaN(Number(pnl)) ? getPLColorClasses(Number(pnl), colorblindMode).text : 'text-gray-400 dark:text-gray-700'
+                          pnl !== null && !isNaN(Number(pnl)) ? getPLColorClasses(Number(pnl), colorblindMode).text : 'text-[var(--fg-subtle)]'
                         }`}
                         style={pnl !== null && !isNaN(Number(pnl)) ? { textShadow: `0 0 30px ${getPLColorClasses(Number(pnl), colorblindMode).hexShadow}` } : {}}
                       >

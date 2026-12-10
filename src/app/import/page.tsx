@@ -357,7 +357,7 @@ export default function ImportPage() {
                   <ol className="space-y-1.5 text-sm text-gray-400">
                     <li className="flex gap-2"><span className="text-indigo-400 font-bold">1.</span> Open MetaTrader 5 → Account History tab</li>
                     <li className="flex gap-2"><span className="text-indigo-400 font-bold">2.</span> Right-click anywhere in the history panel</li>
-                    <li className="flex gap-2"><span className="text-indigo-400 font-bold">3.</span> Select <span className="text-white font-medium">"Save as Detailed Report"</span></li>
+                    <li className="flex gap-2"><span className="text-indigo-400 font-bold">3.</span> Select <span className="text-[var(--foreground)] font-medium">"Save as Detailed Report"</span></li>
                     <li className="flex gap-2"><span className="text-indigo-400 font-bold">4.</span> Save as HTML and drag it here</li>
                   </ol>
                 </div>
