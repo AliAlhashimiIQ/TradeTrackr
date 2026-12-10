@@ -10,68 +10,25 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#06070b] text-white px-6 relative overflow-hidden">
-      {/* Background glow effects */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-red-600/8 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/3 w-[400px] h-[200px] bg-orange-600/5 rounded-full blur-[100px] pointer-events-none" />
-
-      {/* Error Illustration */}
-      <div className="relative mb-8">
-        <svg width="160" height="140" viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-          {/* Broken chart */}
-          <path d="M20 100L45 75L65 85L80 55" stroke="#1489ef" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
-          <path d="M90 75L110 60L135 80" stroke="#1489ef" strokeWidth="2" strokeLinecap="round" opacity="0.15" strokeDasharray="4 3" />
-          
-          {/* Warning triangle */}
-          <path d="M80 30L110 80H50L80 30Z" stroke="url(#error-grad)" strokeWidth="2.5" strokeLinejoin="round" fill="none">
-            <animate attributeName="opacity" values="0.6;1;0.6" dur="2.5s" repeatCount="indefinite" />
-          </path>
-          
-          {/* Exclamation mark */}
-          <line x1="80" y1="45" x2="80" y2="62" stroke="#eb4750" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
-          <circle cx="80" cy="70" r="2" fill="#eb4750" opacity="0.8" />
-          
-          {/* Spark particles */}
-          <circle cx="45" cy="45" r="1.5" fill="#f59e0b" opacity="0.4">
-            <animate attributeName="opacity" values="0;0.6;0" dur="1.5s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="120" cy="50" r="1" fill="#eb4750" opacity="0.3">
-            <animate attributeName="opacity" values="0;0.5;0" dur="2s" repeatCount="indefinite" begin="0.5s" />
-          </circle>
-          <circle cx="55" cy="95" r="1.5" fill="#1489ef" opacity="0.3">
-            <animate attributeName="opacity" values="0;0.4;0" dur="1.8s" repeatCount="indefinite" begin="0.3s" />
-          </circle>
-
-          <defs>
-            <linearGradient id="error-grad" x1="50" y1="30" x2="110" y2="80">
-              <stop stopColor="#eb4750" />
-              <stop offset="1" stopColor="#f59e0b" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-
-      <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-red-400 to-orange-400 mb-3">
-        Something Went Wrong
-      </h1>
-      <p className="text-gray-500 text-sm max-w-md text-center mb-8 leading-relaxed">
-        An unexpected error occurred. Don&apos;t worry — your data is safe. Try refreshing the page, or head back to the dashboard.
-      </p>
-
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => reset()}
-          className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-blue-500 shadow-lg transition-all"
-        >
-          Try Again
-        </button>
-        <Link
-          href="/dashboard"
-          className="px-6 py-2.5 bg-white/[0.06] border border-white/[0.08] text-gray-300 text-sm font-semibold rounded-xl hover:bg-white/[0.1] transition-all"
-        >
-          Go to Dashboard
-        </Link>
-      </div>
+    <div className="min-h-[80vh] flex flex-col bg-[var(--background)] text-[var(--foreground)] px-5 sm:px-10 py-8">
+      <section className="flex-1 flex items-center justify-center">
+        <div className="max-w-md">
+          <p className="text-sm font-semibold text-loss-600 dark:text-loss-400">Something broke on our side</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-[-0.03em]">This page did not load.</h1>
+          <p className="mt-4 text-[15px] text-[var(--fg-muted)] leading-relaxed">
+            Your trades and journal entries are saved. Try loading the page again. If it keeps happening, go back to the dashboard.
+          </p>
+          {error.digest && (
+            <p className="mt-3 text-xs text-[var(--fg-subtle)]">
+              Error reference: <span className="font-code">{error.digest}</span>
+            </p>
+          )}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" onClick={() => reset()} className="btn-primary h-11 px-5">Try again</button>
+            <Link href="/dashboard" className="btn-secondary h-11 px-5">Go to dashboard</Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
