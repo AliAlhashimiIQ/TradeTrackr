@@ -243,12 +243,12 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
         {/* Trade & P&L Summary Micro-Pill */}
         <div className="flex items-center gap-3 bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] px-4 py-2.5 rounded-2xl text-xs font-mono self-start lg:self-center shadow-sm">
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400 dark:text-slate-500 uppercase font-bold text-[10px]">Trades</span>
+            <span className="text-slate-400 dark:text-slate-500 uppercase font-bold text-[11px]">Trades</span>
             <span className="text-slate-900 dark:text-white font-black text-sm">{tradesCount}</span>
           </div>
           <div className="h-4 w-px bg-slate-200 dark:bg-white/10" />
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400 dark:text-slate-500 uppercase font-bold text-[10px]">Net P&amp;L</span>
+            <span className="text-slate-400 dark:text-slate-500 uppercase font-bold text-[11px]">Net P&amp;L</span>
             <span className={`font-black text-sm ${netPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {netPnL >= 0 ? '+' : ''}${netPnL.toFixed(2)}
             </span>
@@ -333,10 +333,10 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
                       className={`p-3.5 rounded-2xl text-xs font-bold border transition-all duration-200 flex flex-col items-center justify-center gap-1.5 shadow-sm active:scale-95 ${
                         isSel
                           ? b.color === 'emerald'
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 shadow-md shadow-emerald-500/10'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 shadow-md'
                             : b.color === 'rose'
-                            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/50 shadow-md shadow-rose-500/10'
-                            : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/50 shadow-md shadow-indigo-500/10'
+                            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/50 shadow-md'
+                            : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/50 shadow-md'
                           : 'bg-white dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.12]'
                       }`}
                     >
@@ -346,7 +346,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
                           : 'text-slate-400'
                       }`} />
                       <span className="font-extrabold">{b.label}</span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">{b.sub}</span>
+                      <span className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">{b.sub}</span>
                     </button>
                   );
                 })}
@@ -374,7 +374,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
                     aria-label={`Set conviction level ${star} of 5`}
                     className={`flex-1 py-3 rounded-2xl transition-all duration-200 flex justify-center items-center active:scale-95 border ${
                       star <= confidence
-                        ? 'text-amber-400 bg-amber-500/15 border-amber-500/40 shadow-sm shadow-amber-500/10'
+                        ? 'text-amber-400 bg-amber-500/15 border-amber-500/40 shadow-sm'
                         : 'text-slate-300 dark:text-slate-600 bg-white dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.06] hover:text-slate-400'
                     }`}
                   >
@@ -570,10 +570,10 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
                     className={`py-3.5 rounded-2xl text-sm font-black font-mono border transition-all duration-200 active:scale-95 shadow-sm ${
                       isSel
                         ? grade.startsWith('A')
-                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 shadow-md shadow-emerald-500/15'
+                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 shadow-md'
                           : grade === 'B' || grade === 'C'
-                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/50 shadow-md shadow-amber-500/15'
-                          : 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/50 shadow-md shadow-rose-500/15'
+                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/50 shadow-md'
+                          : 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/50 shadow-md'
                         : 'bg-white dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300'
                     }`}
                   >
@@ -629,7 +629,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           type="button"
           onClick={handleSaveJournal}
           disabled={saving}
-          className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-black tracking-wide rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+          className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-black tracking-wide rounded-2xl shadow-lg transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Saving...' : 'Save Session Journal'}</span>

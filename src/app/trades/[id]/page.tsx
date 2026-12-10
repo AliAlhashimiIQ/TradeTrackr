@@ -68,7 +68,7 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
         <div className="max-w-4xl mx-auto px-4 py-12 text-center">
           <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-4">Trade Not Found</h1>
           <p className="text-slate-500 dark:text-gray-400 mb-8">This trade doesn't exist or you don't have permission to view it.</p>
-          <Link href="/trades" className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors font-bold text-sm shadow-md shadow-indigo-600/20">
+          <Link href="/trades" className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors font-bold text-sm shadow-md">
             Back to Trades
           </Link>
         </div>

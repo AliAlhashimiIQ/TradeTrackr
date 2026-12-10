@@ -142,7 +142,7 @@ export default function DatePickerPopover({ selectedDate, onChange }: DatePicker
           onClick={() => setIsOpen(!isOpen)}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
             isOpen
-              ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/30'
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
               : 'bg-slate-50 dark:bg-white/[0.04] text-slate-800 dark:text-slate-200 border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/50'
           }`}
         >
@@ -209,7 +209,7 @@ export default function DatePickerPopover({ selectedDate, onChange }: DatePicker
             {/* Day Names Header */}
             <div className="grid grid-cols-7 gap-1 text-center mb-2">
               {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-                <span key={day} className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase font-mono">
+                <span key={day} className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase font-mono">
                   {day}
                 </span>
               ))}
@@ -239,7 +239,7 @@ export default function DatePickerPopover({ selectedDate, onChange }: DatePicker
                     onClick={() => handleSelectDay(dayNum)}
                     className={`h-8 w-8 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center ${
                       isSelected
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/40 scale-105 ring-1 ring-indigo-400'
+                        ? 'bg-indigo-600 text-white shadow-md scale-105 ring-1 ring-indigo-400'
                         : isToday
                         ? 'border border-indigo-500/60 text-indigo-400 bg-indigo-500/10'
                         : 'hover:bg-white/[0.08] hover:text-white text-slate-700 dark:text-slate-300'

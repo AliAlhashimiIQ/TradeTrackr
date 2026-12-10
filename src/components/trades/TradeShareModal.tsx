@@ -439,7 +439,7 @@ Verified on @TradeTrackr 🚀
                   {/* Brand Monogram Mark */}
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 via-indigo-600 to-indigo-800 flex items-center justify-center shadow-md border border-indigo-400/30">
-                      <span className="text-white font-black text-[10px] tracking-tighter font-mono">TT</span>
+                      <span className="text-white font-black text-[11px] tracking-tighter font-mono">TT</span>
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
@@ -448,7 +448,7 @@ Verified on @TradeTrackr 🚀
                         </span>
                         <ShieldCheck className={`w-3.5 h-3.5 ${activeTheme.accentText}`} />
                       </div>
-                      <span className="text-[9px] text-gray-400 font-mono tracking-widest uppercase block">
+                      <span className="text-[11px] text-gray-400 font-mono tracking-widest uppercase block">
                         Verified Telemetry
                       </span>
                     </div>
@@ -456,11 +456,11 @@ Verified on @TradeTrackr 🚀
 
                   {/* Account / Date Meta */}
                   <div className="text-right flex flex-col items-end">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider font-mono bg-white/[0.04] border-white/[0.08] text-gray-300 whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[11px] font-bold uppercase tracking-wider font-mono bg-white/[0.04] border-white/[0.08] text-gray-300 whitespace-nowrap">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       {accountName || 'Prop Verified'}
                     </div>
-                    <div className="text-[9px] text-gray-400 font-mono mt-1 whitespace-nowrap">
+                    <div className="text-[11px] text-gray-400 font-mono mt-1 whitespace-nowrap">
                       {formattedDate} • {formattedTime} UTC
                     </div>
                   </div>
@@ -516,7 +516,7 @@ Verified on @TradeTrackr 🚀
 
                 {/* ── BIG HERO P&L SHOWCASE ── */}
                 <div className="relative z-10 my-5 p-5 sm:p-6 rounded-2xl bg-black/50 border border-white/[0.08] backdrop-blur-md flex flex-col items-center justify-center text-center shadow-inner">
-                  <span className="text-[10px] font-mono font-bold tracking-[0.25em] text-gray-400 uppercase mb-1">
+                  <span className="text-[11px] font-mono font-bold tracking-[0.25em] text-gray-400 uppercase mb-1">
                     Net Realized Performance
                   </span>
                   
@@ -554,7 +554,7 @@ Verified on @TradeTrackr 🚀
                 <div className="relative z-10 grid grid-cols-3 gap-2.5 pt-3 border-t border-white/[0.08]">
                   {/* Entry Price */}
                   <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.04] flex flex-col justify-center text-left">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-gray-400 block mb-1 whitespace-nowrap">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-gray-400 block mb-1 whitespace-nowrap">
                       Entry Level
                     </span>
                     <span className="text-sm sm:text-base font-bold font-mono text-white tabular-nums truncate">
@@ -564,7 +564,7 @@ Verified on @TradeTrackr 🚀
 
                   {/* Exit Price */}
                   <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.04] flex flex-col justify-center text-left">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-gray-400 block mb-1 whitespace-nowrap">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-gray-400 block mb-1 whitespace-nowrap">
                       Exit Level
                     </span>
                     <span className="text-sm sm:text-base font-bold font-mono text-white tabular-nums truncate">
@@ -574,7 +574,7 @@ Verified on @TradeTrackr 🚀
 
                   {/* Risk Factor */}
                   <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.04] flex flex-col justify-center text-left">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-gray-400 block mb-1 whitespace-nowrap">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-gray-400 block mb-1 whitespace-nowrap">
                       Risk Factor
                     </span>
                     <span className={`text-sm sm:text-base font-bold font-mono tabular-nums truncate ${isWin ? 'text-emerald-400' : 'text-gray-300'}`}>
@@ -584,7 +584,7 @@ Verified on @TradeTrackr 🚀
                 </div>
 
                 {/* Footer Stamp */}
-                <div className="relative z-10 flex items-center justify-between mt-5 pt-3 text-[9px] text-gray-500 font-mono border-t border-white/[0.04]">
+                <div className="relative z-10 flex items-center justify-between mt-5 pt-3 text-[11px] text-gray-500 font-mono border-t border-white/[0.04]">
                   <span className="tracking-widest uppercase">tradetrackr.com // Edge Command</span>
                   <span className="text-gray-400 font-bold">#TradeTrackr</span>
                 </div>
@@ -623,7 +623,7 @@ Verified on @TradeTrackr 🚀
               type="button"
               onClick={handleCopyImage}
               disabled={isExporting}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition-all active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg transition-all active:scale-95 disabled:opacity-50"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? 'Copied Image!' : 'Copy Image to Clipboard'}</span>

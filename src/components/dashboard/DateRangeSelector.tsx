@@ -24,15 +24,16 @@ export default function DateRangeSelector({
   ];
 
   return (
-    <div className={`bg-[var(--surface-3)] rounded-lg flex ${className}`}>
+    <div role="group" aria-label="Date range" className={`h-9 p-0.5 bg-[var(--surface-3)] rounded-md inline-flex ${className}`}>
       {ranges.map((range) => (
         <button
           key={range.value}
           onClick={() => onChange(range.value)}
-          className={`px-3 py-1.5 text-sm rounded-lg ${
-            selectedRange === range.value 
-              ? 'bg-blue-600 text-white' 
-              : 'text-gray-400 hover:text-white'
+          aria-pressed={selectedRange === range.value}
+          className={`px-2.5 text-[13px] font-medium rounded-[5px] transition-colors duration-150 ${
+            selectedRange === range.value
+              ? 'bg-[var(--card-bg)] text-[var(--foreground)] shadow-sm'
+              : 'text-[var(--fg-subtle)] hover:text-[var(--foreground)]'
           }`}
         >
           {range.label}

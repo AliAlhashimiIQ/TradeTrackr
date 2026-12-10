@@ -410,7 +410,7 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mr-2 ${getImportanceClass(event.Importance)}`}>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider mr-2 ${getImportanceClass(event.Importance)}`}>
                         {['Low', 'Medium', 'High'][event.Importance - 1] || 'Unknown'}
                       </span>
                       <span className="text-sm text-gray-900 dark:text-white font-medium">{event.Event}</span>
@@ -466,10 +466,10 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
                       <div 
                         key={index} 
                         className={`p-4 rounded-xl border bg-white/40 dark:bg-slate-900/30 ${event.Importance === 3 
-                          ? 'border-red-500/20 shadow-sm shadow-red-500/5' 
+                          ? 'border-red-500/20 shadow-sm' 
                           : event.Importance === 2
-                            ? 'border-yellow-500/20 shadow-sm shadow-yellow-500/5'
-                            : 'border-blue-500/20 shadow-sm shadow-blue-500/5'
+                            ? 'border-yellow-500/20 shadow-sm'
+                            : 'border-blue-500/20 shadow-sm'
                         } ${
                           event.Country?.toLowerCase().includes('united states')
                             ? 'border-l-4 border-l-blue-500'
@@ -484,7 +484,7 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
                             <span className="mx-2 text-gray-400 dark:text-gray-600">•</span>
                             <span className="text-xs text-gray-500 font-mono">{formatDate(event.Date, 'time')}</span>
                           </div>
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${getImportanceClass(event.Importance)}`}>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider ${getImportanceClass(event.Importance)}`}>
                             {['Low', 'Medium', 'High'][event.Importance - 1] || 'Unknown'}
                           </span>
                         </div>

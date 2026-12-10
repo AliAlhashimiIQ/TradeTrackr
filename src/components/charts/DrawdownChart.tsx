@@ -85,14 +85,14 @@ const DrawdownChart: React.FC<DrawdownChartProps> = ({
           <XAxis
             dataKey="date"
             tickFormatter={formatDate}
-            stroke="#64748b"
-            tick={{ fontSize: 11, fill: '#94a3b8' }}
-            tickLine={{ stroke: '#334155' }}
+            stroke="#6d747e"
+            tick={{ fontSize: 11, fill: '#9aa0aa' }}
+            tickLine={{ stroke: '#3a4049' }}
           />
           <YAxis
-            stroke="#64748b"
-            tick={{ fontSize: 11, fill: '#94a3b8' }}
-            tickLine={{ stroke: '#334155' }}
+            stroke="#6d747e"
+            tick={{ fontSize: 11, fill: '#9aa0aa' }}
+            tickLine={{ stroke: '#3a4049' }}
             tickFormatter={formatPercentage}
             // Invert Y-axis to show drawdowns going down
             orientation="right"
@@ -102,14 +102,14 @@ const DrawdownChart: React.FC<DrawdownChartProps> = ({
             content={<CustomTooltip />}
             cursor={{ stroke: 'rgba(128, 128, 128, 0.1)', strokeWidth: 1 }}
           />
-          <Legend wrapperStyle={{ color: '#94a3b8', fontSize: 11 }} />
+          <Legend wrapperStyle={{ color: '#9aa0aa', fontSize: 11 }} />
           
           {/* Reference lines for drawdown levels */}
           {referenceLevels.map(level => (
             <ReferenceLine 
               key={`ref-${level}`}
               y={level} 
-              stroke="#f87171" 
+              stroke="#f77172" 
               strokeDasharray="3 4"
               strokeOpacity={0.55} 
               label={{ 
@@ -126,9 +126,9 @@ const DrawdownChart: React.FC<DrawdownChartProps> = ({
             type="monotone"
             dataKey="drawdownPercent"
             name="Drawdown"
-            fill="#f87171"
+            fill="#f77172"
             fillOpacity={0.22}
-            stroke="#f87171"
+            stroke="#f77172"
             strokeWidth={2.5}
           />
         </AreaChart>

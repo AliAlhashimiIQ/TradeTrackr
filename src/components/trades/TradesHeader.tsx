@@ -57,7 +57,7 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
           </button>
           <button
             onClick={onLogTradeClick}
-            className="px-5 py-2.5 min-h-[44px] bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-200 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
+            className="px-5 py-2.5 min-h-[44px] bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 shadow-lg transition-all duration-200 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -73,7 +73,7 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
           {
             label: 'Total P&L',
             value: formatCurrency(quickMetrics.totalPnL),
-            color: quickMetrics.totalPnL >= 0 ? '#10b981' : '#ef4444',
+            color: quickMetrics.totalPnL >= 0 ? '#15b472' : '#eb4750',
             icon: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -83,7 +83,7 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
           {
             label: 'Win Rate',
             value: `${quickMetrics.winRate.toFixed(1)}%`,
-            color: quickMetrics.winRate >= 50 ? '#10b981' : '#ef4444',
+            color: quickMetrics.winRate >= 50 ? '#15b472' : '#eb4750',
             icon: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -93,7 +93,7 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
           {
             label: 'Profit Factor',
             value: quickMetrics.profitFactor.toFixed(2),
-            color: quickMetrics.profitFactor >= 1 ? '#10b981' : '#ef4444',
+            color: quickMetrics.profitFactor >= 1 ? '#15b472' : '#eb4750',
             icon: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -103,7 +103,7 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
           {
             label: 'Total Trades',
             value: tradesCount.toString(),
-            color: '#6366f1',
+            color: '#1489ef',
             icon: (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -133,14 +133,14 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
                   <div
                     style={{
                       width: `${(quickMetrics.avgWin + Math.abs(quickMetrics.avgLoss)) > 0 ? (quickMetrics.avgWin / (quickMetrics.avgWin + Math.abs(quickMetrics.avgLoss))) * 100 : 50}%`,
-                      background: 'linear-gradient(90deg, #10b981, #34d399)'
+                      background: 'linear-gradient(90deg, #15b472, #41ce8a)'
                     }}
                     className="h-full"
                   />
                   <div
                     style={{
                       width: `${(quickMetrics.avgWin + Math.abs(quickMetrics.avgLoss)) > 0 ? (Math.abs(quickMetrics.avgLoss) / (quickMetrics.avgWin + Math.abs(quickMetrics.avgLoss))) * 100 : 50}%`,
-                      background: 'linear-gradient(90deg, #f87171, #ef4444)'
+                      background: 'linear-gradient(90deg, #f77172, #eb4750)'
                     }}
                     className="h-full"
                   />
@@ -169,9 +169,9 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
                     />
                     <defs>
                       <linearGradient id="winRateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#ef4444" />
+                        <stop offset="0%" stopColor="#eb4750" />
                         <stop offset="50%" stopColor="#f59e0b" />
-                        <stop offset="100%" stopColor="#10b981" />
+                        <stop offset="100%" stopColor="#15b472" />
                       </linearGradient>
                     </defs>
                   </svg>
@@ -197,13 +197,13 @@ export const TradesHeader: React.FC<TradesHeaderProps> = React.memo(({
                     <span>Proportion of gross profit vs gross loss</span>
                   </div>
                   <svg className="w-12 h-12 shrink-0 transform -rotate-90" viewBox="0 0 36 36">
-                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#ef4444" strokeWidth="5.5" className="opacity-95" />
+                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#eb4750" strokeWidth="5.5" className="opacity-95" />
                     <circle
                       cx="18"
                       cy="18"
                       r="15.915"
                       fill="none"
-                      stroke="#10b981"
+                      stroke="#15b472"
                       strokeWidth="5.5"
                       strokeDasharray={`${gpRatio} 100`}
                       className="transition-all duration-500"

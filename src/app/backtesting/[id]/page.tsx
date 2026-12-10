@@ -454,7 +454,7 @@ export default function BacktestSessionPage() {
         const y = series.priceToCoordinate(drawing.price);
         if (y === null) return;
 
-        ctx.strokeStyle = isSelected ? '#f59e0b' : '#6366f1';
+        ctx.strokeStyle = isSelected ? '#f59e0b' : '#1489ef';
         ctx.lineWidth = isSelected ? 2.5 : 1.5;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -473,7 +473,7 @@ export default function BacktestSessionPage() {
         }
 
         // Draw price tag
-        ctx.fillStyle = isSelected ? '#f59e0b' : '#6366f1';
+        ctx.fillStyle = isSelected ? '#f59e0b' : '#1489ef';
         ctx.font = '10px monospace';
         ctx.fillText(` ${drawing.price.toFixed(5)}`, canvas.width - 80, y - 4);
       }
@@ -485,7 +485,7 @@ export default function BacktestSessionPage() {
 
         if (x1 === null || y1 === null || x2 === null || y2 === null) return;
 
-        ctx.strokeStyle = isSelected ? '#f59e0b' : '#3b82f6';
+        ctx.strokeStyle = isSelected ? '#f59e0b' : '#0070db';
         ctx.lineWidth = isSelected ? 3.5 : 2;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
@@ -493,7 +493,7 @@ export default function BacktestSessionPage() {
         ctx.stroke();
 
         // Coordinate endpoints nodes
-        ctx.fillStyle = isSelected ? '#f59e0b' : '#3b82f6';
+        ctx.fillStyle = isSelected ? '#f59e0b' : '#0070db';
         ctx.beginPath();
         ctx.arc(x1, y1, isSelected ? 6 : 4, 0, Math.PI * 2);
         ctx.arc(x2, y2, isSelected ? 6 : 4, 0, Math.PI * 2);
@@ -572,7 +572,7 @@ export default function BacktestSessionPage() {
         ctx.stroke();
 
         // Entry border
-        ctx.strokeStyle = isLong ? '#10b981' : '#ef4444';
+        ctx.strokeStyle = isLong ? '#15b472' : '#eb4750';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(xStart, yEntry);
@@ -580,7 +580,7 @@ export default function BacktestSessionPage() {
         ctx.stroke();
 
         // Tag label
-        ctx.fillStyle = isLong ? '#10b981' : '#ef4444';
+        ctx.fillStyle = isLong ? '#15b472' : '#eb4750';
         ctx.font = 'bold 9px sans-serif';
         ctx.fillText(isLong ? 'LONG POSITION PLANNER' : 'SHORT POSITION PLANNER', xStart + 8, yEntry - 5);
       }
@@ -630,7 +630,7 @@ export default function BacktestSessionPage() {
           : (tpHeight > 0 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)');
         ctx.fillRect(startX, startY, currentX - startX, -tpHeight);
 
-        ctx.strokeStyle = isLong ? '#10b981' : '#ef4444';
+        ctx.strokeStyle = isLong ? '#15b472' : '#eb4750';
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.lineTo(currentX, startY);
@@ -858,7 +858,7 @@ export default function BacktestSessionPage() {
     const chart = createChart(chartContainerRef.current, {
       layout: {
         background: { type: ColorType.Solid, color: isDarkTheme ? '#090a10' : '#ffffff' },
-        textColor: isDarkTheme ? '#9ca3af' : '#4b5563',
+        textColor: isDarkTheme ? '#9aa0aa' : '#4f565f',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       },
       grid: {
@@ -873,11 +873,11 @@ export default function BacktestSessionPage() {
     });
 
     const candlestickSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#10b981',
-      downColor: '#ef4444',
+      upColor: '#15b472',
+      downColor: '#eb4750',
       borderVisible: false,
-      wickUpColor: '#10b981',
-      wickDownColor: '#ef4444',
+      wickUpColor: '#15b472',
+      wickDownColor: '#eb4750',
     });
 
     const visibleData = candles.slice(0, currentIndex + 1);
@@ -888,21 +888,21 @@ export default function BacktestSessionPage() {
 
     // Add EMA series elements dynamically (data is populated in candles effect)
     ema20SeriesRef.current = chart.addSeries(LineSeries, {
-      color: '#6366f1', // Indigo
+      color: '#1489ef', // Indigo
       lineWidth: 2,
       priceLineVisible: false,
       title: 'EMA 20',
     });
     
     ema50SeriesRef.current = chart.addSeries(LineSeries, {
-      color: '#10b981', // Green
+      color: '#15b472', // Green
       lineWidth: 2,
       priceLineVisible: false,
       title: 'EMA 50',
     });
 
     ema200SeriesRef.current = chart.addSeries(LineSeries, {
-      color: '#ef4444', // Red
+      color: '#eb4750', // Red
       lineWidth: 2,
       priceLineVisible: false,
       title: 'EMA 200',
@@ -1016,7 +1016,7 @@ export default function BacktestSessionPage() {
         chartRef.current.applyOptions({
           layout: {
             background: { type: ColorType.Solid, color: dark ? '#090a10' : '#ffffff' },
-            textColor: dark ? '#9ca3af' : '#4b5563',
+            textColor: dark ? '#9aa0aa' : '#4f565f',
           },
           grid: {
             vertLines: { color: dark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.03)' },
@@ -1070,7 +1070,7 @@ export default function BacktestSessionPage() {
     const rsiChart = createChart(rsiContainerRef.current, {
       layout: {
         background: { type: ColorType.Solid, color: isDarkTheme ? '#090a10' : '#ffffff' },
-        textColor: isDarkTheme ? '#9ca3af' : '#4b5563',
+        textColor: isDarkTheme ? '#9aa0aa' : '#4f565f',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       },
       grid: {
@@ -1087,7 +1087,7 @@ export default function BacktestSessionPage() {
     });
 
     const rsiSeries = rsiChart.addSeries(LineSeries, {
-      color: '#a78bfa',
+      color: '#2dd4bf',
       lineWidth: 2,
       priceLineVisible: false,
     });
@@ -1199,7 +1199,7 @@ export default function BacktestSessionPage() {
     if (activeTrade) {
       entryLineRef.current = series.createPriceLine({
         price: activeTrade.entryPrice,
-        color: '#3b82f6',
+        color: '#0070db',
         lineWidth: 1.5,
         lineStyle: 2,
         axisLabelVisible: true,
@@ -1209,7 +1209,7 @@ export default function BacktestSessionPage() {
       if (activeTrade.sl) {
         slLineRef.current = series.createPriceLine({
           price: activeTrade.sl,
-          color: '#ef4444',
+          color: '#eb4750',
           lineWidth: 1.5,
           lineStyle: 2,
           axisLabelVisible: true,
@@ -1220,7 +1220,7 @@ export default function BacktestSessionPage() {
       if (activeTrade.tp) {
         tpLineRef.current = series.createPriceLine({
           price: activeTrade.tp,
-          color: '#10b981',
+          color: '#15b472',
           lineWidth: 1.5,
           lineStyle: 2,
           axisLabelVisible: true,
@@ -1691,14 +1691,14 @@ export default function BacktestSessionPage() {
           {
             time: tradeToClose.entryTime,
             position: tradeToClose.type === 'Long' ? 'belowBar' : 'aboveBar',
-            color: '#10b981',
+            color: '#15b472',
             shape: tradeToClose.type === 'Long' ? 'arrowUp' : 'arrowDown',
             text: 'BUY',
           },
           {
             time: exitTimeUnix,
             position: tradeToClose.type === 'Long' ? 'aboveBar' : 'belowBar',
-            color: '#ef4444',
+            color: '#eb4750',
             shape: tradeToClose.type === 'Long' ? 'arrowDown' : 'arrowUp',
             text: 'SELL',
           }
@@ -1965,11 +1965,11 @@ export default function BacktestSessionPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-sm font-bold text-white tracking-tight">{session.name}</h1>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-extrabold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase">
+                <span className="px-2 py-0.5 rounded text-[11px] font-mono font-extrabold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase">
                   {session.symbol}
                 </span>
               </div>
-              <p className="text-[10px] text-slate-500 font-mono mt-0.5">{formattedTime} UTC</p>
+              <p className="text-[11px] text-slate-500 font-mono mt-0.5">{formattedTime} UTC</p>
             </div>
           </div>
 
@@ -1980,25 +1980,25 @@ export default function BacktestSessionPage() {
             <div className="flex items-center bg-slate-900 border border-white/[0.06] rounded-xl p-0.5 gap-0.5">
               <button 
                 onClick={() => toggleIndicator('ema20')}
-                className={`px-2 py-1 text-[10px] font-bold rounded-lg transition-all ${indicatorsConfig.ema20 ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
+                className={`px-2 py-1 text-[11px] font-bold rounded-lg transition-all ${indicatorsConfig.ema20 ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
               >
                 EMA20
               </button>
               <button 
                 onClick={() => toggleIndicator('ema50')}
-                className={`px-2 py-1 text-[10px] font-bold rounded-lg transition-all ${indicatorsConfig.ema50 ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
+                className={`px-2 py-1 text-[11px] font-bold rounded-lg transition-all ${indicatorsConfig.ema50 ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
               >
                 EMA50
               </button>
               <button 
                 onClick={() => toggleIndicator('ema200')}
-                className={`px-2 py-1 text-[10px] font-bold rounded-lg transition-all ${indicatorsConfig.ema200 ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
+                className={`px-2 py-1 text-[11px] font-bold rounded-lg transition-all ${indicatorsConfig.ema200 ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
               >
                 EMA200
               </button>
               <button 
                 onClick={() => toggleIndicator('rsi')}
-                className={`px-2 py-1 text-[10px] font-bold rounded-lg transition-all ${indicatorsConfig.rsi ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
+                className={`px-2 py-1 text-[11px] font-bold rounded-lg transition-all ${indicatorsConfig.rsi ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
               >
                 RSI
               </button>
@@ -2010,7 +2010,7 @@ export default function BacktestSessionPage() {
                 <button
                   key={tf}
                   onClick={() => setActiveTimeframe(tf)}
-                  className={`px-2.5 py-1 text-[10px] font-bold rounded-lg transition-all ${
+                  className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all ${
                     activeTimeframe === tf
                       ? 'bg-indigo-600 text-white shadow-md'
                       : 'text-slate-500 hover:text-slate-200'
@@ -2065,7 +2065,7 @@ export default function BacktestSessionPage() {
             <select
               value={playSpeed}
               onChange={(e) => setPlaySpeed(Number(e.target.value))}
-              className="px-2 py-1.5 text-[10px] font-bold border border-white/[0.06] rounded-xl bg-slate-900 text-slate-300 focus:outline-none"
+              className="px-2 py-1.5 text-[11px] font-bold border border-white/[0.06] rounded-xl bg-slate-900 text-slate-300 focus:outline-none"
             >
               <option value={1500}>1.5s Speed</option>
               <option value={1000}>1.0s Speed</option>
@@ -2228,7 +2228,7 @@ export default function BacktestSessionPage() {
                   <div onMouseDown={handleDragMouseDown} className="cursor-move flex justify-between items-center pb-2 border-b border-white/[0.04]">
                     <div>
                       <span className="font-bold text-white text-sm">{session.symbol}</span>
-                      <span className="ml-2 font-mono text-[10px] text-slate-400">{activeTimeframe}</span>
+                      <span className="ml-2 font-mono text-[11px] text-slate-400">{activeTimeframe}</span>
                     </div>
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleFullscreenToggle(); }}
@@ -2240,22 +2240,22 @@ export default function BacktestSessionPage() {
                   </div>
 
                   <div className="flex items-center justify-between gap-1 border-b border-white/[0.04] pb-2">
-                    <span className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Replay controls</span>
+                    <span className="text-[11px] text-slate-500 font-bold uppercase tracking-widest">Replay controls</span>
                     <div className="flex items-center gap-1.5">
-                      <button onClick={(e) => { e.stopPropagation(); handleStepBackward(); }} disabled={currentIndex <= 50 || isPlaying} className="p-1 px-2 border border-white/[0.06] rounded text-[10px] disabled:opacity-20 font-bold flex items-center justify-center text-slate-300">
+                      <button onClick={(e) => { e.stopPropagation(); handleStepBackward(); }} disabled={currentIndex <= 50 || isPlaying} className="p-1 px-2 border border-white/[0.06] rounded text-[11px] disabled:opacity-20 font-bold flex items-center justify-center text-slate-300">
                         ←
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }} className="p-1 px-3 bg-indigo-600 text-white rounded text-[10px] font-bold min-w-[55px]">
+                      <button onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }} className="p-1 px-3 bg-indigo-600 text-white rounded text-[11px] font-bold min-w-[55px]">
                         {isPlaying ? 'Pause' : 'Play'}
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); handleStepForward(); }} disabled={currentIndex >= candles.length - 1 || isPlaying} className="p-1 px-2 border border-white/[0.06] rounded text-[10px] disabled:opacity-20 font-bold flex items-center justify-center text-slate-300">
+                      <button onClick={(e) => { e.stopPropagation(); handleStepForward(); }} disabled={currentIndex >= candles.length - 1 || isPlaying} className="p-1 px-2 border border-white/[0.06] rounded text-[11px] disabled:opacity-20 font-bold flex items-center justify-center text-slate-300">
                         →
                       </button>
                     </div>
                   </div>
 
                   <div className="flex justify-between items-center text-xs font-bold font-mono">
-                    <span className="text-slate-400 uppercase tracking-widest text-[9px]">Replay Balance</span>
+                    <span className="text-slate-400 uppercase tracking-widest text-[11px]">Replay Balance</span>
                     <span className="text-white">{formatCurrency(balance)}</span>
                   </div>
                 </div>
@@ -2301,7 +2301,7 @@ export default function BacktestSessionPage() {
             {/* Optional RSI Indicators panel (synchronized scroll) */}
             {indicatorsConfig.rsi && (
               <div className="h-[120px] bg-[#090a10] border-t border-white/[0.06] relative shrink-0">
-                <div className="absolute top-2 left-4 text-[10px] text-purple-400 font-bold uppercase tracking-widest z-10 bg-[#090a10]/80 px-2 py-0.5 rounded">RSI (14)</div>
+                <div className="absolute top-2 left-4 text-[11px] text-purple-400 font-bold uppercase tracking-widest z-10 bg-[#090a10]/80 px-2 py-0.5 rounded">RSI (14)</div>
                 <div ref={rsiContainerRef} className="w-full h-full" />
               </div>
             )}
@@ -2336,7 +2336,7 @@ export default function BacktestSessionPage() {
                 {trades.length > 0 && activeDrawerTab === 'trades' && (
                   <button 
                     onClick={handleExportCSV}
-                    className="flex items-center gap-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold rounded-lg transition-all"
+                    className="flex items-center gap-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold rounded-lg transition-all"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -2359,7 +2359,7 @@ export default function BacktestSessionPage() {
                   ) : (
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-white/[0.04] text-slate-500 font-bold uppercase tracking-widest text-[9px] pb-1.5">
+                        <tr className="border-b border-white/[0.04] text-slate-500 font-bold uppercase tracking-widest text-[11px] pb-1.5">
                           <th className="pb-2">Side</th>
                           <th className="pb-2">Lots</th>
                           <th className="pb-2">Entry Price</th>
@@ -2375,7 +2375,7 @@ export default function BacktestSessionPage() {
                         {[...trades].reverse().map((trade) => (
                           <tr key={trade.id} className="hover:bg-white/[0.01]">
                             <td className="py-2">
-                              <span className={`px-1.5 py-0.5 rounded font-extrabold text-[9px] uppercase ${trade.type === 'Long' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
+                              <span className={`px-1.5 py-0.5 rounded font-extrabold text-[11px] uppercase ${trade.type === 'Long' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
                                 {trade.type}
                               </span>
                             </td>
@@ -2391,7 +2391,7 @@ export default function BacktestSessionPage() {
                             <td className={`py-2 ${(trade.profit_loss || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                               {(trade.profit_loss || 0) >= 0 ? '+' : ''}{formatCurrency(trade.profit_loss || 0)}
                             </td>
-                            <td className="py-2 text-[10px] text-slate-500 font-sans">{trade.close_reason || 'Exit Limit hit'}</td>
+                            <td className="py-2 text-[11px] text-slate-500 font-sans">{trade.close_reason || 'Exit Limit hit'}</td>
                             <td className="py-2 text-right">
                               <button
                                 onClick={() => handleDeleteTrade(trade.id, trade.profit_loss || 0)}
@@ -2413,36 +2413,36 @@ export default function BacktestSessionPage() {
                 {activeDrawerTab === 'analytics' && (
                   <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Win Rate</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Win Rate</div>
                       <div className="text-xl font-bold font-mono mt-1 text-white">{winRate.toFixed(1)}%</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{wins} Wins / {losses} Losses</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">{wins} Wins / {losses} Losses</div>
                     </div>
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Realized profit factor</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Realized profit factor</div>
                       <div className={`text-xl font-bold font-mono mt-1 ${profitFactor >= 1.5 ? 'text-emerald-400' : profitFactor >= 1.0 ? 'text-blue-400' : 'text-rose-400'}`}>
                         {profitFactor.toFixed(2)}
                       </div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">Gross profit / loss</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">Gross profit / loss</div>
                     </div>
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Max Drawdown</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max Drawdown</div>
                       <div className="text-xl font-bold font-mono mt-1 text-rose-400">-{maxDD.toFixed(2)}%</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">Peak-to-Valley drops</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">Peak-to-Valley drops</div>
                     </div>
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Realized Avg R:R</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Realized Avg R:R</div>
                       <div className="text-xl font-bold font-mono mt-1 text-indigo-400">{avgRR.toFixed(2)}R</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">Based on Stop Loss ratio</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">Based on Stop Loss ratio</div>
                     </div>
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Max Win Streak</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max Win Streak</div>
                       <div className="text-xl font-bold font-mono mt-1 text-emerald-400">+{maxWinStreak}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">Consecutive win trades</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">Consecutive win trades</div>
                     </div>
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Max Loss Streak</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max Loss Streak</div>
                       <div className="text-xl font-bold font-mono mt-1 text-rose-400">-{maxLossStreak}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">Consecutive loss trades</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">Consecutive loss trades</div>
                     </div>
                   </div>
                 )}
@@ -2458,19 +2458,19 @@ export default function BacktestSessionPage() {
                         <AreaChart data={equityData}>
                           <defs>
                             <linearGradient id="colorBalanceReplay" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#6366f1" stopOpacity={0.2}/>
-                              <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+                              <stop offset="5%" stopColor="#1489ef" stopOpacity={0.2}/>
+                              <stop offset="95%" stopColor="#1489ef" stopOpacity={0}/>
                             </linearGradient>
                           </defs>
-                          <XAxis dataKey="tradeNum" stroke="#475569" fontSize={10} tickLine={false} />
-                          <YAxis stroke="#475569" fontSize={10} tickLine={false} domain={['dataMin - 100', 'dataMax + 100']} />
+                          <XAxis dataKey="tradeNum" stroke="#4f565f" fontSize={10} tickLine={false} />
+                          <YAxis stroke="#4f565f" fontSize={10} tickLine={false} domain={['dataMin - 100', 'dataMax + 100']} />
                           <Tooltip
                             contentStyle={{ backgroundColor: '#0d0e16', borderColor: 'rgba(255,255,255,0.08)', borderRadius: '12px' }}
-                            labelStyle={{ color: '#9ca3af', fontSize: '10px' }}
+                            labelStyle={{ color: '#9aa0aa', fontSize: '10px' }}
                             itemStyle={{ color: '#fff', fontSize: '12px' }}
                             formatter={(val: any) => [formatCurrency(Number(val)), 'Balance']}
                           />
-                          <Area type="monotone" dataKey="balance" stroke="#6366f1" strokeWidth={1.5} fillOpacity={1} fill="url(#colorBalanceReplay)" />
+                          <Area type="monotone" dataKey="balance" stroke="#1489ef" strokeWidth={1.5} fillOpacity={1} fill="url(#colorBalanceReplay)" />
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>
@@ -2487,10 +2487,10 @@ export default function BacktestSessionPage() {
               
               {/* Available Capital Card */}
               <div className="p-4 border-b border-white/[0.06] bg-slate-900/10 space-y-2">
-                <span className="text-[9px] text-slate-500 uppercase tracking-widest font-extrabold">Available Capital</span>
+                <span className="text-[11px] text-slate-500 uppercase tracking-widest font-extrabold">Available Capital</span>
                 <div className="text-2xl font-extrabold text-white font-mono">{formatCurrency(balance)}</div>
                 
-                <div className="flex justify-between items-center text-[10px] font-mono mt-1 pt-1.5 border-t border-white/[0.03]">
+                <div className="flex justify-between items-center text-[11px] font-mono mt-1 pt-1.5 border-t border-white/[0.03]">
                   <span className="text-slate-400">Session Net Profit:</span>
                   <span className={`font-bold ${netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                     {netProfit >= 0 ? '+' : ''}{formatCurrency(netProfit)} ({((netProfit / session.initial_balance) * 100).toFixed(2)}%)
@@ -2502,19 +2502,19 @@ export default function BacktestSessionPage() {
               <div className="p-4 space-y-4">
                 
                 <div className="flex items-center justify-between border-b border-white/[0.04] pb-2">
-                  <h3 className="text-[10px] text-white uppercase tracking-widest font-extrabold">Simulated Orders</h3>
+                  <h3 className="text-[11px] text-white uppercase tracking-widest font-extrabold">Simulated Orders</h3>
                   
                   {/* Order Type Toggle */}
                   <div className="flex bg-slate-900 border border-white/[0.06] p-0.5 rounded-lg">
                     <button 
                       onClick={() => setOrderType('market')}
-                      className={`px-2 py-0.5 text-[9px] font-bold rounded ${orderType === 'market' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                      className={`px-2 py-0.5 text-[11px] font-bold rounded ${orderType === 'market' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
                     >
                       Market
                     </button>
                     <button 
                       onClick={() => setOrderType('limit')}
-                      className={`px-2 py-0.5 text-[9px] font-bold rounded ${orderType === 'limit' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
+                      className={`px-2 py-0.5 text-[11px] font-bold rounded ${orderType === 'limit' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}
                     >
                       Pending
                     </button>
@@ -2527,7 +2527,7 @@ export default function BacktestSessionPage() {
                     {/* Execution Type / Entry levels */}
                     {orderType === 'limit' && (
                       <div>
-                        <label className="block text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Trigger Entry Price</label>
+                        <label className="block text-[11px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Trigger Entry Price</label>
                         <input
                           type="text"
                           required
@@ -2558,7 +2558,7 @@ export default function BacktestSessionPage() {
                       
                       {/* Risk sizing checkbox */}
                       <div className="flex items-center justify-between">
-                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Position Sizing Calculator</label>
+                        <label className="text-[11px] text-slate-400 font-bold uppercase tracking-widest">Position Sizing Calculator</label>
                         <input 
                           type="checkbox" 
                           checked={useRiskCalculator} 
@@ -2570,8 +2570,8 @@ export default function BacktestSessionPage() {
                       {useRiskCalculator && (
                         <div className="bg-slate-955 p-3 rounded-xl border border-white/[0.04] space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-[9px] text-slate-400 font-bold">Calculate by</span>
-                            <div className="flex bg-slate-900 rounded p-0.5 text-[8px] font-bold">
+                            <span className="text-[11px] text-slate-400 font-bold">Calculate by</span>
+                            <div className="flex bg-slate-900 rounded p-0.5 text-[10px] font-bold">
                               <button onClick={() => setRiskType('percent')} className={`px-1.5 py-0.5 rounded ${riskType === 'percent' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}>% Risk</button>
                               <button onClick={() => setRiskType('cash')} className={`px-1.5 py-0.5 rounded ${riskType === 'cash' ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}>$ Risk</button>
                             </div>
@@ -2579,22 +2579,22 @@ export default function BacktestSessionPage() {
 
                           {riskType === 'percent' ? (
                             <div>
-                              <label className="block text-[8px] text-slate-500 font-bold uppercase mb-1">Risk Percent (%)</label>
+                              <label className="block text-[10px] text-slate-500 font-bold uppercase mb-1">Risk Percent (%)</label>
                               <input 
                                 type="number" 
                                 value={riskPercent} 
                                 onChange={(e) => setRiskPercent(e.target.value)} 
-                                className="w-full px-2 py-1 bg-slate-900 border border-white/[0.06] rounded text-[10px] font-mono text-white focus:outline-none" 
+                                className="w-full px-2 py-1 bg-slate-900 border border-white/[0.06] rounded text-[11px] font-mono text-white focus:outline-none" 
                               />
                             </div>
                           ) : (
                             <div>
-                              <label className="block text-[8px] text-slate-500 font-bold uppercase mb-1">Risk Amount ($)</label>
+                              <label className="block text-[10px] text-slate-500 font-bold uppercase mb-1">Risk Amount ($)</label>
                               <input 
                                 type="number" 
                                 value={riskCash} 
                                 onChange={(e) => setRiskCash(e.target.value)} 
-                                className="w-full px-2 py-1 bg-slate-900 border border-white/[0.06] rounded text-[10px] font-mono text-white focus:outline-none" 
+                                className="w-full px-2 py-1 bg-slate-900 border border-white/[0.06] rounded text-[11px] font-mono text-white focus:outline-none" 
                               />
                             </div>
                           )}
@@ -2602,7 +2602,7 @@ export default function BacktestSessionPage() {
                       )}
 
                       <div>
-                        <label className="block text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Lots Size</label>
+                        <label className="block text-[11px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Lots Size</label>
                         <input
                           type="text"
                           value={lots}
@@ -2614,7 +2614,7 @@ export default function BacktestSessionPage() {
 
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Stop Loss (Pips)</label>
+                          <label className="block text-[11px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Stop Loss (Pips)</label>
                           <input
                             type="number"
                             placeholder="e.g. 15"
@@ -2624,7 +2624,7 @@ export default function BacktestSessionPage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Take Profit (Pips)</label>
+                          <label className="block text-[11px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Take Profit (Pips)</label>
                           <input
                             type="number"
                             placeholder="e.g. 30"
@@ -2643,10 +2643,10 @@ export default function BacktestSessionPage() {
                     <div className="absolute top-0 right-0 w-12 h-12 bg-indigo-500/5 rounded-full blur-xl" />
                     
                     <div className="flex justify-between items-center">
-                      <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded ${activeTrade.type === 'Long' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`}>
+                      <span className={`text-[11px] font-extrabold uppercase px-2 py-0.5 rounded ${activeTrade.type === 'Long' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`}>
                         {activeTrade.type} POSITION
                       </span>
-                      <span className="text-[10px] font-mono text-slate-400">{activeTrade.qty} Lot(s)</span>
+                      <span className="text-[11px] font-mono text-slate-400">{activeTrade.qty} Lot(s)</span>
                     </div>
 
                     <div className="space-y-2 pt-2 border-t border-white/[0.04]">
@@ -2658,7 +2658,7 @@ export default function BacktestSessionPage() {
                       {/* Interactive adjust SL/TP inputs */}
                       <div className="space-y-2 pt-2">
                         <div>
-                          <label className="block text-[8px] text-slate-400 font-bold mb-1">Adjust Stop Loss</label>
+                          <label className="block text-[10px] text-slate-400 font-bold mb-1">Adjust Stop Loss</label>
                           <input 
                             type="text" 
                             value={modifySLInput} 
@@ -2668,7 +2668,7 @@ export default function BacktestSessionPage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[8px] text-slate-400 font-bold mb-1">Adjust Take Profit</label>
+                          <label className="block text-[10px] text-slate-400 font-bold mb-1">Adjust Take Profit</label>
                           <input 
                             type="text" 
                             value={modifyTPInput} 
@@ -2679,7 +2679,7 @@ export default function BacktestSessionPage() {
                         </div>
                         <button 
                           onClick={handleModifyLimits}
-                          className="w-full py-1.5 bg-indigo-600 hover:bg-indigo-600 text-white rounded text-[10px] font-bold transition-all"
+                          className="w-full py-1.5 bg-indigo-600 hover:bg-indigo-600 text-white rounded text-[11px] font-bold transition-all"
                         >
                           Modify SL/TP Limits
                         </button>
@@ -2688,7 +2688,7 @@ export default function BacktestSessionPage() {
                     </div>
 
                     <div className="flex justify-between items-center pt-3 border-t border-white/[0.04]">
-                      <span className="text-[9px] text-slate-400 font-bold uppercase">Floating Return</span>
+                      <span className="text-[11px] text-slate-400 font-bold uppercase">Floating Return</span>
                       <span className={`text-sm font-bold font-mono ${getFloatingPnL() >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                         {getFloatingPnL() >= 0 ? '+' : ''}
                         {formatCurrency(getFloatingPnL())}
@@ -2697,23 +2697,23 @@ export default function BacktestSessionPage() {
 
                     {/* Scale out (Partial profit closes) */}
                     <div className="space-y-2 pt-2 border-t border-white/[0.04]">
-                      <label className="block text-[8px] text-slate-400 font-bold uppercase tracking-wider">Partial Scale-Outs</label>
+                      <label className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Partial Scale-Outs</label>
                       <div className="grid grid-cols-3 gap-1.5">
                         <button 
                           onClick={() => handlePartialClose(25)}
-                          className="py-1 border border-white/[0.06] hover:bg-white/5 text-[9px] font-bold rounded"
+                          className="py-1 border border-white/[0.06] hover:bg-white/5 text-[11px] font-bold rounded"
                         >
                           Close 25%
                         </button>
                         <button 
                           onClick={() => handlePartialClose(50)}
-                          className="py-1 border border-white/[0.06] hover:bg-white/5 text-[9px] font-bold rounded"
+                          className="py-1 border border-white/[0.06] hover:bg-white/5 text-[11px] font-bold rounded"
                         >
                           Close 50%
                         </button>
                         <button 
                           onClick={() => handlePartialClose(75)}
-                          className="py-1 border border-white/[0.06] hover:bg-white/5 text-[9px] font-bold rounded"
+                          className="py-1 border border-white/[0.06] hover:bg-white/5 text-[11px] font-bold rounded"
                         >
                           Close 75%
                         </button>
@@ -2723,13 +2723,13 @@ export default function BacktestSessionPage() {
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/[0.04]">
                       <button
                         onClick={handleMoveToBE}
-                        className="py-2 border border-blue-500/30 hover:border-blue-500/50 bg-blue-500/10 text-blue-400 text-[10px] font-bold rounded-xl transition-all"
+                        className="py-2 border border-blue-500/30 hover:border-blue-500/50 bg-blue-500/10 text-blue-400 text-[11px] font-bold rounded-xl transition-all"
                       >
                         BE (Break-Even)
                       </button>
                       <button
                         onClick={handleManualClose}
-                        className="py-2 bg-indigo-605 hover:bg-indigo-600 text-white text-[10px] font-bold rounded-xl transition-all"
+                        className="py-2 bg-indigo-605 hover:bg-indigo-600 text-white text-[11px] font-bold rounded-xl transition-all"
                       >
                         Close Position
                       </button>
@@ -2741,14 +2741,14 @@ export default function BacktestSessionPage() {
 
               {/* Pending Orders List Section */}
               <div className="p-4 border-t border-white/[0.06] space-y-3">
-                <h3 className="text-[10px] text-white uppercase tracking-widest font-extrabold">Pending Orders ({pendingOrders.length})</h3>
+                <h3 className="text-[11px] text-white uppercase tracking-widest font-extrabold">Pending Orders ({pendingOrders.length})</h3>
                 
                 {pendingOrders.length === 0 ? (
-                  <span className="text-[10px] text-slate-500 block">No pending stop/limit orders placed.</span>
+                  <span className="text-[11px] text-slate-500 block">No pending stop/limit orders placed.</span>
                 ) : (
                   <div className="space-y-2 max-h-36 overflow-y-auto">
                     {pendingOrders.map((o) => (
-                      <div key={o.id} className="bg-slate-950 p-2.5 rounded-xl border border-white/[0.04] text-[10px] space-y-1.5 flex justify-between items-center">
+                      <div key={o.id} className="bg-slate-950 p-2.5 rounded-xl border border-white/[0.04] text-[11px] space-y-1.5 flex justify-between items-center">
                         <div>
                           <div className="flex items-center gap-1.5">
                             <span className={`font-bold ${o.side === 'Long' ? 'text-emerald-400' : 'text-rose-400'}`}>{o.type}</span>
@@ -2759,7 +2759,7 @@ export default function BacktestSessionPage() {
                         </div>
                         <button 
                           onClick={() => handleCancelPending(o.id)}
-                          className="px-2 py-1 border border-rose-500/20 text-rose-400 hover:bg-rose-500/10 text-[9px] rounded-lg transition-all"
+                          className="px-2 py-1 border border-rose-500/20 text-rose-400 hover:bg-rose-500/10 text-[11px] rounded-lg transition-all"
                         >
                           Cancel
                         </button>

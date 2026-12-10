@@ -83,7 +83,7 @@ export default function EditTradePage({ params }: { params: { id: string } }) {
           <p className="text-slate-500 dark:text-gray-400 mb-8">This trade doesn't exist or you don't have permission to edit it.</p>
           <button 
             onClick={() => router.push('/trades')}
-            className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors font-bold text-sm shadow-md shadow-indigo-600/20"
+            className="px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors font-bold text-sm shadow-md"
           >
             Back to Trades
           </button>

@@ -11,8 +11,8 @@ export default function NotFound() {
       <div className="relative mb-8">
         <svg width="200" height="140" viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg">
           {/* Chart lines in background */}
-          <path d="M20 100L50 80L80 90L110 50L140 70L170 40" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" opacity="0.15" />
-          <path d="M20 110L50 95L80 105L110 75L140 85L170 60" stroke="#3b82f6" strokeWidth="1.5" strokeLinecap="round" opacity="0.1" />
+          <path d="M20 100L50 80L80 90L110 50L140 70L170 40" stroke="#1489ef" strokeWidth="2" strokeLinecap="round" opacity="0.15" />
+          <path d="M20 110L50 95L80 105L110 75L140 85L170 60" stroke="#0070db" strokeWidth="1.5" strokeLinecap="round" opacity="0.1" />
           
           {/* Big 404 */}
           <text x="100" y="85" textAnchor="middle" fontSize="72" fontWeight="800" fill="url(#notfound-grad)" opacity="0.9">
@@ -20,14 +20,14 @@ export default function NotFound() {
           </text>
           
           {/* Broken line on the 0 */}
-          <path d="M85 55L115 95" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" opacity="0.6">
+          <path d="M85 55L115 95" stroke="#eb4750" strokeWidth="2.5" strokeLinecap="round" opacity="0.6">
             <animate attributeName="opacity" values="0.3;0.6;0.3" dur="2s" repeatCount="indefinite" />
           </path>
           
           <defs>
             <linearGradient id="notfound-grad" x1="40" y1="40" x2="160" y2="100">
-              <stop stopColor="#6366f1" />
-              <stop offset="1" stopColor="#3b82f6" />
+              <stop stopColor="#1489ef" />
+              <stop offset="1" stopColor="#0070db" />
             </linearGradient>
           </defs>
         </svg>
@@ -43,7 +43,7 @@ export default function NotFound() {
       <div className="flex items-center gap-3">
         <Link
           href="/dashboard"
-          className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-blue-500 shadow-lg shadow-indigo-500/20 transition-all"
+          className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-blue-500 shadow-lg transition-all"
         >
           Go to Dashboard
         </Link>

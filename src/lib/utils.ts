@@ -59,21 +59,21 @@ export function resolveTradingViewUrl(url: string | null | undefined): string {
 }
 
 export const TAG_COLORS = [
-  { name: 'Default', hex: '#4b5563', bg: 'rgba(75,85,99,0.15)', text: '#d1d5db', border: 'rgba(75,85,99,0.3)' },
-  { name: 'Gray', hex: '#9ca3af', bg: 'rgba(156,163,175,0.15)', text: '#f3f4f6', border: 'rgba(156,163,175,0.3)' },
+  { name: 'Default', hex: '#4f565f', bg: 'rgba(75,85,99,0.15)', text: '#d1d5db', border: 'rgba(75,85,99,0.3)' },
+  { name: 'Gray', hex: '#9aa0aa', bg: 'rgba(156,163,175,0.15)', text: '#f3f4f6', border: 'rgba(156,163,175,0.3)' },
   { name: 'Brown', hex: '#a16207', bg: 'rgba(161,98,7,0.2)', text: '#fef08a', border: 'rgba(161,98,7,0.4)' },
   { name: 'Orange', hex: '#ea580c', bg: 'rgba(234,88,12,0.2)', text: '#ffedd5', border: 'rgba(234,88,12,0.4)' },
   { name: 'Yellow', hex: '#eab308', bg: 'rgba(234,179,8,0.15)', text: '#fef9c3', border: 'rgba(234,179,8,0.3)' },
-  { name: 'Green', hex: '#10b981', bg: 'rgba(16,185,129,0.15)', text: '#d1fae5', border: 'rgba(16,185,129,0.3)' },
-  { name: 'Blue', hex: '#3b82f6', bg: 'rgba(59,130,246,0.15)', text: '#dbeafe', border: 'rgba(59,130,246,0.3)' },
-  { name: 'Purple', hex: '#8b5cf6', bg: 'rgba(139,92,246,0.15)', text: '#ede9fe', border: 'rgba(139,92,246,0.3)' },
+  { name: 'Green', hex: '#15b472', bg: 'rgba(16,185,129,0.15)', text: '#d1fae5', border: 'rgba(16,185,129,0.3)' },
+  { name: 'Blue', hex: '#0070db', bg: 'rgba(59,130,246,0.15)', text: '#dbeafe', border: 'rgba(59,130,246,0.3)' },
+  { name: 'Purple', hex: '#0d9488', bg: 'rgba(139,92,246,0.15)', text: '#ede9fe', border: 'rgba(139,92,246,0.3)' },
   { name: 'Pink', hex: '#ec4899', bg: 'rgba(236,72,153,0.15)', text: '#fce7f3', border: 'rgba(236,72,153,0.3)' },
-  { name: 'Red', hex: '#ef4444', bg: 'rgba(239,68,68,0.15)', text: '#fee2e2', border: 'rgba(239,68,68,0.3)' }
+  { name: 'Red', hex: '#eb4750', bg: 'rgba(239,68,68,0.15)', text: '#fee2e2', border: 'rgba(239,68,68,0.3)' }
 ];
 
 export function getTagStyle(hexColor: string | null | undefined, isMistake = false) {
   const isDark = typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true;
-  const defaultHex = isMistake ? '#ef4444' : '#6366f1';
+  const defaultHex = isMistake ? '#eb4750' : '#1489ef';
   const color = hexColor || defaultHex;
   const preset = TAG_COLORS.find(
     c => c.hex.toLowerCase() === color.toLowerCase() || c.name.toLowerCase() === color.toLowerCase()
@@ -83,8 +83,8 @@ export function getTagStyle(hexColor: string | null | undefined, isMistake = fal
     // Light mode: use dark text color on light backgrounds for legibility
     if (preset) {
       const lightModeTextColors: Record<string, string> = {
-        'Default': '#374151',
-        'Gray': '#4b5563',
+        'Default': '#3a4049',
+        'Gray': '#4f565f',
         'Brown': '#713f12',
         'Orange': '#c2410c',
         'Yellow': '#a16207',
@@ -156,7 +156,7 @@ export function getPLColorClasses(value: number, isColorblind = false): PLColors
         shadow: isPositive 
           ? 'shadow-[0_0_16px_rgba(37,99,235,0.08)]' 
           : 'shadow-[0_0_16px_rgba(234,88,12,0.08)]',
-        hexColor: isPositive ? '#2563eb' : '#ea580c',
+        hexColor: isPositive ? '#0070db' : '#ea580c',
         hexBg: isPositive ? 'rgba(37,99,235,0.05)' : 'rgba(234,88,12,0.05)',
         hexShadow: isPositive ? 'rgba(37,99,235,0.1)' : 'rgba(234,88,12,0.1)'
       };
@@ -172,7 +172,7 @@ export function getPLColorClasses(value: number, isColorblind = false): PLColors
       shadow: isPositive 
         ? 'shadow-[0_0_16px_rgba(59,130,246,0.12)]' 
         : 'shadow-[0_0_16px_rgba(249,115,22,0.12)]',
-      hexColor: isPositive ? '#60a5fa' : '#fb923c', // Blue-400 / Orange-400 hex
+      hexColor: isPositive ? '#59a7fa' : '#fb923c', // Blue-400 / Orange-400 hex
       hexBg: isPositive ? 'rgba(59,130,246,0.06)' : 'rgba(249,115,22,0.06)',
       hexShadow: isPositive ? 'rgba(59,130,246,0.2)' : 'rgba(249,115,22,0.2)'
     };
@@ -205,7 +205,7 @@ export function getPLColorClasses(value: number, isColorblind = false): PLColors
       shadow: isPositive 
         ? 'shadow-[0_0_16px_rgba(16,185,129,0.15)]' 
         : 'shadow-[0_0_16px_rgba(239,68,68,0.15)]',
-      hexColor: isPositive ? '#34d399' : '#f87171', // Emerald-400 / Red-400 hex
+      hexColor: isPositive ? '#41ce8a' : '#f77172', // Emerald-400 / Red-400 hex
       hexBg: isPositive ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)',
       hexShadow: isPositive ? 'rgba(16,185,129,0.25)' : 'rgba(239,68,68,0.25)'
     };

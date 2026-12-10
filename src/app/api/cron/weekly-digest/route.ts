@@ -139,12 +139,12 @@ function getBaseTemplate(title: string, formattedDateRange: string, contentHtml:
       font-size: 24px;
       font-weight: 800;
       letter-spacing: -0.5px;
-      color: #818cf8;
+      color: #59a7fa;
     }
     .header p {
       margin: 5px 0 0 0;
       font-size: 13px;
-      color: #64748b;
+      color: #6d747e;
       font-weight: 500;
     }
     .content {
@@ -169,7 +169,7 @@ function getBaseTemplate(title: string, formattedDateRange: string, contentHtml:
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #94a3b8;
+      color: #9aa0aa;
       margin-bottom: 8px;
     }
     .hero-stat-value {
@@ -178,14 +178,14 @@ function getBaseTemplate(title: string, formattedDateRange: string, contentHtml:
       margin-bottom: 4px;
     }
     .hero-stat-value.profit {
-      color: #34d399;
+      color: #41ce8a;
     }
     .hero-stat-value.loss {
-      color: #f87171;
+      color: #f77172;
     }
     .hero-stat-sub {
       font-size: 13px;
-      color: #64748b;
+      color: #6d747e;
     }
     .stats-grid {
       width: 100%;
@@ -204,7 +204,7 @@ function getBaseTemplate(title: string, formattedDateRange: string, contentHtml:
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      color: #64748b;
+      color: #6d747e;
       margin-bottom: 6px;
     }
     .stat-value {
@@ -217,7 +217,7 @@ function getBaseTemplate(title: string, formattedDateRange: string, contentHtml:
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      color: #818cf8;
+      color: #59a7fa;
       margin-bottom: 12px;
       margin-top: 24px;
     }
@@ -238,7 +238,7 @@ function getBaseTemplate(title: string, formattedDateRange: string, contentHtml:
     .ai-card-title {
       font-size: 13px;
       font-weight: 700;
-      color: #a78bfa;
+      color: #2dd4bf;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 12px;
@@ -265,17 +265,17 @@ function getBaseTemplate(title: string, formattedDateRange: string, contentHtml:
       padding: 30px;
       text-align: center;
       font-size: 12px;
-      color: #475569;
+      color: #4f565f;
       border-top: 1px solid #1e2030;
     }
     .footer a {
-      color: #818cf8;
+      color: #59a7fa;
       text-decoration: none;
     }
     .btn {
       display: inline-block;
       padding: 12px 24px;
-      background: linear-gradient(90deg, #4f46e5 0%, #2563eb 100%);
+      background: linear-gradient(90deg, #0070db 0%, #0070db 100%);
       color: #ffffff !important;
       font-weight: 700;
       font-size: 14px;
@@ -305,7 +305,7 @@ function getBaseTemplate(title: string, formattedDateRange: string, contentHtml:
           <a href="${siteUrl}/settings">Notification Settings</a> &bull; 
           <a href="${siteUrl}">TradeTrackr Journal</a>
         </p>
-        <p style="margin-top: 15px; color: #334155;">&copy; 2026 TradeTrackr. All rights reserved.</p>
+        <p style="margin-top: 15px; color: #3a4049;">&copy; 2026 TradeTrackr. All rights reserved.</p>
       </div>
     </div>
   </div>
@@ -546,12 +546,12 @@ Write in a supportive, professional, and coach-like tone. Return only a JSON obj
         
         <div class="section-title">Setup Insights</div>
         <div class="insight-card" style="margin-bottom: 12px;">
-          <div style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Top Performer</div>
-          <div style="font-size: 15px; font-weight: 700; margin-top: 4px; color: #34d399;">${bestSetup}</div>
+          <div style="font-size: 12px; font-weight: 700; color: #9aa0aa; text-transform: uppercase;">Top Performer</div>
+          <div style="font-size: 15px; font-weight: 700; margin-top: 4px; color: #41ce8a;">${bestSetup}</div>
         </div>
         <div class="insight-card">
-          <div style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Biggest Leak</div>
-          <div style="font-size: 15px; font-weight: 700; margin-top: 4px; color: #f87171;">${worstLeak}</div>
+          <div style="font-size: 12px; font-weight: 700; color: #9aa0aa; text-transform: uppercase;">Biggest Leak</div>
+          <div style="font-size: 15px; font-weight: 700; margin-top: 4px; color: #f77172;">${worstLeak}</div>
         </div>
         
         <div class="ai-card">
@@ -581,17 +581,17 @@ Write in a supportive, professional, and coach-like tone. Return only a JSON obj
         </p>
         
         <div class="hero-stat loss" style="background-color: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.15); padding: 36px 24px;">
-          <svg width="40" height="40" style="display: block; margin: 0 auto 12px auto; color: #f87171;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg width="40" height="40" style="display: block; margin: 0 auto 12px auto; color: #f77172;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"></path>
           </svg>
-          <div class="hero-stat-label" style="color: #a78bfa;">No Trades Logged This Week</div>
-          <p style="font-size: 14px; color: #94a3b8; max-width: 400px; margin: 12px auto 0 auto; line-height: 1.5;">
+          <div class="hero-stat-label" style="color: #2dd4bf;">No Trades Logged This Week</div>
+          <p style="font-size: 14px; color: #9aa0aa; max-width: 400px; margin: 12px auto 0 auto; line-height: 1.5;">
             Traders who journal consistently are 3x more likely to maintain profitability. Don't let your streak break!
           </p>
         </div>
         
         <div class="ai-card" style="border-color: rgba(99, 102, 241, 0.3);">
-          <div class="ai-card-title" style="color: #818cf8;">
+          <div class="ai-card-title" style="color: #59a7fa;">
             Keep Your Journaling Active
           </div>
           <div class="ai-content">

@@ -547,7 +547,7 @@ function SettingsContent() {
                       }`}
                     >
                       <span>Annual Billing</span>
-                      <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                      <span className="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                         SAVE 20%
                       </span>
                     </button>
@@ -570,7 +570,7 @@ function SettingsContent() {
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Basic manual journal</p>
                         </div>
                         {subscriptionTier === 'free' && (
-                          <span className="text-[10px] bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-mono font-bold px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-white/15">
+                          <span className="text-[11px] bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-mono font-bold px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-white/15">
                             Active
                           </span>
                         )}
@@ -613,11 +613,11 @@ function SettingsContent() {
                   {/* 2. Pro Trader (FEATURED / PROP READY) */}
                   <div className={`relative rounded-3xl p-6 border-2 flex flex-col justify-between transition-all duration-300 ${
                     subscriptionTier === 'pro'
-                      ? 'border-indigo-500 bg-indigo-500/[0.04] dark:bg-indigo-950/30 shadow-xl shadow-indigo-500/10'
-                      : 'border-indigo-500/60 dark:border-indigo-500/80 bg-white dark:bg-[#0e111d] shadow-xl shadow-indigo-500/5 hover:border-indigo-500'
+                      ? 'border-indigo-500 bg-indigo-500/[0.04] dark:bg-indigo-950/30 shadow-xl'
+                      : 'border-indigo-500/60 dark:border-indigo-500/80 bg-white dark:bg-[#0e111d] shadow-xl hover:border-indigo-500'
                   }`}>
                     <div>
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-sans font-bold uppercase tracking-wider bg-indigo-600 !text-white shadow-sm mb-3 whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-sans font-bold uppercase tracking-wider bg-indigo-600 !text-white shadow-sm mb-3 whitespace-nowrap">
                         <Zap className="w-3 h-3 !text-white fill-white shrink-0" />
                         <span className="!text-white font-bold">Most Popular · Prop Ready</span>
                       </div>
@@ -628,7 +628,7 @@ function SettingsContent() {
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">For active funded & retail traders</p>
                         </div>
                         {subscriptionTier === 'pro' && (
-                          <span className="text-[10px] bg-indigo-600 text-white font-mono font-bold px-2.5 py-0.5 rounded-full shadow-sm">
+                          <span className="text-[11px] bg-indigo-600 text-white font-mono font-bold px-2.5 py-0.5 rounded-full shadow-sm">
                             Active
                           </span>
                         )}
@@ -642,7 +642,7 @@ function SettingsContent() {
                           <span className="text-xs text-slate-500 font-mono font-semibold">/ month</span>
                         </div>
                         {billingInterval === 'yearly' && (
-                          <p className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed $96 annually (Save $24)</p>
+                          <p className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed $96 annually (Save $24)</p>
                         )}
                       </div>
 
@@ -672,7 +672,7 @@ function SettingsContent() {
                       type="button"
                       onClick={() => handleCheckout('price_pro_monthly', 'pro')}
                       disabled={isCheckingOut || subscriptionTier === 'pro'}
-                      className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono tracking-wide bg-indigo-600 hover:bg-indigo-500 text-white transition-all shadow-md shadow-indigo-600/25 active:scale-[0.98] disabled:opacity-50"
+                      className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono tracking-wide bg-indigo-600 hover:bg-indigo-500 text-white transition-all shadow-md active:scale-[0.98] disabled:opacity-50"
                     >
                       {isCheckingOut ? 'Opening Stripe Checkout...' : subscriptionTier === 'pro' ? 'Current Active Plan' : 'Upgrade to Pro'}
                     </button>
@@ -685,7 +685,7 @@ function SettingsContent() {
                       : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/[0.15]'
                   }`}>
                     <div>
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/15 mb-3">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/15 mb-3">
                         <Crown className="w-3 h-3 text-amber-500 fill-amber-500" /> Apex Intelligence
                       </div>
 
@@ -695,7 +695,7 @@ function SettingsContent() {
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Prop firm & AI power tools</p>
                         </div>
                         {subscriptionTier === 'institutional' && (
-                          <span className="text-[10px] bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono font-bold px-2.5 py-0.5 rounded-full shadow">
+                          <span className="text-[11px] bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono font-bold px-2.5 py-0.5 rounded-full shadow">
                             Active
                           </span>
                         )}
@@ -709,7 +709,7 @@ function SettingsContent() {
                           <span className="text-xs text-slate-500 font-mono font-semibold">/ month</span>
                         </div>
                         {billingInterval === 'yearly' && (
-                          <p className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed $288 annually (Save $72)</p>
+                          <p className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed $288 annually (Save $72)</p>
                         )}
                       </div>
 
@@ -739,7 +739,7 @@ function SettingsContent() {
                       type="button"
                       onClick={() => handleCheckout('price_institutional_monthly', 'institutional')}
                       disabled={isCheckingOut || subscriptionTier === 'institutional'}
-                      className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono tracking-wide bg-slate-900 text-white hover:bg-slate-800 dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500 transition-all shadow-md shadow-indigo-600/25 active:scale-[0.98] disabled:opacity-50"
+                      className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono tracking-wide bg-slate-900 text-white hover:bg-slate-800 dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500 transition-all shadow-md active:scale-[0.98] disabled:opacity-50"
                     >
                       {isCheckingOut ? 'Opening Stripe Checkout...' : subscriptionTier === 'institutional' ? 'Current Active Plan' : 'Upgrade to Institutional'}
                     </button>
@@ -910,7 +910,7 @@ function SettingsContent() {
                           { label: 'Min Days', value: tier.minTradingDays ? `${tier.minTradingDays}d` : 'None', color: 'text-blue-500 dark:text-blue-400' },
                         ].map(item => (
                           <div key={item.label} className="bg-gray-50 dark:bg-slate-950/60 border border-black/5 dark:border-white/10 rounded-xl p-3">
-                            <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">{item.label}</p>
+                            <p className="text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">{item.label}</p>
                             <p className={`text-lg font-bold ${item.color}`}>{item.value}</p>
                           </div>
                         ))}

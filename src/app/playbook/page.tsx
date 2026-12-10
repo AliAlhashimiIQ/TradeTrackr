@@ -63,7 +63,7 @@ export default function PlaybookPage() {
   // New Strategy Tag form states
   const [showAddModal, setShowAddModal] = useState(false);
   const [newStratName, setNewStratName] = useState('');
-  const [newStratColor, setNewStratColor] = useState('#6366f1');
+  const [newStratColor, setNewStratColor] = useState('#1489ef');
   const [isCreating, setIsCreating] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -378,7 +378,7 @@ export default function PlaybookPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold rounded-2xl text-xs transition-all shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/35 flex items-center gap-2 self-start md:self-center hover:scale-[1.02] active:scale-[0.98]"
+          className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold rounded-2xl text-xs transition-all shadow-lg flex items-center gap-2 self-start md:self-center hover:scale-[1.02] active:scale-[0.98]"
         >
           <Plus className="w-4 h-4" />
           <span>Add Strategy</span>
@@ -412,7 +412,7 @@ export default function PlaybookPage() {
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Playbook Catalog
               </span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
+              <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
                 {tags.length} Models
               </span>
             </div>
@@ -440,14 +440,14 @@ export default function PlaybookPage() {
                     onClick={() => setSelectedTagId(tag.id)}
                     className={`w-full text-left p-4 rounded-3xl border transition-all duration-200 relative overflow-hidden group shadow-sm ${
                       isSelected
-                        ? 'bg-white dark:bg-[#121524] border-indigo-500/60 shadow-lg shadow-indigo-500/10 ring-1 ring-indigo-500/20'
+                        ? 'bg-white dark:bg-[#121524] border-indigo-500/60 shadow-lg ring-1 ring-indigo-500/20'
                         : 'bg-white dark:bg-[#0c0f1d] border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.15] hover:-translate-y-0.5'
                     }`}
                   >
                     {/* Glowing Left Indicator Strip */}
                     <div 
                       className="absolute top-0 bottom-0 left-0 w-1.5" 
-                      style={{ backgroundColor: tag.color || '#6366f1' }}
+                      style={{ backgroundColor: tag.color || '#1489ef' }}
                     />
                     
                     <div className="pl-2.5">
@@ -456,7 +456,7 @@ export default function PlaybookPage() {
                           {tag.name}
                         </span>
                         
-                        <span className={`text-[10px] font-mono font-black px-2 py-0.5 rounded-lg border shrink-0 ${
+                        <span className={`text-[11px] font-mono font-black px-2 py-0.5 rounded-lg border shrink-0 ${
                           stats.winRate >= 60 
                             ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25' 
                             : stats.winRate >= 45 
@@ -492,7 +492,7 @@ export default function PlaybookPage() {
                   <div className="flex items-center gap-3">
                     <div 
                       className="w-4 h-4 rounded-full shadow-sm" 
-                      style={{ backgroundColor: selectedTag.color || '#6366f1' }}
+                      style={{ backgroundColor: selectedTag.color || '#1489ef' }}
                     />
                     <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                       {selectedTag.name}
@@ -510,7 +510,7 @@ export default function PlaybookPage() {
                     <button
                       onClick={handleSaveStrategy}
                       disabled={isSaving}
-                      className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95"
+                      className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs transition-all flex items-center gap-1.5 shadow-md active:scale-95"
                     >
                       {isSaving ? (
                         <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -557,7 +557,7 @@ export default function PlaybookPage() {
                         className="p-4 rounded-2xl border border-slate-200/80 dark:border-white/[0.04] bg-slate-50/70 dark:bg-white/[0.02] shadow-sm flex flex-col justify-between"
                       >
                         <div className="flex items-center justify-between text-slate-400 mb-1">
-                          <span className="text-[10px] font-black uppercase tracking-wider">
+                          <span className="text-[11px] font-black uppercase tracking-wider">
                             {stat.label}
                           </span>
                           <Icon className="w-3.5 h-3.5" />
@@ -580,7 +580,7 @@ export default function PlaybookPage() {
                         <ShieldCheck className="w-4 h-4 text-indigo-500" />
                         Setup Rules &amp; Entry Checklist
                       </h3>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+                      <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
                         {rulesList.length} Rules
                       </span>
                     </div>
@@ -597,7 +597,7 @@ export default function PlaybookPage() {
                             className="flex justify-between items-center p-3 rounded-2xl bg-white dark:bg-[#121524] border border-slate-200/80 dark:border-white/[0.06] shadow-sm group"
                           >
                             <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                              <span className="w-5 h-5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-[10px] font-mono font-black shrink-0">
+                              <span className="w-5 h-5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-[11px] font-mono font-black shrink-0">
                                 {idx + 1}
                               </span>
                               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
@@ -699,7 +699,7 @@ export default function PlaybookPage() {
                                     {trade.symbol}
                                   </td>
                                   <td className="py-3 px-4 text-center">
-                                    <span className={`px-2 py-0.5 rounded-md font-mono font-bold text-[10px] uppercase ${
+                                    <span className={`px-2 py-0.5 rounded-md font-mono font-bold text-[11px] uppercase ${
                                       isLong ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
                                     }`}>
                                       {trade.type}
@@ -714,7 +714,7 @@ export default function PlaybookPage() {
                                     </span>
                                   </td>
                                   <td className="py-3 px-4 text-center">
-                                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 group-hover:underline flex items-center justify-center gap-0.5">
+                                    <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 group-hover:underline flex items-center justify-center gap-0.5">
                                       View <ArrowUpRight className="w-3 h-3" />
                                     </span>
                                   </td>
@@ -851,7 +851,7 @@ export default function PlaybookPage() {
                   setShowDeleteConfirm(false);
                   executeDeleteStrategy();
                 }}
-                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs transition-all shadow-md shadow-rose-600/20 active:scale-95"
+                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs transition-all shadow-md active:scale-95"
               >
                 Delete
               </button>

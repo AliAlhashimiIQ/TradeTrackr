@@ -25,12 +25,12 @@ interface StrategyPerformanceProps {
 }
 
 const STRATEGY_COLORS = [
-  '#4f46e5', // Indigo
+  '#0070db', // Indigo
   '#06b6d4', // Cyan
-  '#10b981', // Emerald
+  '#15b472', // Emerald
   '#f59e0b', // Amber
   '#ec4899', // Pink
-  '#8b5cf6', // Violet
+  '#0d9488', // Violet
 ];
 
 const formatCurrency = (value: number) => {
@@ -166,16 +166,16 @@ const StrategyPerformance: React.FC<StrategyPerformanceProps> = ({ data = [], lo
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.08)" horizontal={false} />
               <XAxis
                 type="number"
-                stroke="#6b7280"
-                tick={{ fill: '#94a3b8', fontSize: 10 }}
+                stroke="#6d747e"
+                tick={{ fill: '#9aa0aa', fontSize: 10 }}
                 domain={metric === 'winRate' ? [0, 100] : ['auto', 'auto']}
                 tickFormatter={metric === 'pnL' ? formatCurrency : metric === 'winRate' ? formatPercent : undefined}
               />
               <YAxis
                 type="category"
                 dataKey="strategy"
-                stroke="#6b7280"
-                tick={{ fill: '#6b7280', fontSize: 10 }}
+                stroke="#6d747e"
+                tick={{ fill: '#6d747e', fontSize: 10 }}
                 width={100}
               />
               <Tooltip
@@ -191,11 +191,11 @@ const StrategyPerformance: React.FC<StrategyPerformanceProps> = ({ data = [], lo
           ) : (
             <RadarChart cx="50%" cy="50%" outerRadius="80%" data={normalizedData}>
               <PolarGrid stroke="rgba(128,128,128,0.15)" />
-              <PolarAngleAxis dataKey="strategy" tick={{ fill: '#6b7280', fontSize: 10 }} />
+              <PolarAngleAxis dataKey="strategy" tick={{ fill: '#6d747e', fontSize: 10 }} />
               <PolarRadiusAxis 
                 angle={90} 
                 domain={[0, 100]} 
-                tick={{ fill: '#94a3b8', fontSize: 8 }}
+                tick={{ fill: '#9aa0aa', fontSize: 8 }}
                 tickFormatter={(value) => `${value}%`}
               />
               <Radar
@@ -208,18 +208,18 @@ const StrategyPerformance: React.FC<StrategyPerformanceProps> = ({ data = [], lo
               <Radar
                 name="P&L"
                 dataKey="normalizedPnL"
-                stroke="#10b981"
-                fill="#10b981"
+                stroke="#15b472"
+                fill="#15b472"
                 fillOpacity={0.4}
               />
               <Radar
                 name="Trades"
                 dataKey="normalizedTrades"
-                stroke="#3b82f6"
-                fill="#3b82f6"
+                stroke="#0070db"
+                fill="#0070db"
                 fillOpacity={0.4}
               />
-              <Legend wrapperStyle={{ color: '#94a3b8', fontSize: 10 }} />
+              <Legend wrapperStyle={{ color: '#9aa0aa', fontSize: 10 }} />
               <Tooltip content={<CustomTooltip />} />
             </RadarChart>
           )}

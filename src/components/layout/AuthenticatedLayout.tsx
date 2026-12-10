@@ -70,19 +70,13 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
   if (loading || (user && checkingOnboard)) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[var(--background)]">
-        <div className="flex flex-col items-center gap-6">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-2xl bg-indigo-500/20 blur-xl animate-pulse" />
-            <div className="w-16 h-16 bg-slate-950 border border-white/[0.08] rounded-2xl flex items-center justify-center shadow-2xl shadow-black/40 relative z-10 animate-bounce" style={{ animationDuration: '2s' }}>
-              <Logo className="w-10 h-10 animate-pulse" />
-            </div>
+      <div className="flex items-center justify-center min-h-screen bg-[var(--background)]" role="status" aria-live="polite">
+        <div className="flex flex-col items-center gap-4">
+          <Logo size={36} />
+          <div className="w-24 h-0.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
+            <div className="h-full w-1/3 bg-brand-600 animate-shimmer" />
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
-            <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" />
-          </div>
+          <span className="sr-only">Loading your journal</span>
         </div>
       </div>
     );
@@ -93,13 +87,10 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
   }
 
   return (
-    <div className="liquid-bg flex-1 flex flex-col relative bg-[var(--background)]">
-      <main id="main-content" className="flex-1 py-4 relative z-10 w-full overflow-x-auto">
+    <div className="flex-1 flex flex-col relative bg-[var(--background)]">
+      <main id="main-content" className="flex-1 py-4 relative w-full overflow-x-auto">
         {children}
       </main>
-      <footer className="py-4 px-6 text-center border-t border-white/[0.04] relative z-10">
-        <p className="text-xs text-gray-600">© {new Date().getFullYear()} TradeTrackr. All rights reserved.</p>
-      </footer>
     </div>
   );
 }

@@ -723,9 +723,9 @@ export default function AnalyticsPage() {
                       />
                       <defs>
                         <linearGradient id="winRateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#ef4444" />
+                          <stop offset="0%" stopColor="#eb4750" />
                           <stop offset="50%" stopColor="#f59e0b" />
-                          <stop offset="100%" stopColor="#10b981" />
+                          <stop offset="100%" stopColor="#15b472" />
                         </linearGradient>
                       </defs>
                     </svg>
@@ -773,14 +773,14 @@ export default function AnalyticsPage() {
                     <div
                       style={{
                         width: `${(metrics?.averageWin || 0) + Math.abs(metrics?.averageLoss || 0) > 0 ? ((metrics?.averageWin || 0) / ((metrics?.averageWin || 0) + Math.abs(metrics?.averageLoss || 0))) * 100 : 50}%`,
-                        background: 'linear-gradient(90deg, #10b981, #34d399)'
+                        background: 'linear-gradient(90deg, #15b472, #41ce8a)'
                       }}
                       className="h-full"
                     />
                     <div
                       style={{
                         width: `${(metrics?.averageWin || 0) + Math.abs(metrics?.averageLoss || 0) > 0 ? (Math.abs(metrics?.averageLoss || 0) / ((metrics?.averageWin || 0) + Math.abs(metrics?.averageLoss || 0))) * 100 : 50}%`,
-                        background: 'linear-gradient(90deg, #f87171, #ef4444)'
+                        background: 'linear-gradient(90deg, #f77172, #eb4750)'
                       }}
                       className="h-full"
                     />
@@ -888,7 +888,7 @@ export default function AnalyticsPage() {
                 { label: 'Largest Win', value: loading ? '-' : formatCurrency(metrics?.largestWin ?? 0), desc: `Largest loss: ${loading ? '-' : formatCurrency(Math.abs(metrics?.largestLoss ?? 0))}`, color: 'text-emerald-600 dark:text-emerald-400' },
               ].map((s, i) => (
                 <div key={i} className={`${subPanelClass} p-4 hover:scale-[1.01] transition-transform duration-200 relative overflow-hidden shadow-sm`}>
-                  <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">{s.label}</div>
+                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">{s.label}</div>
                   <div className={`text-xl font-black font-mono mt-1 ${s.color}`}>{s.value}</div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{s.desc}</div>
                 </div>
@@ -963,7 +963,7 @@ export default function AnalyticsPage() {
                     <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Cost of Mistakes</h2>
                     <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Total P&L lost to specific bad habits</p>
                   </div>
-                  <div className="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[10px] font-bold px-2 py-1 rounded border border-rose-200 dark:border-rose-500/20 uppercase tracking-wider">
+                  <div className="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold px-2 py-1 rounded border border-rose-200 dark:border-rose-500/20 uppercase tracking-wider">
                     Critical Insights
                   </div>
                 </div>
@@ -1159,7 +1159,7 @@ export default function AnalyticsPage() {
                             <span className="text-xs font-semibold text-slate-800 dark:text-gray-200">{mistake}</span>
                           </div>
                           <div className="text-right">
-                            <span className="text-[10px] text-slate-500 dark:text-gray-400 block">{mTrades.length} trades</span>
+                            <span className="text-[11px] text-slate-500 dark:text-gray-400 block">{mTrades.length} trades</span>
                             <span className={`text-xs font-bold ${totalPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                               {totalPnL >= 0 ? '+' : '-'}${Math.abs(totalPnL).toFixed(0)}
                             </span>
@@ -1191,13 +1191,13 @@ export default function AnalyticsPage() {
                               ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-400' 
                               : 'bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-500/25 text-rose-700 dark:text-rose-400'
                           }`}>
-                            <span className="text-[9px] font-bold uppercase tracking-wider block mb-1">
+                            <span className="text-[11px] font-bold uppercase tracking-wider block mb-1">
                               {isPositive ? 'Simulated Recovery Profit' : 'Simulated Net Loss Impact'}
                             </span>
                             <span className="text-3xl font-black">
                               {isPositive ? '+' : '-'}${Math.abs(recPnL).toFixed(0)}
                             </span>
-                            <p className="text-[10px] text-slate-500 dark:text-gray-400 mt-2 leading-relaxed">
+                            <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-2 leading-relaxed">
                               {isPositive 
                                 ? 'By avoiding the selected mistakes, you would have avoided those losses entirely!' 
                                 : 'Avoiding these mistake trades would have also removed profitable trades.'}
@@ -1209,20 +1209,20 @@ export default function AnalyticsPage() {
                       {/* Stat grid */}
                       <div className="grid grid-cols-2 gap-3 pt-2">
                         <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.04] p-3 rounded-xl text-center">
-                          <span className="text-[9px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Win Rate</span>
+                          <span className="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Win Rate</span>
                           <div className="text-sm font-bold text-slate-900 dark:text-white">
                             {simulatedMetrics?.simWinRate.toFixed(1)}%
                           </div>
-                          <span className="text-[9px] text-slate-400 dark:text-gray-500">
+                          <span className="text-[11px] text-slate-400 dark:text-gray-500">
                             was {simulatedMetrics?.actualWinRate.toFixed(1)}%
                           </span>
                         </div>
                         <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.04] p-3 rounded-xl text-center">
-                          <span className="text-[9px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Profit Factor</span>
+                          <span className="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Profit Factor</span>
                           <div className="text-sm font-bold text-slate-900 dark:text-white">
                             {simulatedMetrics?.simProfitFactor.toFixed(2)}
                           </div>
-                          <span className="text-[9px] text-slate-400 dark:text-gray-500">
+                          <span className="text-[11px] text-slate-400 dark:text-gray-500">
                             was {simulatedMetrics?.actualProfitFactor.toFixed(2)}
                           </span>
                         </div>
@@ -1232,7 +1232,7 @@ export default function AnalyticsPage() {
                 </div>
                 
                 {excludedMistakes.length > 0 && (
-                  <p className="text-[10px] text-slate-400 dark:text-gray-400 mt-3 text-center border-t border-slate-100 dark:border-white/[0.04] pt-2">
+                  <p className="text-[11px] text-slate-400 dark:text-gray-400 mt-3 text-center border-t border-slate-100 dark:border-white/[0.04] pt-2">
                     Simulating {simulatedMetrics?.simTradesCount} trades out of {filteredTrades.length}
                   </p>
                 )}
@@ -1258,14 +1258,14 @@ export default function AnalyticsPage() {
                   <h2 className="text-slate-900 dark:text-white font-semibold">Dollar Cost of Each Mistake</h2>
                   <p className="text-slate-500 dark:text-gray-400 text-xs mt-0.5">Total P&L impact when this mistake was present</p>
                 </div>
-                <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-200 dark:border-red-500/10 uppercase tracking-tighter">Mistake Tracker</div>
+                <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-bold px-2 py-1 rounded border border-red-200 dark:border-red-500/10 uppercase tracking-tighter">Mistake Tracker</div>
               </div>
               <MistakesCostChart trades={filteredTrades} />
             </div>
 
             {/* Per-Mistake Table */}
             <div className={`${panelClass} overflow-hidden mb-8`}>
-              <div className="grid grid-cols-5 gap-4 px-5 py-3 text-[10px] font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest border-b border-slate-200 dark:border-white/[0.04] bg-slate-50 dark:bg-black/20">
+              <div className="grid grid-cols-5 gap-4 px-5 py-3 text-[11px] font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest border-b border-slate-200 dark:border-white/[0.04] bg-slate-50 dark:bg-black/20">
                 <div className="col-span-2">Mistake</div>
                 <div>Occurrences</div>
                 <div>Total P&L Impact</div>

@@ -16,37 +16,38 @@ function fmt(n: number) {
 
 export default function EquityAreaChart({ data, initialCapital }: EquityAreaChartProps) {
   if (!data.length) return (
-    <div className="h-64 flex items-center justify-center text-gray-600 text-sm">No equity data yet</div>
+    <div className="h-[320px] flex items-center justify-center text-[var(--fg-subtle)] text-sm">Close a trade to start your equity curve.</div>
   )
   const min = Math.min(...data.map(d => d.equity))
   const max = Math.max(...data.map(d => d.equity))
   const isUp = data[data.length - 1].equity >= data[0].equity
   
   return (
-    <ResponsiveContainer width="100%" height={240}>
+    <ResponsiveContainer width="100%" height={340}>
       <AreaChart data={data} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor={isUp ? '#10b981' : '#ef4444'} stopOpacity={0.3} />
-            <stop offset="95%" stopColor={isUp ? '#10b981' : '#ef4444'} stopOpacity={0} />
+            <stop offset="5%" stopColor={isUp ? '#15b472' : '#eb4750'} stopOpacity={0.16} />
+            <stop offset="95%" stopColor={isUp ? '#15b472' : '#eb4750'} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" className="dark:stroke-white/5" />
-        <XAxis dataKey="date" tick={{ fill: '#6b7280', fontSize: 10 }} tickLine={false} axisLine={false}
+        <CartesianGrid vertical={false} stroke="var(--hairline)" />
+        <XAxis dataKey="date" tick={{ fill: '#7d848e', fontSize: 11 }} tickLine={false} axisLine={false}
           tickFormatter={v => new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
           interval={Math.floor(data.length / 6)} />
-        <YAxis domain={[min * 0.99, max * 1.01]} tick={{ fill: '#6b7280', fontSize: 10 }} tickLine={false}
+        <YAxis domain={[min * 0.99, max * 1.01]} tick={{ fill: '#7d848e', fontSize: 11 }} tickLine={false}
           axisLine={false} tickFormatter={v => `$${(v / 1000).toFixed(1)}k`} width={50} />
         <Tooltip
-          contentStyle={{ background: 'var(--tooltip-bg, #0f1117)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 8, fontSize: 12 }}
-          labelStyle={{ color: '#9ca3af' }}
-          itemStyle={{ color: isUp ? '#10b981' : '#ef4444' }}
+          contentStyle={{ background: 'var(--tooltip-bg)', border: 'none', borderRadius: 6, fontSize: 12, color: '#f2f3f6', boxShadow: '0 8px 20px -6px rgba(10,13,18,0.3)' }}
+          labelStyle={{ color: '#9aa0aa' }}
+          cursor={{ stroke: 'var(--fg-subtle)', strokeWidth: 1, strokeDasharray: '3 3' }}
+          itemStyle={{ color: isUp ? '#15b472' : '#eb4750' }}
           formatter={(v: number) => [fmt(v), 'Equity']}
           labelFormatter={v => new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
         />
-        <ReferenceLine y={initialCapital} stroke="#374151" strokeDasharray="4 4" />
-        <Area type="monotone" dataKey="equity" stroke={isUp ? '#10b981' : '#ef4444'}
-          strokeWidth={2} fill="url(#eqGrad)" dot={false} activeDot={{ r: 4 }} />
+        <ReferenceLine y={initialCapital} stroke="var(--fg-subtle)" strokeOpacity={0.6} strokeDasharray="4 4" label={{ value: 'Start', position: 'insideTopLeft', fill: '#7d848e', fontSize: 11 }} />
+        <Area type="monotone" dataKey="equity" stroke={isUp ? '#15b472' : '#eb4750'}
+          strokeWidth={2} fill="url(#eqGrad)" dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
       </AreaChart>
     </ResponsiveContainer>
   )

@@ -305,7 +305,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
           <button
             type="button"
             onClick={handleApplyFilters}
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-lg shadow-indigo-600/15"
+            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-lg"
           >
             Apply Filters
           </button>

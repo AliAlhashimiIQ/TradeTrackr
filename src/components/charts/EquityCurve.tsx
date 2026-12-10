@@ -61,13 +61,13 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{label}</p>
         {actualPoint && (
           <div className="mb-2">
-            <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold uppercase tracking-wider">Actual Balance</p>
+            <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold uppercase tracking-wider">Actual Balance</p>
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100">${actualPoint.value.toFixed(2)}</p>
           </div>
         )}
         {simPoint && (
           <div className="border-t border-slate-200 dark:border-white/10 pt-1.5 mt-1.5">
-            <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider">Simulated Balance</p>
+            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider">Simulated Balance</p>
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100">${simPoint.value.toFixed(2)}</p>
             {actualPoint && (
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
@@ -245,30 +245,30 @@ const EquityCurve: React.FC<EquityCurveProps> = ({
           <ComposedChart data={mergedData}>
             <defs>
               <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#818cf8" stopOpacity={0.45} />
+                <stop offset="0%" stopColor="#59a7fa" stopOpacity={0.45} />
                 <stop offset="100%" stopColor="#22d3ee" stopOpacity={0.05} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="2 4" stroke="#334155" strokeOpacity={0.4} />
+            <CartesianGrid strokeDasharray="2 4" stroke="#3a4049" strokeOpacity={0.4} />
             <XAxis 
               dataKey="date" 
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
-              axisLine={{ stroke: '#334155' }}
-              tickLine={{ stroke: '#334155' }}
+              tick={{ fill: '#9aa0aa', fontSize: 11 }}
+              axisLine={{ stroke: '#3a4049' }}
+              tickLine={{ stroke: '#3a4049' }}
               tickFormatter={(value) => {
                 const date = new Date(value);
                 return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
               }}
             />
             <YAxis 
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
-              axisLine={{ stroke: '#334155' }}
-              tickLine={{ stroke: '#334155' }}
+              tick={{ fill: '#9aa0aa', fontSize: 11 }}
+              axisLine={{ stroke: '#3a4049' }}
+              tickLine={{ stroke: '#3a4049' }}
               domain={valueDomain}
               tickFormatter={(value) => `$${value.toLocaleString()}`}
             />
             <Tooltip content={<CustomTooltip />} />
-            <ReferenceLine y={initialCapital} stroke="#64748b" strokeDasharray="3 4" strokeOpacity={0.65} />
+            <ReferenceLine y={initialCapital} stroke="#6d747e" strokeDasharray="3 4" strokeOpacity={0.65} />
             {simulatedData && simulatedData.length > 0 && (
               <Legend verticalAlign="top" height={36} wrapperStyle={{ fontSize: 12, fill: '#e2e8f0' }} />
             )}
@@ -277,7 +277,7 @@ const EquityCurve: React.FC<EquityCurveProps> = ({
               dataKey="value" 
               name="Actual Balance"
               fill="url(#colorValue)" 
-              stroke="#60a5fa" 
+              stroke="#59a7fa" 
               strokeWidth={2.5}
               animationDuration={800}
             />
@@ -286,7 +286,7 @@ const EquityCurve: React.FC<EquityCurveProps> = ({
                 type="monotone"
                 dataKey="simulatedValue"
                 name="Simulated Balance"
-                stroke="#10b981"
+                stroke="#15b472"
                 strokeWidth={2.5}
                 strokeDasharray="5 5"
                 dot={false}
@@ -300,25 +300,25 @@ const EquityCurve: React.FC<EquityCurveProps> = ({
       {type === 'bar' && (
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={processedData}>
-            <CartesianGrid strokeDasharray="2 4" stroke="#334155" strokeOpacity={0.4} />
+            <CartesianGrid strokeDasharray="2 4" stroke="#3a4049" strokeOpacity={0.4} />
             <XAxis 
               dataKey="date" 
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
-              axisLine={{ stroke: '#334155' }}
-              tickLine={{ stroke: '#334155' }}
+              tick={{ fill: '#9aa0aa', fontSize: 11 }}
+              axisLine={{ stroke: '#3a4049' }}
+              tickLine={{ stroke: '#3a4049' }}
               tickFormatter={(value) => {
                 const date = new Date(value);
                 return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
               }}
             />
             <YAxis 
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
-              axisLine={{ stroke: '#334155' }}
-              tickLine={{ stroke: '#334155' }}
+              tick={{ fill: '#9aa0aa', fontSize: 11 }}
+              axisLine={{ stroke: '#3a4049' }}
+              tickLine={{ stroke: '#3a4049' }}
               tickFormatter={(value) => `$${value.toLocaleString()}`}
             />
             <Tooltip content={<CustomTooltip />} />
-            <ReferenceLine y={initialCapital} stroke="#64748b" strokeDasharray="3 4" strokeOpacity={0.65} />
+            <ReferenceLine y={initialCapital} stroke="#6d747e" strokeDasharray="3 4" strokeOpacity={0.65} />
             <Bar 
               dataKey="change" 
               animationDuration={800}
@@ -326,7 +326,7 @@ const EquityCurve: React.FC<EquityCurveProps> = ({
               {processedData.map((entry, index) => (
                 <Cell 
                   key={`cell-${index}`} 
-                  fill={entry.change >= 0 ? '#34d399' : '#f87171'} 
+                  fill={entry.change >= 0 ? '#41ce8a' : '#f77172'} 
                 />
               ))}
             </Bar>
@@ -349,9 +349,9 @@ const EquityCurve: React.FC<EquityCurveProps> = ({
               label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
               labelLine={false}
             >
-              <Cell fill="#34d399" /> {/* Profit */}
-              <Cell fill="#f87171" /> {/* Loss */}
-              <Cell fill="#94a3b8" /> {/* Breakeven */}
+              <Cell fill="#41ce8a" /> {/* Profit */}
+              <Cell fill="#f77172" /> {/* Loss */}
+              <Cell fill="#9aa0aa" /> {/* Breakeven */}
             </Pie>
             <Tooltip 
               formatter={(value: number) => [`$${value.toFixed(2)}`, 'Amount']}

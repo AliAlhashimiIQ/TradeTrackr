@@ -16,8 +16,8 @@ export default function MiniSparkline({
   width = 80,
   height = 28,
   className = '',
-  color = '#6366f1',
-  negativeColor = '#ef4444',
+  color = '#1489ef',
+  negativeColor = '#eb4750',
 }: MiniSparklineProps) {
   const { path, fillPath, isPositive } = useMemo(() => {
     if (!data.length || data.length < 2) return { path: '', fillPath: '', isPositive: true }

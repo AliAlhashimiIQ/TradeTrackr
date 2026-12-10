@@ -265,7 +265,7 @@ export default function ProfilePage() {
                       </div>
                       <label 
                         htmlFor="avatar"
-                        className="absolute -bottom-1.5 -right-1.5 bg-indigo-600 p-2 rounded-xl text-white cursor-pointer hover:bg-indigo-500 transition-all shadow-md shadow-indigo-600/30 active:scale-95"
+                        className="absolute -bottom-1.5 -right-1.5 bg-indigo-600 p-2 rounded-xl text-white cursor-pointer hover:bg-indigo-500 transition-all shadow-md active:scale-95"
                         title="Upload Avatar"
                       >
                         <Camera className="w-3.5 h-3.5" />
@@ -346,7 +346,7 @@ export default function ProfilePage() {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-mono font-bold text-xs rounded-xl shadow-md shadow-indigo-600/25 transition-all disabled:opacity-70 active:scale-95"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-mono font-bold text-xs rounded-xl shadow-md transition-all disabled:opacity-70 active:scale-95"
                     >
                       <Save className="w-4 h-4" />
                       {isLoading ? 'Saving Changes…' : 'Save Changes'}

@@ -119,7 +119,7 @@ export default function PropFirmSimulator({
           <Sliders className="w-5 h-5 text-indigo-500 dark:text-indigo-400" />
           <h2 className="text-gray-900 dark:text-white font-bold text-base">Interactive Challenge Projection Simulator</h2>
         </div>
-        <div className="text-[10px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold px-2 py-0.5 rounded border border-indigo-500/25 uppercase tracking-wide">
+        <div className="text-[11px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold px-2 py-0.5 rounded border border-indigo-500/25 uppercase tracking-wide">
           Phase 1 Gating
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function PropFirmSimulator({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {/* Projected Days */}
             <div className="bg-gray-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/[0.05] p-3 rounded-xl">
-              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
+              <span className="text-[11px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
                 Projected Days to Pass
               </span>
               <div className="flex items-baseline gap-1">
@@ -212,27 +212,27 @@ export default function PropFirmSimulator({
                   {stats.projectedDays > 0 ? `${stats.projectedDays} Days` : 'Never'}
                 </span>
               </div>
-              <span className="text-[9px] text-gray-500 mt-1 block">
+              <span className="text-[11px] text-gray-500 mt-1 block">
                 {stats.dailyExpectedProfit > 0 ? `At $${Math.round(stats.dailyExpectedProfit)} avg profit/day` : 'Negative expected value'}
               </span>
             </div>
 
             {/* Expected Value */}
             <div className="bg-gray-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/[0.05] p-3 rounded-xl">
-              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
+              <span className="text-[11px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
                 Expected Value (EV)
               </span>
               <span className={`text-2xl font-black ${stats.expectedValue >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-red-400'}`}>
                 {stats.expectedValue >= 0 ? '+' : ''}${Math.round(stats.expectedValue)}
               </span>
-              <span className="text-[9px] text-gray-500 mt-1 block">
+              <span className="text-[11px] text-gray-500 mt-1 block">
                 Average return per logged trade
               </span>
             </div>
 
             {/* Ruin Probability */}
             <div className="bg-gray-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/[0.05] p-3 rounded-xl col-span-2 sm:col-span-1">
-              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
+              <span className="text-[11px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
                 Drawdown Breach Risk
               </span>
               <div className="flex items-center gap-1.5">
@@ -243,7 +243,7 @@ export default function PropFirmSimulator({
                   <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
                 )}
               </div>
-              <span className="text-[9px] text-gray-500 mt-1 block">
+              <span className="text-[11px] text-gray-500 mt-1 block">
                 Probability of hitting -{maxTotalLossPercent}% max DD
               </span>
             </div>
@@ -253,15 +253,15 @@ export default function PropFirmSimulator({
           <div className="h-[200px] w-full bg-white/[0.01] border border-black/5 dark:border-white/[0.04] rounded-xl p-2 relative">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={pathData}>
-                <CartesianGrid strokeDasharray="2 4" stroke="#334155" strokeOpacity={0.25} />
+                <CartesianGrid strokeDasharray="2 4" stroke="#3a4049" strokeOpacity={0.25} />
                 <XAxis 
                   dataKey="day" 
-                  tick={{ fill: '#64748b', fontSize: 9 }}
+                  tick={{ fill: '#6d747e', fontSize: 9 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis 
-                  tick={{ fill: '#64748b', fontSize: 9 }}
+                  tick={{ fill: '#6d747e', fontSize: 9 }}
                   domain={[
                     Math.floor(liquidationBalance * 0.98), 
                     Math.ceil(targetBalance * 1.02)
@@ -275,12 +275,12 @@ export default function PropFirmSimulator({
                   labelStyle={{ fontSize: 10, color: 'var(--foreground)' }}
                   itemStyle={{ fontSize: 12, color: 'var(--foreground)' }}
                 />
-                <ReferenceLine y={targetBalance} stroke="#10b981" strokeDasharray="3 3" strokeOpacity={0.8} />
-                <ReferenceLine y={liquidationBalance} stroke="#ef4444" strokeDasharray="3 3" strokeOpacity={0.8} />
+                <ReferenceLine y={targetBalance} stroke="#15b472" strokeDasharray="3 3" strokeOpacity={0.8} />
+                <ReferenceLine y={liquidationBalance} stroke="#eb4750" strokeDasharray="3 3" strokeOpacity={0.8} />
                 <Line 
                   type="monotone" 
                   dataKey="Projected" 
-                  stroke="#6366f1" 
+                  stroke="#1489ef" 
                   strokeWidth={2.5} 
                   dot={false}
                   animationDuration={600}
@@ -289,7 +289,7 @@ export default function PropFirmSimulator({
             </ResponsiveContainer>
             
             {/* Legend Labels Overlaid */}
-            <div className="absolute top-3 left-4 flex gap-4 text-[9px] font-bold tracking-wider uppercase">
+            <div className="absolute top-3 left-4 flex gap-4 text-[11px] font-bold tracking-wider uppercase">
               <span className="text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full inline-block" /> Projected Growth
               </span>
@@ -304,7 +304,7 @@ export default function PropFirmSimulator({
           
           {/* Advice Warning */}
           {stats.riskOfDrawdown > 25 && (
-            <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-700 dark:text-amber-305 p-2.5 rounded-lg leading-relaxed">
+            <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-305 p-2.5 rounded-lg leading-relaxed">
               <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div>
                 <strong>High Drawdown Risk Warning:</strong> Your parameters have a {stats.riskOfDrawdown.toFixed(0)}% chance of breaching the maximum drawdown limit. Consider lowering your Risk Per Trade to <strong>0.5%</strong> or increasing your Win Rate / R:R ratio to ensure safety.

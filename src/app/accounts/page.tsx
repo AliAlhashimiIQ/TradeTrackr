@@ -419,7 +419,7 @@ export default function AccountsPage() {
                 onClick={() => setActiveTab('accounts')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
                   activeTab === 'accounts'
-                    ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/20'
+                    ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -432,7 +432,7 @@ export default function AccountsPage() {
                 disabled
               >
                 Portfolios
-                <span className="text-[9px] font-extrabold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                <span className="text-[11px] font-extrabold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                   Pro
                 </span>
               </button>
@@ -470,7 +470,7 @@ export default function AccountsPage() {
             
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="flex-1 sm:flex-none px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold rounded-xl text-sm transition-all duration-200 shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 hover:-translate-y-0.5"
+              className="flex-1 sm:flex-none px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold rounded-xl text-sm transition-all duration-200 shadow-lg flex items-center justify-center gap-2 hover:-translate-y-0.5"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -687,7 +687,7 @@ export default function AccountsPage() {
                         
                         {/* Type Badge */}
                         <td className="p-4">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase ${
+                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase ${
                             acc.type === 'LIVE'
                               ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                               : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
@@ -699,7 +699,7 @@ export default function AccountsPage() {
                         {/* Platform with MetaTrader logo mock */}
                         <td className="p-4 font-semibold text-gray-300">
                           <div className="flex items-center gap-1.5">
-                            <div className="w-5 h-5 rounded bg-blue-600/10 text-blue-400 flex items-center justify-center text-[10px] font-black border border-blue-500/20">
+                            <div className="w-5 h-5 rounded bg-blue-600/10 text-blue-400 flex items-center justify-center text-[11px] font-black border border-blue-500/20">
                               M
                             </div>
                             {acc.platform}
@@ -877,8 +877,8 @@ export default function AccountsPage() {
                   <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full" />
                   
                   <svg className="w-14 h-14 relative z-10" viewBox="0 0 48 48" fill="none">
-                    <circle cx="24" cy="14" r="8" fill="#3b82f6" />
-                    <circle cx="15" cy="29" r="8" fill="#10b981" />
+                    <circle cx="24" cy="14" r="8" fill="#0070db" />
+                    <circle cx="15" cy="29" r="8" fill="#15b472" />
                     <circle cx="33" cy="29" r="8" fill="#06b6d4" />
                     <circle cx="24" cy="24" r="9" fill="#eab308" stroke="#0e1017" strokeWidth="2" />
                     <text x="24" y="27.5" textAnchor="middle" fill="#0e1017" fontSize="11" fontWeight="900" fontFamily="sans-serif">5</text>
@@ -905,7 +905,7 @@ export default function AccountsPage() {
                     placeholder="e.g. Personal Live Account"
                     className="input w-full text-sm py-2.5 bg-[#0a0b0f] border-white/[0.06] focus:border-indigo-500/50"
                   />
-                  <div className="text-[10px] text-gray-600 text-right mt-1 font-mono">
+                  <div className="text-[11px] text-gray-600 text-right mt-1 font-mono">
                     {newAccName.length}/50
                   </div>
                 </div>
@@ -950,7 +950,7 @@ export default function AccountsPage() {
                     </div>
                   )}
                   
-                  <span className="block text-[10px] text-gray-600 mt-1">
+                  <span className="block text-[11px] text-gray-600 mt-1">
                     Server Missing from the list? Just type in the server name
                   </span>
                 </div>
@@ -1014,7 +1014,7 @@ export default function AccountsPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting || !newAccNumber || !newAccServer || !newAccPassword}
-                    className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold rounded-xl text-sm transition-all shadow-lg shadow-indigo-500/20 disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
+                    className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold rounded-xl text-sm transition-all shadow-lg disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
                   >
                     {isSubmitting ? (
                       <>

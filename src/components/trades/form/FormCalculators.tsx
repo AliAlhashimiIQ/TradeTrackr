@@ -76,7 +76,7 @@ export const FormCalculators: React.FC<FormCalculatorsProps> = ({
               placeholder="0.0"
               className="w-full bg-transparent text-indigo-600 dark:text-indigo-400 text-xl font-bold font-mono tabular-nums placeholder-gray-400 dark:placeholder-gray-700 focus:outline-none"
             />
-            <span className="text-[10px] font-bold text-indigo-500/50 ml-1 uppercase" aria-hidden="true">Pips</span>
+            <span className="text-[11px] font-bold text-indigo-500/50 ml-1 uppercase" aria-hidden="true">Pips</span>
           </div>
         </div>
       </div>

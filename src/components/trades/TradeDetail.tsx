@@ -286,7 +286,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     : 'bg-rose-500/[0.04] dark:bg-rose-500/[0.06] border-rose-500/20'
                 } shadow-sm`}>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Realized Net Return
                     </span>
                     <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
@@ -323,7 +323,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
                         Entry Price
                       </span>
                       <span className="font-mono text-lg font-bold text-slate-900 dark:text-white block">
@@ -335,7 +335,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     </div>
 
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
                         Exit Price
                       </span>
                       <span className="font-mono text-lg font-bold text-slate-900 dark:text-white block">
@@ -349,7 +349,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
 
                   <div className="grid grid-cols-3 gap-3 mt-3">
                     <div className="p-3 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
                         Volume / Lots
                       </span>
                       <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
@@ -358,7 +358,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     </div>
 
                     <div className="p-3 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
                         Duration
                       </span>
                       <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
@@ -367,7 +367,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     </div>
 
                     <div className="p-3 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
                         R-Multiple
                       </span>
                       <span className={`font-mono text-sm font-bold ${
@@ -391,12 +391,12 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                   </h3>
 
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
                       Primary Strategy
                     </span>
                     {trade.strategy ? (
                       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 text-xs font-bold">
-                        <span className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_6px_#6366f1]" />
+                        <span className="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_6px_#1489ef]" />
                         {trade.strategy}
                       </div>
                     ) : (
@@ -405,7 +405,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
                       Psychological State
                     </span>
                     {trade.emotional_state ? (
@@ -548,7 +548,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                   <button
                     onClick={handleSaveNotes}
                     disabled={notesSaving}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-60"
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg transition-all disabled:opacity-60"
                   >
                     {notesSaving ? 'Saving…' : 'Save Learnings'}
                   </button>

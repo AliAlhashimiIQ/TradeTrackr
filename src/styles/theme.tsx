@@ -9,49 +9,49 @@ export const theme = {
     background: {
       primary: '#0f172a', // Main background
       secondary: '#1e293b', // Card backgrounds
-      tertiary: '#334155', // Darker elements
+      tertiary: '#3a4049', // Darker elements
     },
     text: {
       primary: '#f1f5f9', // Main text
-      secondary: '#94a3b8', // Secondary text
-      muted: '#64748b', // Muted text 
+      secondary: '#9aa0aa', // Secondary text
+      muted: '#6d747e', // Muted text 
     },
     border: {
-      primary: '#334155',
+      primary: '#3a4049',
       secondary: '#1e293b', 
       light: 'rgba(148, 163, 184, 0.1)', // Subtle borders
     },
     
     // Primary brand colors
     brand: {
-      primary: '#6366f1', // Indigo
+      primary: '#1489ef', // Indigo
       secondary: '#0ea5e9', // Light blue
-      accent: '#8b5cf6', // Purple
+      accent: '#0d9488', // Purple
     },
     
     // Status colors
     status: {
-      success: '#10b981', // Green
+      success: '#15b472', // Green
       warning: '#f59e0b', // Amber
-      danger: '#ef4444', // Red
+      danger: '#eb4750', // Red
       info: '#0ea5e9', // Blue
     },
     
     // Trading specific colors
     trading: {
-      profit: '#10b981', // Green
-      loss: '#ef4444', // Red
-      long: '#818cf8', // Light indigo
+      profit: '#15b472', // Green
+      loss: '#eb4750', // Red
+      long: '#59a7fa', // Light indigo
       short: '#fb7185', // Pink
     },
     
     // Gradients
     gradients: {
-      primary: 'linear-gradient(to right, #6366f1, #0ea5e9)',
+      primary: 'linear-gradient(to right, #1489ef, #0ea5e9)',
       card: 'linear-gradient(to bottom, #1e293b, #0f172a)',
-      button: 'linear-gradient(to right, #4f46e5, #3b82f6)',
-      profit: 'linear-gradient(to right, #059669, #10b981)',
-      loss: 'linear-gradient(to right, #dc2626, #ef4444)',
+      button: 'linear-gradient(to right, #0070db, #0070db)',
+      profit: 'linear-gradient(to right, #059669, #15b472)',
+      loss: 'linear-gradient(to right, #dc2626, #eb4750)',
     }
   },
   

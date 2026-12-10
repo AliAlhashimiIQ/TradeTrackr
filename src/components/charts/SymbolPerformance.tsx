@@ -70,12 +70,12 @@ const SymbolPerformance: React.FC<SymbolPerformanceProps> = ({
   // Define colors based on metric
   const getBarColor = (entry: SymbolPerformanceType) => {
     if (metric === 'pnL') {
-      return entry.pnL >= 0 ? '#10b981' : '#ef4444';
+      return entry.pnL >= 0 ? '#15b472' : '#eb4750';
     }
     if (metric === 'winRate') {
-      return entry.winRate >= 50 ? '#3b82f6' : '#f59e0b';
+      return entry.winRate >= 50 ? '#0070db' : '#f59e0b';
     }
-    return '#6366f1';
+    return '#1489ef';
   };
   
   // Format tooltip value based on metric
@@ -153,16 +153,16 @@ const SymbolPerformance: React.FC<SymbolPerformanceProps> = ({
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.08)" horizontal={false} />
             <XAxis
               type="number"
-              stroke="#6b7280"
-              tick={{ fill: '#94a3b8', fontSize: 10 }}
+              stroke="#6d747e"
+              tick={{ fill: '#9aa0aa', fontSize: 10 }}
               domain={metric === 'winRate' ? [0, 100] : ['auto', 'auto']}
               tickFormatter={metric === 'pnL' ? formatCurrency : metric === 'winRate' ? formatPercent : undefined}
             />
             <YAxis
               type="category"
               dataKey="symbol"
-              stroke="#6b7280"
-              tick={{ fill: '#6b7280', fontSize: 10 }}
+              stroke="#6d747e"
+              tick={{ fill: '#6d747e', fontSize: 10 }}
               width={75}
             />
             <Tooltip
@@ -173,7 +173,7 @@ const SymbolPerformance: React.FC<SymbolPerformanceProps> = ({
               {sortedData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={getBarColor(entry)} />
               ))}
-              <LabelList dataKey={metric} position="right" formatter={getLabelFormat()} fill="#6b7280" style={{ fontSize: 9, fontWeight: 'bold' }} />
+              <LabelList dataKey={metric} position="right" formatter={getLabelFormat()} fill="#6d747e" style={{ fontSize: 9, fontWeight: 'bold' }} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

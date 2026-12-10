@@ -32,11 +32,11 @@ type ExportDataType = 'trades' | 'metrics' | 'equityCurve' | 'distribution' | 'm
 
 // Consistent color system
 const COLORS = {
-  primary: '#3b82f6', // Blue
-  success: '#10b981', // Green
-  danger: '#ef4444', // Red
+  primary: '#0070db', // Blue
+  success: '#15b472', // Green
+  danger: '#eb4750', // Red
   warning: '#f59e0b', // Amber
-  info: '#6366f1', // Indigo
+  info: '#1489ef', // Indigo
   background: {
     dark: '#131825',
     medium: '#151823',
@@ -45,9 +45,9 @@ const COLORS = {
   },
   text: {
     primary: '#ffffff',
-    secondary: '#9ca3af',
-    tertiary: '#6b7280',
-    disabled: '#4b5563'
+    secondary: '#9aa0aa',
+    tertiary: '#6d747e',
+    disabled: '#4f565f'
   },
   border: '#1c2033'
 };

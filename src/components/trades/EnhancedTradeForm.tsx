@@ -475,11 +475,11 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                     onClick={() => handleChange('symbol', s.name)}
                     className={`group relative px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 border ${
                       formData.symbol === s.name
-                        ? 'bg-indigo-500/20 text-indigo-700 dark:text-white border-indigo-500/40 shadow-lg shadow-indigo-500/10 scale-[1.02]'
+                        ? 'bg-indigo-500/20 text-indigo-700 dark:text-white border-indigo-500/40 shadow-lg scale-[1.02]'
                         : 'bg-white dark:bg-[var(--surface-1)] text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-[var(--surface-raised)] border-black/5 dark:border-white/[0.04] hover:border-black/15 dark:hover:border-white/[0.1]'
                     }`}
                   >
-                    <span className="mr-1.5 text-[10px] font-bold text-indigo-500/70 dark:text-indigo-400/70">{s.tag}</span>{s.name}
+                    <span className="mr-1.5 text-[11px] font-bold text-indigo-500/70 dark:text-indigo-400/70">{s.tag}</span>{s.name}
                   </button>
                 ))}
               </div>
@@ -676,7 +676,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                                   Embed
                                 </button>
                               </div>
-                              <p className="text-[10px] text-gray-500">Supports direct image links and TradingView chart sharing URLs (which auto-convert to direct image PNGs).</p>
+                              <p className="text-[11px] text-gray-500">Supports direct image links and TradingView chart sharing URLs (which auto-convert to direct image PNGs).</p>
                             </div>
                           )}
                         </div>
@@ -724,7 +724,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                           placeholder="0.00"
                           className={`w-full bg-transparent text-gray-900 dark:text-white text-base font-bold placeholder-gray-400 dark:placeholder-gray-700 focus:outline-none ${errors.stop_loss ? 'text-red-500' : ''}`}
                         />
-                        {errors.stop_loss && <p className="text-[10px] text-red-500 mt-1">{errors.stop_loss}</p>}
+                        {errors.stop_loss && <p className="text-[11px] text-red-500 mt-1">{errors.stop_loss}</p>}
                       </div>
                       <div className="bg-white dark:bg-[var(--surface-1)] rounded-xl border border-black/10 dark:border-white/[0.06] p-4">
                         <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Take Profit</label>
@@ -736,7 +736,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                           placeholder="0.00"
                           className={`w-full bg-transparent text-gray-900 dark:text-white text-base font-bold placeholder-gray-400 dark:placeholder-gray-700 focus:outline-none ${errors.take_profit ? 'text-red-500' : ''}`}
                         />
-                        {errors.take_profit && <p className="text-[10px] text-red-500 mt-1">{errors.take_profit}</p>}
+                        {errors.take_profit && <p className="text-[11px] text-red-500 mt-1">{errors.take_profit}</p>}
                       </div>
                       <div className="bg-white dark:bg-[var(--surface-1)] rounded-xl border border-black/10 dark:border-white/[0.06] p-4">
                         <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Commission</label>
@@ -875,7 +875,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   {Array.isArray(formData.tags) && formData.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-6">
                       {formData.tags.map(tag => (
-                        <span key={tag} className="px-2 py-0.5 text-[10px] font-medium rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300">
+                        <span key={tag} className="px-2 py-0.5 text-[11px] font-medium rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300">
                           {tag}
                         </span>
                       ))}
@@ -886,7 +886,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   {Array.isArray(formData.mistakes) && formData.mistakes.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-6">
                       {formData.mistakes.map(mistake => (
-                        <span key={mistake} className={`px-2 py-0.5 text-[10px] font-medium rounded ${getPLColorClasses(-1, colorblindMode).bg10} ${getPLColorClasses(-1, colorblindMode).text} border ${getPLColorClasses(-1, colorblindMode).border30}`}>
+                        <span key={mistake} className={`px-2 py-0.5 text-[11px] font-medium rounded ${getPLColorClasses(-1, colorblindMode).bg10} ${getPLColorClasses(-1, colorblindMode).text} border ${getPLColorClasses(-1, colorblindMode).border30}`}>
                           {mistake}
                         </span>
                       ))}
@@ -904,7 +904,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-4.5 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-xl shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base hover:-translate-y-0.5"
+                    className="w-full py-4.5 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base hover:-translate-y-0.5"
                   >
                     {isSubmitting ? (
                       <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Saving...</>

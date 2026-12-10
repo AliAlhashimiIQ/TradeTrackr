@@ -142,18 +142,18 @@ const MonthlyPerformance: React.FC<MonthlyPerformanceProps> = ({
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.08)" vertical={false} />
             <XAxis 
               dataKey="month"
-              stroke="#6b7280"
-              tick={{ fontSize: 10, fill: '#6b7280' }}
-              tickLine={{ stroke: '#6b7280' }}
+              stroke="#6d747e"
+              tick={{ fontSize: 10, fill: '#6d747e' }}
+              tickLine={{ stroke: '#6d747e' }}
               angle={-45}
               textAnchor="end"
               height={50}
             />
             <YAxis 
               yAxisId="left"
-              stroke="#6b7280"
-              tick={{ fontSize: 10, fill: '#6b7280' }}
-              tickLine={{ stroke: '#6b7280' }}
+              stroke="#6d747e"
+              tick={{ fontSize: 10, fill: '#6d747e' }}
+              tickLine={{ stroke: '#6d747e' }}
               tickFormatter={(value) => formatCurrency(value)}
               domain={['auto', 'auto']}
               hide={activeMetric === 'winRate'}
@@ -161,9 +161,9 @@ const MonthlyPerformance: React.FC<MonthlyPerformanceProps> = ({
             <YAxis
               yAxisId="right"
               orientation="right"
-              stroke="#6b7280"
-              tick={{ fontSize: 10, fill: '#6b7280' }}
-              tickLine={{ stroke: '#6b7280' }}
+              stroke="#6d747e"
+              tick={{ fontSize: 10, fill: '#6d747e' }}
+              tickLine={{ stroke: '#6d747e' }}
               tickFormatter={(value) => `${value}%`}
               domain={[0, 100]}
               hide={activeMetric === 'pnL'}
@@ -172,7 +172,7 @@ const MonthlyPerformance: React.FC<MonthlyPerformanceProps> = ({
               content={<CustomTooltip />}
               cursor={{ fill: 'rgba(128, 128, 128, 0.05)' }}
             />
-            <Legend wrapperStyle={{ color: '#6b7280', fontSize: 11 }} />
+            <Legend wrapperStyle={{ color: '#6d747e', fontSize: 11 }} />
             
             {/* P&L Bars */}
             <Bar 
@@ -185,7 +185,7 @@ const MonthlyPerformance: React.FC<MonthlyPerformanceProps> = ({
               {sortedData.map((entry, index) => (
                 <Cell 
                   key={`cell-${index}`} 
-                  fill={entry.pnL >= 0 ? '#10b981' : '#ef4444'} 
+                  fill={entry.pnL >= 0 ? '#15b472' : '#eb4750'} 
                   fillOpacity={0.9}
                 />
               ))}

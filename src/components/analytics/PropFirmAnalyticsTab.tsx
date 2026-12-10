@@ -38,7 +38,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
           </p>
           <Link
             href="/settings?tab=account"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-blue-500 transition-all shadow-lg shadow-indigo-500/20"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-blue-500 transition-all shadow-lg"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -147,7 +147,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
           { label: 'Worst Day', value: worstDay ? fmt(worstDay.pnl) : '—', sub: worstDay ? new Date(worstDay.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '', color: 'text-red-400' },
         ].map(card => (
           <div key={card.label} className={panelClass}>
-            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">{card.label}</p>
+            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">{card.label}</p>
             <p className={`text-xl font-black ${card.color}`}>{card.value}</p>
             <p className="text-[11px] text-gray-600 mt-0.5">{card.sub}</p>
           </div>
@@ -168,7 +168,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-[10px] text-gray-500 uppercase tracking-wider border-b border-white/[0.05]">
+                <tr className="text-[11px] text-gray-500 uppercase tracking-wider border-b border-white/[0.05]">
                   <th className="text-left pb-2 font-semibold">Date</th>
                   <th className="text-center pb-2 font-semibold">Trades</th>
                   <th className="text-center pb-2 font-semibold">Win Rate</th>
@@ -204,11 +204,11 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
                       </td>
                       <td className="py-2.5 text-center">
                         {violated ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/20 font-bold">VIOLATED</span>
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/20 font-bold">VIOLATED</span>
                         ) : day.pnl >= 0 ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-bold">WIN DAY</span>
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-bold">WIN DAY</span>
                         ) : (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.03] text-gray-500 font-bold">LOSS DAY</span>
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.03] text-gray-500 font-bold">LOSS DAY</span>
                         )}
                       </td>
                     </tr>

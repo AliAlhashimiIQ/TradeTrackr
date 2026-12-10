@@ -43,9 +43,9 @@ const formatPercent = (value: number) => {
 
 // Consistent color system
 const COLORS = {
-  Long: '#3b82f6', // Blue
-  Short: '#ef4444', // Red
-  Profit: '#10b981', // Green
+  Long: '#0070db', // Blue
+  Short: '#eb4750', // Red
+  Profit: '#15b472', // Green
   Loss: '#f97316'  // Orange
 };
 
@@ -89,13 +89,13 @@ const renderActiveShape = (props: any) => {
       />
       <path d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`} stroke={fill} fill="none" />
       <circle cx={ex} cy={ey} r={2} fill={fill} stroke="none" />
-      <text x={ex + (cos >= 0 ? 1 : -1) * 12} y={ey} textAnchor={textAnchor} fill="#e5e7eb" fontSize={12}>
+      <text x={ex + (cos >= 0 ? 1 : -1) * 12} y={ey} textAnchor={textAnchor} fill="#e3e6eb" fontSize={12}>
         {payload.type}
       </text>
-      <text x={ex + (cos >= 0 ? 1 : -1) * 12} y={ey} dy={14} textAnchor={textAnchor} fill="#e5e7eb" fontSize={10}>
+      <text x={ex + (cos >= 0 ? 1 : -1) * 12} y={ey} dy={14} textAnchor={textAnchor} fill="#e3e6eb" fontSize={10}>
         {`${formatCurrency(value || 0)} (${percent !== undefined && percent !== null && !isNaN(percent) ? (percent * 100).toFixed(0) : '0'}%)`}
       </text>
-      <text x={ex + (cos >= 0 ? 1 : -1) * 12} y={ey} dy={28} textAnchor={textAnchor} fill="#e5e7eb" fontSize={10}>
+      <text x={ex + (cos >= 0 ? 1 : -1) * 12} y={ey} dy={28} textAnchor={textAnchor} fill="#e3e6eb" fontSize={10}>
         {`Win Rate: ${formatPercent(winRate)}`}
       </text>
     </g>
@@ -279,7 +279,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
                 <YAxis 
                   dataKey="name" 
                   type="category"
-                  tick={{ fill: '#9ca3af' }}
+                  tick={{ fill: '#9aa0aa' }}
                 />
                 <Tooltip 
                   content={<CustomTooltip />}
@@ -324,10 +324,10 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarChartData}>
-                <PolarGrid stroke="#374151" />
+                <PolarGrid stroke="#3a4049" />
                 <PolarAngleAxis 
                   dataKey="subject" 
-                  tick={{ fill: '#9ca3af', fontSize: 11 }}
+                  tick={{ fill: '#9aa0aa', fontSize: 11 }}
                 />
                 <PolarRadiusAxis angle={90} domain={[0, 'auto']} tick={false} axisLine={false} />
                 <Radar
@@ -344,7 +344,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
                   fill={COLORS.Short}
                   fillOpacity={0.3}
                 />
-                <Legend wrapperStyle={{ color: '#9ca3af', fontSize: 11 }} />
+                <Legend wrapperStyle={{ color: '#9aa0aa', fontSize: 11 }} />
                 <Tooltip content={<CustomTooltip />} />
               </RadarChart>
             </ResponsiveContainer>
@@ -424,21 +424,21 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
               <span>Long Trades</span>
             </div>
             {betterPnL === 'Long' && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[10px] font-mono font-bold">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[11px] font-mono font-bold">
                 <Trophy className="w-3 h-3" /> BEST P&L
               </span>
             )}
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <div className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Count</div>
+              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Count</div>
               <div className="text-base font-bold text-slate-900 dark:text-white">{longData.trades}</div>
               <div className="text-xs text-slate-500 dark:text-gray-400">
                 {((longData.trades / totalTrades) * 100).toFixed(0)}% of total
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win Rate</div>
+              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win Rate</div>
               <div className="text-base font-bold text-slate-900 dark:text-white flex items-center">
                 {formatPercent(longData.winRate)}
                 {betterWinRate === 'Long' && (
@@ -452,11 +452,11 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">P&L</div>
+              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">P&L</div>
               <div className={`text-base font-bold ${longData.pnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                 {formatCurrency(longData.pnL)}
               </div>
-              <div className="text-[10px] text-slate-400 dark:text-gray-500">
+              <div className="text-[11px] text-slate-400 dark:text-gray-500">
                 {formatCurrency(longData.averageReturn)} avg
               </div>
             </div>
@@ -470,21 +470,21 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
               <span>Short Trades</span>
             </div>
             {betterPnL === 'Short' && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[10px] font-mono font-bold">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[11px] font-mono font-bold">
                 <Trophy className="w-3 h-3" /> BEST P&L
               </span>
             )}
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <div className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Count</div>
+              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Count</div>
               <div className="text-base font-bold text-slate-900 dark:text-white">{shortData.trades}</div>
-              <div className="text-[10px] text-slate-400 dark:text-gray-500">
+              <div className="text-[11px] text-slate-400 dark:text-gray-500">
                 {((shortData.trades / totalTrades) * 100).toFixed(0)}% of total
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win Rate</div>
+              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win Rate</div>
               <div className="text-base font-bold text-slate-900 dark:text-white flex items-center">
                 {formatPercent(shortData.winRate)}
                 {betterWinRate === 'Short' && (
@@ -493,16 +493,16 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
                   </span>
                 )}
               </div>
-              <div className="text-[10px] text-slate-400 dark:text-gray-500">
+              <div className="text-[11px] text-slate-400 dark:text-gray-500">
                 {shortData.profitFactor.toFixed(2)} PF
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">P&L</div>
+              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">P&L</div>
               <div className={`text-base font-bold ${shortData.pnL >= 0 ? 'text-emerald-600 dark:text-green-400' : 'text-rose-600 dark:text-red-400'}`}>
                 {formatCurrency(shortData.pnL)}
               </div>
-              <div className="text-[10px] text-slate-400 dark:text-gray-500">
+              <div className="text-[11px] text-slate-400 dark:text-gray-500">
                 {formatCurrency(shortData.averageReturn)} avg
               </div>
             </div>

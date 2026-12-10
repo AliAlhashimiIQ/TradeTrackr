@@ -222,9 +222,9 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
             />
           </div>
           <div className="flex justify-between mt-1">
-            <span className="text-[10px] text-gray-400 dark:text-gray-600 font-medium">0%</span>
-            <span className="text-[10px] text-gray-500 dark:text-gray-400 font-semibold">{progressPercent.toFixed(1)}% of target</span>
-            <span className="text-[10px] text-gray-400 dark:text-gray-600 font-medium">{tier.profitTargetPercent}%</span>
+            <span className="text-[11px] text-gray-400 dark:text-gray-600 font-medium">0%</span>
+            <span className="text-[11px] text-gray-500 dark:text-gray-400 font-semibold">{progressPercent.toFixed(1)}% of target</span>
+            <span className="text-[11px] text-gray-400 dark:text-gray-600 font-medium">{tier.profitTargetPercent}%</span>
           </div>
         </div>
 
@@ -260,7 +260,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
                 transition={{ duration: 0.8, ease: 'easeOut', delay: 0.25 }}
               />
             </div>
-            <p className="text-[10px] text-gray-500 mt-1 flex items-center gap-1.5 font-semibold">
+            <p className="text-[11px] text-gray-500 mt-1 flex items-center gap-1.5 font-semibold">
               {consistencyStats.isBreached ? (
                 <>
                   <svg className="w-3.5 h-3.5 text-red-500 dark:text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -331,14 +331,14 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
         {/* Quick Numbers */}
         <div className="grid grid-cols-2 gap-4">
           <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-3 border border-black/5 dark:border-white/[0.05]">
-            <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Today's P&L</p>
+            <p className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Today's P&L</p>
             <p className={`text-lg font-black ${todayPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-red-400'}`}>
               {todayPnL >= 0 ? '+' : ''}{fmt(todayPnL)}
             </p>
           </div>
 
           <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-3 border border-black/5 dark:border-white/[0.05]">
-            <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+            <p className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
               {daysRemaining !== null ? 'Days Left' : 'Day'}
             </p>
             <p className={`text-lg font-black ${
@@ -360,7 +360,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
             </div>
             <div className="space-y-1 max-h-[80px] overflow-y-auto pr-1">
               {newsBreaches.map((breach, idx) => (
-                <p key={idx} className="text-[10px] text-amber-600 dark:text-amber-305 leading-tight flex items-start gap-1 font-semibold">
+                <p key={idx} className="text-[11px] text-amber-600 dark:text-amber-305 leading-tight flex items-start gap-1 font-semibold">
                   <svg className="w-3 h-3 text-amber-500 dark:text-amber-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
@@ -378,17 +378,17 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
       <div className="px-5 py-4 border-t border-black/10 dark:border-white/[0.05] flex items-center justify-between bg-gray-50 dark:bg-black/20">
         <div className="flex items-center gap-2">
           {tier.trailingDrawdown && (
-            <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold uppercase tracking-wider">
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold uppercase tracking-wider">
               Trailing DD
             </span>
           )}
           {tier.consistencyRule && (
-            <span className="text-[9px] px-2 py-0.5 rounded-full bg-blue-500/10 text-indigo-600 dark:text-blue-400 border border-blue-500/20 font-bold uppercase tracking-wider">
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/10 text-indigo-600 dark:text-blue-400 border border-blue-500/20 font-bold uppercase tracking-wider">
               Consistency Rule
             </span>
           )}
           {tier.newsRestrictionMinutes > 0 && (
-            <span className="text-[9px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-bold uppercase tracking-wider">
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-bold uppercase tracking-wider">
               News ±{tier.newsRestrictionMinutes}m
             </span>
           )}

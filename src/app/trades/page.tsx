@@ -839,7 +839,7 @@ const DEFAULT_VISIBLE_COLUMNS = {
     try {
       const existing = userTagsConfig.find(tc => tc.name.toLowerCase() === oldName.toLowerCase());
       if (existing) await updateTag(existing.id, { name: newName });
-      else await supabase.from('tags').insert({ name: newName, user_id: user.id, color: isMistake ? '#ef4444' : '#6366f1' });
+      else await supabase.from('tags').insert({ name: newName, user_id: user.id, color: isMistake ? '#eb4750' : '#1489ef' });
 
       const updated = trades.map(t => {
         const current = isMistake ? (t.mistakes || []) : (t.tags || []);
@@ -1330,7 +1330,7 @@ const DEFAULT_VISIBLE_COLUMNS = {
                     >
                       Embed Link
                     </button>
-                    <p className="text-[10px] text-gray-500 text-center">Supports direct image links and TradingView chart sharing URLs (which auto-convert to direct image PNGs).</p>
+                    <p className="text-[11px] text-gray-500 text-center">Supports direct image links and TradingView chart sharing URLs (which auto-convert to direct image PNGs).</p>
                   </div>
                 )}
               </div>
@@ -1399,7 +1399,7 @@ const DEFAULT_VISIBLE_COLUMNS = {
                 <button
                   onClick={() => setNotesModalTrade(null)}
                   className="px-4 py-2 rounded-xl text-xs font-semibold transition-all"
-                  style={{ background: 'var(--table-header-bg)', border: '1px solid var(--border)', color: 'var(--muted-foreground, #9ca3af)' }}
+                  style={{ background: 'var(--table-header-bg)', border: '1px solid var(--border)', color: 'var(--muted-foreground, #9aa0aa)' }}
                 >
                   Cancel
                 </button>
@@ -1419,7 +1419,7 @@ const DEFAULT_VISIBLE_COLUMNS = {
                       toast.error('Failed to update note');
                     }
                   }}
-                  className="px-5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 shadow-lg shadow-indigo-500/25 transition-all"
+                  className="px-5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 shadow-lg transition-all"
                 >
                   Save Changes
                 </button>

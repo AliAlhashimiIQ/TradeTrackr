@@ -243,7 +243,7 @@ export default function BacktestingPage() {
                         y1={wickTop} 
                         x2={x + 12} 
                         y2={wickBottom} 
-                        stroke={isGreen ? '#10B981' : '#EF4444'} 
+                        stroke={isGreen ? '#15b472' : '#eb4750'} 
                         strokeWidth="1.5" 
                       />
                       {/* Body */}
@@ -252,7 +252,7 @@ export default function BacktestingPage() {
                         y={bodyTop} 
                         width="24" 
                         height={bodyHeight} 
-                        fill={isGreen ? '#10B981' : '#EF4444'} 
+                        fill={isGreen ? '#15b472' : '#eb4750'} 
                         rx="2"
                       />
                     </g>
@@ -263,16 +263,16 @@ export default function BacktestingPage() {
                 {tradeState === 'ACTIVE' && entryPrice !== null && takeProfit !== null && stopLoss !== null && (
                   <>
                     {/* Take Profit Target Line */}
-                    <line x1="0" y1={200 - takeProfit} x2="520" y2={200 - takeProfit} stroke="#10B981" strokeDasharray="3 3" strokeWidth="1.5" />
-                    <text x="440" y={200 - takeProfit - 4} fill="#10B981" fontSize="8" fontFamily="monospace" fontWeight="bold">TAKE PROFIT</text>
+                    <line x1="0" y1={200 - takeProfit} x2="520" y2={200 - takeProfit} stroke="#15b472" strokeDasharray="3 3" strokeWidth="1.5" />
+                    <text x="440" y={200 - takeProfit - 4} fill="#15b472" fontSize="8" fontFamily="monospace" fontWeight="bold">TAKE PROFIT</text>
 
                     {/* Stop Loss Target Line */}
-                    <line x1="0" y1={200 - stopLoss} x2="520" y2={200 - stopLoss} stroke="#EF4444" strokeDasharray="3 3" strokeWidth="1.5" />
-                    <text x="445" y={200 - stopLoss - 4} fill="#EF4444" fontSize="8" fontFamily="monospace" fontWeight="bold">STOP LOSS</text>
+                    <line x1="0" y1={200 - stopLoss} x2="520" y2={200 - stopLoss} stroke="#eb4750" strokeDasharray="3 3" strokeWidth="1.5" />
+                    <text x="445" y={200 - stopLoss - 4} fill="#eb4750" fontSize="8" fontFamily="monospace" fontWeight="bold">STOP LOSS</text>
 
                     {/* Entry Price Target Line */}
-                    <line x1="0" y1={200 - entryPrice} x2="520" y2={200 - entryPrice} stroke="#4f46e5" strokeDasharray="3 3" strokeWidth="1.5" />
-                    <text x="440" y={200 - entryPrice - 4} fill="#4f46e5" fontSize="8" fontFamily="monospace" fontWeight="bold">ENTRY LIMIT</text>
+                    <line x1="0" y1={200 - entryPrice} x2="520" y2={200 - entryPrice} stroke="#0070db" strokeDasharray="3 3" strokeWidth="1.5" />
+                    <text x="440" y={200 - entryPrice - 4} fill="#0070db" fontSize="8" fontFamily="monospace" fontWeight="bold">ENTRY LIMIT</text>
                   </>
                 )}
               </svg>
@@ -285,7 +285,7 @@ export default function BacktestingPage() {
                   type="button"
                   onClick={() => handleExecuteTrade('LONG')}
                   disabled={tradeState === 'ACTIVE'}
-                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl shadow-md shadow-emerald-600/20 transition-all active:scale-95"
+                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95"
                 >
                   Buy (Long)
                 </button>
@@ -293,7 +293,7 @@ export default function BacktestingPage() {
                   type="button"
                   onClick={() => handleExecuteTrade('SHORT')}
                   disabled={tradeState === 'ACTIVE'}
-                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white rounded-xl shadow-md shadow-rose-600/20 transition-all active:scale-95"
+                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95"
                 >
                   Sell (Short)
                 </button>
@@ -337,7 +337,7 @@ export default function BacktestingPage() {
             
             {/* Waitlist Form Card */}
             <div className="bg-slate-50 dark:bg-gradient-to-b dark:from-indigo-900/30 dark:to-slate-900/30 border border-slate-200 dark:border-indigo-500/20 rounded-3xl p-6 shadow-xl relative overflow-hidden">
-              <span className="text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block mb-1">Coming Soon Features</span>
+              <span className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block mb-1">Coming Soon Features</span>
               <h2 className="text-lg font-bold mb-2 text-slate-900 dark:text-white">Request Beta Access</h2>
               <p className="text-slate-500 dark:text-gray-400 text-xs leading-relaxed mb-5">
                 Practice execution bar-by-bar with 24h CFD index & Forex feeds. Get notified when early beta begins.
@@ -359,7 +359,7 @@ export default function BacktestingPage() {
                   />
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/25 active:scale-95"
+                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
                   >
                     Join Waitlist
                   </button>
@@ -370,16 +370,16 @@ export default function BacktestingPage() {
             {/* Execution logs log */}
             <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 flex-1 flex flex-col justify-between shadow-xl min-h-48">
               <div>
-                <span className="text-[9px] font-extrabold text-gray-500 uppercase tracking-widest block mb-3 font-mono">SIMULATION_LOGS</span>
+                <span className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest block mb-3 font-mono">SIMULATION_LOGS</span>
                 <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                   {simulationLogs.map((log, idx) => (
-                    <div key={idx} className="text-[10px] font-mono text-slate-600 dark:text-indigo-300 border-l border-indigo-500/20 pl-2 py-0.5 leading-normal">
+                    <div key={idx} className="text-[11px] font-mono text-slate-600 dark:text-indigo-300 border-l border-indigo-500/20 pl-2 py-0.5 leading-normal">
                       {log}
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="text-[10px] text-slate-400 dark:text-gray-400 font-mono mt-3 flex items-center gap-1.5">
+              <div className="text-[11px] text-slate-400 dark:text-gray-400 font-mono mt-3 flex items-center gap-1.5">
                 {tradeState === 'WIN' && (
                   <>
                     <Target className="w-3.5 h-3.5 text-emerald-400" />

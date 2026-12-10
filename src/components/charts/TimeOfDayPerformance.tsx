@@ -112,24 +112,24 @@ const TimeOfDayPerformance: React.FC<TimeOfDayPerformanceProps> = ({
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.08)" vertical={false} />
             <XAxis 
               dataKey="timeSlot" 
-              stroke="#6b7280"
+              stroke="#6d747e"
               tick={{ fontSize: 10 }}
-              tickLine={{ stroke: '#6b7280' }}
+              tickLine={{ stroke: '#6d747e' }}
             />
             <YAxis 
               yAxisId="left"
               orientation="left"
-              stroke="#6b7280"
+              stroke="#6d747e"
               tick={{ fontSize: 11 }}
-              tickLine={{ stroke: '#6b7280' }}
+              tickLine={{ stroke: '#6d747e' }}
               tickFormatter={formatCurrency}
             />
             <YAxis 
               yAxisId="right"
               orientation="right"
-              stroke="#6b7280"
+              stroke="#6d747e"
               tick={{ fontSize: 11 }}
-              tickLine={{ stroke: '#6b7280' }}
+              tickLine={{ stroke: '#6d747e' }}
               tickFormatter={formatPercent}
               domain={[0, 100]}
             />
@@ -137,13 +137,13 @@ const TimeOfDayPerformance: React.FC<TimeOfDayPerformanceProps> = ({
               content={<CustomTooltip />}
               cursor={{ fill: 'rgba(128, 128, 128, 0.05)' }}
             />
-            <Legend wrapperStyle={{ color: '#9ca3af', fontSize: 12 }} />
-            <ReferenceLine yAxisId="left" y={0} stroke="#4b5563" />
+            <Legend wrapperStyle={{ color: '#9aa0aa', fontSize: 12 }} />
+            <ReferenceLine yAxisId="left" y={0} stroke="#4f565f" />
             <Bar 
               yAxisId="left"
               dataKey="pnL" 
               name="P&L" 
-              fill="#3b82f6" 
+              fill="#0070db" 
               radius={[4, 4, 0, 0]}
             />
             <Bar 

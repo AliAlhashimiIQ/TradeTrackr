@@ -414,11 +414,11 @@ export default function CalendarPage() {
         } ${isSelected ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 border-transparent shadow-lg' : ''}`}
       >
         <div className="flex justify-between items-center w-full">
-          <span className={`text-[10px] sm:text-xs font-bold font-mono ${isToday ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-600 dark:text-slate-400'}`}>
+          <span className={`text-[11px] sm:text-xs font-bold font-mono ${isToday ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-600 dark:text-slate-400'}`}>
             {date.getDate()}
           </span>
           {isToday && (
-            <span className="hidden sm:inline-block text-[9px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/30">
+            <span className="hidden sm:inline-block text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/30">
               Today
             </span>
           )}
@@ -426,10 +426,10 @@ export default function CalendarPage() {
 
         {dayTrades.length > 0 ? (
           <div className="flex flex-col w-full text-right mt-0.5">
-            <span className="hidden sm:inline-block text-[9px] text-slate-400 dark:text-gray-500 font-semibold uppercase tracking-wider">
+            <span className="hidden sm:inline-block text-[11px] text-slate-400 dark:text-gray-500 font-semibold uppercase tracking-wider">
               {dayTrades.length} trade{dayTrades.length > 1 ? 's' : ''}
             </span>
-            <span className={`text-[9px] sm:text-sm font-black tracking-tight leading-none ${isProfit ? 'text-emerald-600 dark:text-emerald-400' : isLoss ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500'}`}>
+            <span className={`text-[11px] sm:text-sm font-black tracking-tight leading-none ${isProfit ? 'text-emerald-600 dark:text-emerald-400' : isLoss ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500'}`}>
               {pnl > 0 ? '+' : ''}${Math.abs(pnl) >= 1000 ? `${(pnl / 1000).toFixed(1)}k` : Math.abs(pnl).toFixed(0)}
             </span>
           </div>
@@ -528,7 +528,7 @@ export default function CalendarPage() {
             {/* Day headers */}
             <div className="grid grid-cols-7 gap-1 sm:gap-3 mb-2 text-center">
               {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((d) => (
-                <div key={d} className="px-0.5 py-1 text-center text-[9px] sm:text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">
+                <div key={d} className="px-0.5 py-1 text-center text-[11px] sm:text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">
                   <span className="inline sm:hidden">{d[0]}</span>
                   <span className="hidden sm:inline">{d}</span>
                 </div>
@@ -556,20 +556,20 @@ export default function CalendarPage() {
                 return (
                   <div key={idx} className="flex flex-col gap-2 p-3.5 rounded-xl border border-slate-100 dark:border-white/[0.03] bg-slate-50/50 dark:bg-white/[0.01]">
                     <div className="flex justify-between items-center w-full">
-                      <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-wider">
+                      <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-wider">
                         Week {idx + 1}
                       </span>
-                      <span className="text-[10px] text-slate-400 dark:text-gray-500 font-bold font-mono">
+                      <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold font-mono">
                         {rangeStr}
                       </span>
                     </div>
 
                     <div className="flex items-end justify-between mt-1">
                       <div className="flex flex-col gap-0.5">
-                        <span className={`text-[10px] font-black uppercase tracking-wider ${isProfit ? 'text-emerald-600 dark:text-emerald-400' : isLoss ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}`}>
+                        <span className={`text-[11px] font-black uppercase tracking-wider ${isProfit ? 'text-emerald-600 dark:text-emerald-400' : isLoss ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}`}>
                           {isProfit ? 'WIN' : isLoss ? 'LOSS' : 'BE'}
                         </span>
-                        <span className="text-[10px] text-slate-500 dark:text-gray-400 font-semibold font-mono">
+                        <span className="text-[11px] text-slate-500 dark:text-gray-400 font-semibold font-mono">
                           {stat.tradesCount} trades · {stat.winRate}% WR
                         </span>
                       </div>
@@ -583,8 +583,8 @@ export default function CalendarPage() {
                             data={stat.cumulative}
                             width={75}
                             height={20}
-                            color="#10b981"
-                            negativeColor="#ef4444"
+                            color="#15b472"
+                            negativeColor="#eb4750"
                           />
                         ) : (
                           <div className="w-[75px] h-[20px] border-b border-dashed border-slate-200 dark:border-white/10" />
@@ -610,7 +610,7 @@ export default function CalendarPage() {
                       <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[130px]" title={setup.name}>
                         {setup.name}
                       </span>
-                      <span className="text-[10px] text-slate-500 dark:text-gray-400 mt-0.5">
+                      <span className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">
                         {setup.count} trades logged
                       </span>
                     </div>
@@ -628,8 +628,8 @@ export default function CalendarPage() {
           {/* Monthly Goal Card */}
           <div className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-indigo-700 dark:to-violet-700 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col gap-4">
             <div className="flex justify-between items-center">
-              <span className="text-[9px] font-black uppercase tracking-widest text-indigo-100">Monthly Goal</span>
-              <span className="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-lg border border-white/10">3.2%</span>
+              <span className="text-[11px] font-black uppercase tracking-widest text-indigo-100">Monthly Goal</span>
+              <span className="text-[11px] font-black bg-white/20 px-2 py-0.5 rounded-lg border border-white/10">3.2%</span>
             </div>
             
             <div className="flex flex-col">
@@ -639,7 +639,7 @@ export default function CalendarPage() {
               </div>
             </div>
 
-            <p className="text-[10px] text-indigo-100/90 leading-relaxed font-medium">
+            <p className="text-[11px] text-indigo-100/90 leading-relaxed font-medium">
               Wait for better setups to recover drawdown and reach target. Stick to risk rules.
             </p>
           </div>
@@ -668,7 +668,7 @@ export default function CalendarPage() {
 
           <Link
             href="/trades/new"
-            className="flex items-center px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-indigo-600/10 cursor-pointer self-start md:self-auto"
+            className="flex items-center px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all shadow-md cursor-pointer self-start md:self-auto"
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
@@ -682,8 +682,8 @@ export default function CalendarPage() {
           {/* Card 1: Net P&L (with Sparkline + Gain %) */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col gap-1.5 relative overflow-hidden col-span-2 sm:col-span-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Net P&L</span>
-              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded ${
+              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Net P&L</span>
+              <span className={`text-[11px] font-black px-1.5 py-0.5 rounded ${
                 monthStats.pnl >= 0 ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400'
               }`}>
                 {monthStats.pnl >= 0 ? '+' : ''}{monthStats.gainPercent.toFixed(1)}%
@@ -698,8 +698,8 @@ export default function CalendarPage() {
                   data={monthCumulativePnL}
                   width={90}
                   height={18}
-                  color="#10b981"
-                  negativeColor="#ef4444"
+                  color="#15b472"
+                  negativeColor="#eb4750"
                 />
               </div>
             ) : null}
@@ -708,7 +708,7 @@ export default function CalendarPage() {
           {/* Card 2: Win Rate */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Win Rate</span>
+              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Win Rate</span>
               <svg className="w-5 h-5 transform -rotate-90" viewBox="0 0 36 36">
                 <circle cx="18" cy="18" r="15.9155" className="stroke-slate-100 dark:stroke-white/[0.05]" strokeWidth="3.5" fill="none" />
                 <circle cx="18" cy="18" r="15.9155" className="stroke-indigo-600 dark:stroke-indigo-400" strokeWidth="3.5" strokeDasharray={`${monthStats.winRate}, 100`} strokeLinecap="round" fill="none" />
@@ -721,7 +721,7 @@ export default function CalendarPage() {
 
           {/* Card 3: Wins */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
-            <span className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Wins</span>
+            <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Wins</span>
             <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums tracking-tight">
               {monthStats.wins}
             </span>
@@ -729,7 +729,7 @@ export default function CalendarPage() {
 
           {/* Card 4: Losses */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
-            <span className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Losses</span>
+            <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Losses</span>
             <span className="text-xl font-black text-rose-600 dark:text-rose-400 tabular-nums tracking-tight">
               {monthStats.losses}
             </span>
@@ -738,8 +738,8 @@ export default function CalendarPage() {
           {/* Card 5: Total Trades */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Trades</span>
-              <span className="text-[8px] font-black uppercase bg-slate-100 dark:bg-white/[0.04] px-1.5 py-0.5 rounded text-slate-500 font-mono">Month</span>
+              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Trades</span>
+              <span className="text-[10px] font-black uppercase bg-slate-100 dark:bg-white/[0.04] px-1.5 py-0.5 rounded text-slate-500 font-mono">Month</span>
             </div>
             <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
               {monthStats.totalTrades}
@@ -749,7 +749,7 @@ export default function CalendarPage() {
           {/* Card 6: Best Day */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Best Day</span>
+              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Best Day</span>
               <span className="text-emerald-500"><TrendUp /></span>
             </div>
             <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums tracking-tight mt-1">
@@ -760,7 +760,7 @@ export default function CalendarPage() {
           {/* Card 7: Worst Day */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Worst Day</span>
+              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Worst Day</span>
               <span className="text-rose-500"><TrendDown /></span>
             </div>
             <span className="text-xl font-black text-rose-600 dark:text-rose-400 tabular-nums tracking-tight mt-1">
@@ -859,7 +859,7 @@ export default function CalendarPage() {
                       },
                     ].map((s, i) => (
                       <div key={i} className="px-6 py-4 flex flex-col gap-1 border-r border-slate-100 dark:border-white/[0.04] last:border-r-0">
-                        <span className="text-[10px] text-slate-400 dark:text-gray-500 uppercase tracking-widest font-bold">
+                        <span className="text-[11px] text-slate-400 dark:text-gray-500 uppercase tracking-widest font-bold">
                           {s.label}
                         </span>
                         <span className="text-base font-bold tabular-nums" style={{ color: `var(--${s.color})` }}>
@@ -878,7 +878,7 @@ export default function CalendarPage() {
                       return (
                         <div key={trade.id} className="px-6 py-4 flex items-center justify-between hover:bg-slate-50/50 dark:hover:bg-white/[0.01] transition-colors">
                           <div className="flex items-center gap-3">
-                            <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider border ${
+                            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider border ${
                               isLong 
                                 ? 'bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/30' 
                                 : 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-900/30'
@@ -972,18 +972,18 @@ export default function CalendarPage() {
                       : 'hover:border-slate-300 dark:hover:border-white/12'
                   }`}
                 >
-                  <span className={`text-[10px] tracking-wider font-black ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 dark:text-gray-500'}`}>
+                  <span className={`text-[11px] tracking-wider font-black ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 dark:text-gray-500'}`}>
                     {name}
                   </span>
                   <span className={`text-xs font-black tabular-nums tracking-tight mt-2 block ${stat.tradesCount > 0 ? (isProfit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') : 'text-slate-400'}`}>
                     {stat.tradesCount > 0 ? (isProfit ? '+' : '-') + `$${Math.abs(stat.pnl).toFixed(0)}` : '—'}
                   </span>
                   <div className="mt-2.5 flex flex-col gap-0.5 items-center w-full">
-                    <span className="text-[9px] text-slate-500 dark:text-gray-500 font-semibold font-mono">
+                    <span className="text-[11px] text-slate-500 dark:text-gray-500 font-semibold font-mono">
                       {stat.tradesCount} Tr
                     </span>
                     {stat.tradesCount > 0 ? (
-                      <span className={`text-[8px] font-black px-1 py-0.2 rounded border ${
+                      <span className={`text-[10px] font-black px-1 py-0.2 rounded border ${
                         stat.winRate >= 50
                           ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/15'
                           : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/15'
@@ -1019,7 +1019,7 @@ export default function CalendarPage() {
               return (
                 <div key={t.id} className="px-5 py-4 flex items-center justify-between hover:bg-slate-50/50 dark:hover:bg-white/[0.01] transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className={`px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider border ${
+                    <span className={`px-2 py-0.5 rounded-lg text-[11px] font-black uppercase tracking-wider border ${
                       isLong 
                         ? 'bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/30' 
                         : 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-900/30'

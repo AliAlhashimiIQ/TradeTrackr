@@ -19,8 +19,8 @@ export default function Error({
       <div className="relative mb-8">
         <svg width="160" height="140" viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg">
           {/* Broken chart */}
-          <path d="M20 100L45 75L65 85L80 55" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
-          <path d="M90 75L110 60L135 80" stroke="#6366f1" strokeWidth="2" strokeLinecap="round" opacity="0.15" strokeDasharray="4 3" />
+          <path d="M20 100L45 75L65 85L80 55" stroke="#1489ef" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
+          <path d="M90 75L110 60L135 80" stroke="#1489ef" strokeWidth="2" strokeLinecap="round" opacity="0.15" strokeDasharray="4 3" />
           
           {/* Warning triangle */}
           <path d="M80 30L110 80H50L80 30Z" stroke="url(#error-grad)" strokeWidth="2.5" strokeLinejoin="round" fill="none">
@@ -28,23 +28,23 @@ export default function Error({
           </path>
           
           {/* Exclamation mark */}
-          <line x1="80" y1="45" x2="80" y2="62" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
-          <circle cx="80" cy="70" r="2" fill="#ef4444" opacity="0.8" />
+          <line x1="80" y1="45" x2="80" y2="62" stroke="#eb4750" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+          <circle cx="80" cy="70" r="2" fill="#eb4750" opacity="0.8" />
           
           {/* Spark particles */}
           <circle cx="45" cy="45" r="1.5" fill="#f59e0b" opacity="0.4">
             <animate attributeName="opacity" values="0;0.6;0" dur="1.5s" repeatCount="indefinite" />
           </circle>
-          <circle cx="120" cy="50" r="1" fill="#ef4444" opacity="0.3">
+          <circle cx="120" cy="50" r="1" fill="#eb4750" opacity="0.3">
             <animate attributeName="opacity" values="0;0.5;0" dur="2s" repeatCount="indefinite" begin="0.5s" />
           </circle>
-          <circle cx="55" cy="95" r="1.5" fill="#6366f1" opacity="0.3">
+          <circle cx="55" cy="95" r="1.5" fill="#1489ef" opacity="0.3">
             <animate attributeName="opacity" values="0;0.4;0" dur="1.8s" repeatCount="indefinite" begin="0.3s" />
           </circle>
 
           <defs>
             <linearGradient id="error-grad" x1="50" y1="30" x2="110" y2="80">
-              <stop stopColor="#ef4444" />
+              <stop stopColor="#eb4750" />
               <stop offset="1" stopColor="#f59e0b" />
             </linearGradient>
           </defs>
@@ -61,7 +61,7 @@ export default function Error({
       <div className="flex items-center gap-3">
         <button
           onClick={() => reset()}
-          className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-blue-500 shadow-lg shadow-indigo-500/20 transition-all"
+          className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-500 hover:to-blue-500 shadow-lg transition-all"
         >
           Try Again
         </button>

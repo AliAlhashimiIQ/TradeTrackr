@@ -133,7 +133,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
               <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">
                 Strategy Entry Checklist
               </span>
-              <span className="text-[10px] text-gray-500 font-medium">
+              <span className="text-[11px] text-gray-500 font-medium">
                 {(Array.isArray(formData.tags) ? formData.tags : []).filter(t => strategyRules.includes(t))?.length || 0} / {strategyRules.length} met
               </span>
             </div>

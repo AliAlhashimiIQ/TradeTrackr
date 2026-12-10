@@ -103,7 +103,7 @@ export default function WelcomePage() {
           ].map((item, idx) => (
             <React.Fragment key={item.stepNum}>
               <div className="flex flex-col items-center">
-                <span className={`text-[9px] font-bold uppercase tracking-widest transition-colors duration-300 ${
+                <span className={`text-[11px] font-bold uppercase tracking-widest transition-colors duration-300 ${
                   step === item.stepNum 
                     ? 'text-indigo-600 dark:text-indigo-400' 
                     : step > item.stepNum 
@@ -159,14 +159,14 @@ export default function WelcomePage() {
                         onClick={() => setCurrency(c.code)}
                         className={`py-4 px-3 rounded-2xl border transition-all duration-200 flex flex-col items-center justify-center gap-1.5 group active:scale-95 ${
                           currency === c.code
-                            ? 'bg-indigo-600 border-indigo-600 shadow-lg shadow-indigo-600/25 text-white'
+                            ? 'bg-indigo-600 border-indigo-600 shadow-lg text-white'
                             : 'bg-slate-100 dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/[0.15] text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         <span className={`text-xl font-bold font-mono transition-colors ${
                           currency === c.code ? 'text-white' : 'text-slate-700 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400'
                         }`}>{c.symbol}</span>
-                        <span className={`text-[10px] font-bold font-mono uppercase tracking-wider ${
+                        <span className={`text-[11px] font-bold font-mono uppercase tracking-wider ${
                           currency === c.code ? 'text-white/90' : 'text-slate-500 dark:text-gray-400'
                         }`}>{c.code}</span>
                       </button>
@@ -178,7 +178,7 @@ export default function WelcomePage() {
                   <button 
                     type="button"
                     onClick={nextStep} 
-                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold font-mono rounded-xl shadow-md shadow-indigo-600/25 transition-all flex items-center gap-2 active:scale-95"
+                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold font-mono rounded-xl shadow-md transition-all flex items-center gap-2 active:scale-95"
                   >
                     Continue
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -240,7 +240,7 @@ export default function WelcomePage() {
                   <button 
                     type="button"
                     onClick={nextStep} 
-                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold font-mono rounded-xl shadow-md shadow-indigo-600/25 transition-all flex items-center gap-2 active:scale-95"
+                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold font-mono rounded-xl shadow-md transition-all flex items-center gap-2 active:scale-95"
                   >
                     Continue
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -292,7 +292,7 @@ export default function WelcomePage() {
                     type="button"
                     onClick={handleComplete} 
                     disabled={isSaving}
-                    className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-bold font-mono rounded-xl shadow-md shadow-indigo-600/25 transition-all flex items-center justify-center gap-2 disabled:opacity-75 active:scale-95"
+                    className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-bold font-mono rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-75 active:scale-95"
                   >
                     {isSaving ? (
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

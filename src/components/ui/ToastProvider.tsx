@@ -22,20 +22,20 @@ export default function ToastProvider() {
         },
         success: {
           iconTheme: {
-            primary: '#10b981',
+            primary: '#15b472',
             secondary: '#151823',
           },
           style: {
-            borderLeft: '3px solid #10b981',
+            borderLeft: '3px solid #15b472',
           },
         },
         error: {
           iconTheme: {
-            primary: '#ef4444',
+            primary: '#eb4750',
             secondary: '#151823',
           },
           style: {
-            borderLeft: '3px solid #ef4444',
+            borderLeft: '3px solid #eb4750',
           },
         },
       }}

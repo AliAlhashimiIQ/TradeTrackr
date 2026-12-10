@@ -48,9 +48,6 @@ export default function AccountSwitcher() {
       ? getStatusColor(accounts.find(a => a.id === selectedArr[0])?.connection_status ?? '')
       : 'bg-indigo-400'
 
-  const isPinging = !isAll && selectedCount === 1 &&
-    accounts.find(a => a.id === selectedArr[0])?.connection_status === 'CONNECTED'
-
   const isAccountSelected = (id: string) => !isAll && selectedArr.includes(id)
 
   return (
@@ -58,18 +55,17 @@ export default function AccountSwitcher() {
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-[var(--surface-1)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] border border-slate-200 dark:border-white/[0.08] text-slate-800 dark:text-slate-200 rounded-xl text-xs font-semibold select-none shadow-sm transition-all duration-200"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        className="w-full flex items-center justify-between gap-2 h-9 px-2.5 bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] border border-[var(--card-border)] text-[var(--foreground)] rounded-md text-[13px] font-medium select-none transition-colors duration-150"
       >
         <div className="flex items-center gap-1.5">
           <div className="relative flex h-2 w-2">
-            {isPinging && (
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            )}
             <span className={`relative inline-flex rounded-full h-2 w-2 ${triggerDotClass}`} />
           </div>
-          <span className="max-w-[120px] truncate">{triggerLabel}</span>
+          <span className="max-w-[140px] truncate">{triggerLabel}</span>
           {!isAll && selectedCount > 1 && (
-            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-indigo-500/10 dark:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-[9px] font-bold">
+            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-indigo-500/10 dark:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold">
               {selectedCount}
             </span>
           )}
@@ -92,15 +88,15 @@ export default function AccountSwitcher() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute bottom-full mb-2 left-0 w-72 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden py-1.5 z-[100]"
+            className="absolute bottom-full mb-2 left-0 w-72 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-white/[0.08] rounded-lg shadow-xl overflow-hidden py-1.5 z-[100]"
           >
             {/* Header */}
             <div className="px-4 py-2.5 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02]">
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Trading Account</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Show data from</p>
               {!isAll && (
                 <button
                   onClick={() => setSelection('all')}
-                  className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 font-semibold transition-colors"
+                  className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 font-semibold transition-colors"
                 >
                   Clear
                 </button>
@@ -166,7 +162,7 @@ export default function AccountSwitcher() {
                       {/* Checkbox */}
                       <div className={`w-4 h-4 rounded-md flex items-center justify-center border flex-shrink-0 transition-all ${
                         checked
-                          ? 'bg-indigo-600 border-indigo-600 shadow-sm shadow-indigo-600/30'
+                          ? 'bg-indigo-600 border-indigo-600 shadow-sm'
                           : 'border-slate-300 dark:border-white/20 bg-white dark:bg-white/[0.05]'
                       }`}>
                         {checked && (
@@ -186,7 +182,7 @@ export default function AccountSwitcher() {
 
                       {/* Connection badge */}
                       {acc.connection_status === 'CONNECTED' && (
-                        <span className="text-[9px] font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wide flex-shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                        <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wide flex-shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
                           Live
                         </span>
                       )}
@@ -199,7 +195,7 @@ export default function AccountSwitcher() {
             {/* Multi-select hint */}
             {accounts.length > 1 && (
               <div className="px-4 py-2 border-t border-slate-100 dark:border-white/[0.04]">
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 text-center">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
                   Click accounts to select one or more
                 </p>
               </div>

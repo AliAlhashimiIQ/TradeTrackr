@@ -119,7 +119,7 @@ export default function TradingViewChart({
         chart = createChart(chartContainerRef.current!, {
           layout: {
             background: { type: ColorType.Solid, color: isDark ? '#0d0e16' : '#ffffff' },
-            textColor: isDark ? '#9ca3af' : '#475569',
+            textColor: isDark ? '#9aa0aa' : '#4f565f',
           },
           grid: {
             vertLines: { color: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.04)' },
@@ -137,11 +137,11 @@ export default function TradingViewChart({
 
         // Add Candlestick Series
         const candlestickSeries = chart.addSeries(CandlestickSeries, {
-          upColor: '#22c55e',
-          downColor: '#ef4444',
+          upColor: '#15b472',
+          downColor: '#eb4750',
           borderVisible: false,
-          wickUpColor: '#22c55e',
-          wickDownColor: '#ef4444',
+          wickUpColor: '#15b472',
+          wickDownColor: '#eb4750',
         });
 
         candlestickSeries.setData(candles);
@@ -168,7 +168,7 @@ export default function TradingViewChart({
           {
             time: entryCandleTime,
             position: type === 'Long' ? 'belowBar' : 'aboveBar',
-            color: '#22c55e',
+            color: '#15b472',
             shape: type === 'Long' ? 'arrowUp' : 'arrowDown',
             text: type === 'Long' ? 'BUY ENTRY' : 'SELL ENTRY',
             size: 1.5,
@@ -179,7 +179,7 @@ export default function TradingViewChart({
           markers.push({
             time: exitCandleTime,
             position: type === 'Long' ? 'aboveBar' : 'belowBar',
-            color: '#ef4444',
+            color: '#eb4750',
             shape: type === 'Long' ? 'arrowDown' : 'arrowUp',
             text: 'EXIT',
             size: 1.5,
@@ -207,7 +207,7 @@ export default function TradingViewChart({
         if (stopLoss && Number(stopLoss) > 0) {
           candlestickSeries.createPriceLine({
             price: Number(stopLoss),
-            color: '#ef4444',
+            color: '#eb4750',
             lineWidth: 1,
             lineStyle: 2,
             axisLabelVisible: true,
@@ -219,7 +219,7 @@ export default function TradingViewChart({
         if (takeProfit && Number(takeProfit) > 0) {
           candlestickSeries.createPriceLine({
             price: Number(takeProfit),
-            color: '#22c55e',
+            color: '#15b472',
             lineWidth: 1,
             lineStyle: 2,
             axisLabelVisible: true,
@@ -276,7 +276,7 @@ export default function TradingViewChart({
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-2">
             <span className="font-semibold tracking-wide text-sm" style={{ color: 'var(--foreground)' }}>{symbol}</span>
-            <span className="px-2 py-0.5 rounded text-[10px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-wider">
+            <span className="px-2 py-0.5 rounded text-[11px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-wider">
               Execution Map
             </span>
           </div>
@@ -292,7 +292,7 @@ export default function TradingViewChart({
                 onClick={() => setInterval(tf)}
                 className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all ${
                   interval === tf
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                    ? 'bg-indigo-600 text-white shadow-md'
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >

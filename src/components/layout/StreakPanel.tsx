@@ -66,7 +66,7 @@ const BADGES: BadgeDef[] = [
     name: 'Consistent',
     description: '10-day streak achieved',
     threshold: '10 days',
-    accentColor: '#10b981',
+    accentColor: '#15b472',
     glowColor: 'rgba(16, 185, 129, 0.12)',
     check: s => s.longestStreak >= 10,
     icon: <Target className="w-5 h-5 text-emerald-500" />,
@@ -76,7 +76,7 @@ const BADGES: BadgeDef[] = [
     name: 'Momentum',
     description: '25-day streak achieved',
     threshold: '25 days',
-    accentColor: '#6366f1',
+    accentColor: '#1489ef',
     glowColor: 'rgba(99, 102, 241, 0.12)',
     check: s => s.longestStreak >= 25,
     icon: <TrendingUp className="w-5 h-5 text-indigo-500" />,
@@ -86,7 +86,7 @@ const BADGES: BadgeDef[] = [
     name: 'Elite Master',
     description: '50-day streak achieved',
     threshold: '50 days',
-    accentColor: '#8b5cf6',
+    accentColor: '#0d9488',
     glowColor: 'rgba(139, 92, 246, 0.12)',
     check: s => s.longestStreak >= 50,
     icon: <ShieldCheck className="w-5 h-5 text-violet-500" />,
@@ -126,7 +126,7 @@ const BADGES: BadgeDef[] = [
     name: 'Century Club',
     description: '100 trades recorded',
     threshold: '100 trades',
-    accentColor: '#f43f5e',
+    accentColor: '#eb4750',
     glowColor: 'rgba(244, 63, 94, 0.12)',
     check: s => s.totalTrades >= 100,
     icon: <BarChart3 className="w-5 h-5 text-rose-500" />,
@@ -242,7 +242,7 @@ function ProgressRing({ current, progress }: { current: number; progress: number
           <linearGradient id="streakRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#f59e0b" />
             <stop offset="50%" stopColor="#ec4899" />
-            <stop offset="100%" stopColor="#8b5cf6" />
+            <stop offset="100%" stopColor="#0d9488" />
           </linearGradient>
         </defs>
       </svg>
@@ -257,7 +257,7 @@ function ProgressRing({ current, progress }: { current: number; progress: number
         >
           {current}
         </motion.div>
-        <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-0.5">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mt-0.5">
           {current === 1 ? 'Day' : 'Days'}
         </span>
       </div>
@@ -280,7 +280,7 @@ function StatCard({
     <div className="flex flex-col items-center justify-center p-3 rounded-2xl border border-slate-200/80 dark:border-white/[0.06] bg-slate-50/60 dark:bg-white/[0.02] shadow-sm transition-all hover:bg-slate-100/70 dark:hover:bg-white/[0.04]">
       <div className="flex items-center gap-1 text-slate-400 dark:text-slate-500 mb-1">
         {icon}
-        <span className="text-[9px] font-bold uppercase tracking-wider">{label}</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider">{label}</span>
       </div>
       <span
         className={`text-xl font-black font-mono tracking-tight leading-none ${
@@ -331,7 +331,7 @@ function BadgeCard({ badge, earned }: { badge: BadgeDef; earned: boolean }) {
             <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: badge.accentColor }} />
           )}
         </div>
-        <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug truncate">
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug truncate">
           {badge.description}
         </p>
       </div>
@@ -339,7 +339,7 @@ function BadgeCard({ badge, earned }: { badge: BadgeDef; earned: boolean }) {
       {/* Status Pill */}
       {earned ? (
         <div 
-          className="px-2 py-0.5 rounded-md text-[9px] font-bold font-mono uppercase tracking-wider flex items-center gap-1 shrink-0"
+          className="px-2 py-0.5 rounded-md text-[11px] font-bold font-mono uppercase tracking-wider flex items-center gap-1 shrink-0"
           style={{ 
             backgroundColor: `${badge.accentColor}15`, 
             color: badge.accentColor,
@@ -350,7 +350,7 @@ function BadgeCard({ badge, earned }: { badge: BadgeDef; earned: boolean }) {
           <span>Unlocked</span>
         </div>
       ) : (
-        <span className="text-[9px] font-mono text-slate-400 dark:text-slate-600 shrink-0 font-medium">
+        <span className="text-[11px] font-mono text-slate-400 dark:text-slate-600 shrink-0 font-medium">
           {badge.threshold}
         </span>
       )}
@@ -376,7 +376,7 @@ function ActivityHeatmap({ tradeDates, frozenDates }: { tradeDates: string[]; fr
         {weeks.map((_, wi) => {
           const label = monthLabels.find(l => l.col === wi);
           return (
-            <div key={wi} className="flex-1 text-[8px] text-slate-400 dark:text-slate-500 font-bold uppercase" style={{ minWidth: 12, maxWidth: 12 }}>
+            <div key={wi} className="flex-1 text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase" style={{ minWidth: 12, maxWidth: 12 }}>
               {label?.label ?? ''}
             </div>
           );
@@ -388,7 +388,7 @@ function ActivityHeatmap({ tradeDates, frozenDates }: { tradeDates: string[]; fr
         {/* Day Labels */}
         <div className="flex flex-col gap-[3px]">
           {DAY_LABELS.map((label, i) => (
-            <div key={i} className="h-[12px] text-[8px] font-mono font-bold text-slate-400 dark:text-slate-500 leading-none flex items-center justify-end pr-1" style={{ width: 14 }}>
+            <div key={i} className="h-[12px] text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 leading-none flex items-center justify-end pr-1" style={{ width: 14 }}>
               {label}
             </div>
           ))}
@@ -431,7 +431,7 @@ function ActivityHeatmap({ tradeDates, frozenDates }: { tradeDates: string[]; fr
         ].map(item => (
           <div key={item.label} className="flex items-center gap-1.5">
             <div className={`w-2.5 h-2.5 rounded-[2px] ${item.color}`} />
-            <span className="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">{item.label}</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">{item.label}</span>
           </div>
         ))}
       </div>
@@ -472,7 +472,7 @@ function FreezeTokens({ count }: { count: number }) {
             / 3 Available
           </span>
         </div>
-        <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-0.5">
+        <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-0.5">
           Streak Shields
         </p>
       </div>
@@ -581,7 +581,7 @@ export function StreakPanel({
                   <div className="flex-1 min-w-0 w-full space-y-3">
                     {/* Status Pill */}
                     <div className="flex items-center justify-between">
-                      <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                      <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border ${
                         isStreakActiveToday
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                           : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
@@ -646,7 +646,7 @@ export function StreakPanel({
                       <Shield className="w-3.5 h-3.5" />
                       Freeze Shield Protection
                     </h3>
-                    <span className="text-[10px] font-mono text-slate-400 font-bold">1 Token earned every 5-day milestone</span>
+                    <span className="text-[11px] font-mono text-slate-400 font-bold">1 Token earned every 5-day milestone</span>
                   </div>
                   <FreezeTokens count={streakFreezes} />
                 </div>

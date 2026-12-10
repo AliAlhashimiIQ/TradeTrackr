@@ -377,13 +377,13 @@ export async function addTradeTagsToDatabase(tradeId: string, userId: string, ta
 
 function getRandomColor() {
   const colors = [
-    '#3b82f6', // blue
-    '#10b981', // green
-    '#ef4444', // red
+    '#0070db', // blue
+    '#15b472', // green
+    '#eb4750', // red
     '#f59e0b', // amber
-    '#8b5cf6', // purple
+    '#0d9488', // purple
     '#ec4899', // pink
-    '#6366f1'  // indigo
+    '#1489ef'  // indigo
   ];
   return colors[Math.floor(Math.random() * colors.length)];
 }

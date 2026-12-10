@@ -33,15 +33,15 @@ interface StatsData {
 
 // Consistent color system
 const COLORS = {
-  win: '#10b981', // Green
-  loss: '#ef4444', // Red
-  highlight: '#3b82f6', // Blue
+  win: '#15b472', // Green
+  loss: '#eb4750', // Red
+  highlight: '#0070db', // Blue
   background: '#1a1f2c',
   lightBackground: '#252a38',
   text: {
     primary: '#ffffff',
-    secondary: '#9ca3af',
-    tertiary: '#6b7280'
+    secondary: '#9aa0aa',
+    tertiary: '#6d747e'
   }
 };
 
@@ -112,7 +112,7 @@ const customLabel = (props: any) => {
     <text 
       x={x + width / 2} 
       y={y - 8} 
-      fill="#9ca3af" 
+      fill="#9aa0aa" 
       textAnchor="middle" 
       fontSize={10}
       fontWeight="bold"
@@ -236,27 +236,27 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
       {/* Stats summary */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
-          <div className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Win Rate</div>
+          <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Win Rate</div>
           <div className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-baseline gap-1.5">
             {formattedStats.winRate}
-            <span className="text-[10px] text-slate-405 dark:text-gray-500 font-semibold font-mono">
+            <span className="text-[11px] text-slate-405 dark:text-gray-500 font-semibold font-mono">
               ({stats.winningTrades}/{stats.winningTrades + stats.losingTrades})
             </span>
           </div>
         </div>
         <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
-          <div className="text-[10px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Risk/Reward</div>
+          <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Risk/Reward</div>
           <div className={`text-base font-bold ${Number(formattedStats.riskRewardRatio) >= 1 ? 'text-emerald-600 dark:text-green-400' : 'text-rose-600 dark:text-red-400'}`}>
             {formattedStats.riskRewardRatio}
           </div>
         </div>
         <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex justify-between gap-2">
           <div>
-            <div className="text-[10px] font-bold text-emerald-600 dark:text-green-400 uppercase tracking-wider mb-0.5">Avg Win</div>
+            <div className="text-[11px] font-bold text-emerald-600 dark:text-green-400 uppercase tracking-wider mb-0.5">Avg Win</div>
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{formattedStats.averageWin}</div>
           </div>
           <div>
-            <div className="text-[10px] font-bold text-rose-600 dark:text-red-400 uppercase tracking-wider mb-0.5">Avg Loss</div>
+            <div className="text-[11px] font-bold text-rose-600 dark:text-red-400 uppercase tracking-wider mb-0.5">Avg Loss</div>
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{formattedStats.averageLoss}</div>
           </div>
         </div>
@@ -279,12 +279,12 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
               setHighlightLosses(false);
             } : undefined}
           >
-            <CartesianGrid strokeDasharray="2 4" stroke="#334155" strokeOpacity={0.4} />
+            <CartesianGrid strokeDasharray="2 4" stroke="#3a4049" strokeOpacity={0.4} />
             <XAxis
               dataKey="range"
-              stroke="#64748b"
-              tick={{ fontSize: 10, fill: '#94a3b8' }}
-              tickLine={{ stroke: '#334155' }}
+              stroke="#6d747e"
+              tick={{ fontSize: 10, fill: '#9aa0aa' }}
+              tickLine={{ stroke: '#3a4049' }}
               tickFormatter={formatRangeLabel}
               angle={-45}
               textAnchor="end"
@@ -292,31 +292,31 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
               height={50}
             />
             <YAxis
-              stroke="#64748b"
-              tick={{ fontSize: 10, fill: '#94a3b8' }}
-              tickLine={{ stroke: '#334155' }}
+              stroke="#6d747e"
+              tick={{ fontSize: 10, fill: '#9aa0aa' }}
+              tickLine={{ stroke: '#3a4049' }}
               label={{ 
                 value: 'Frequency (%)', 
                 angle: -90, 
                 position: 'insideLeft', 
-                style: { fill: '#94a3b8', fontSize: 11 } 
+                style: { fill: '#9aa0aa', fontSize: 11 } 
               }}
             />
             <Tooltip
               content={customTooltip}
               cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
             />
-            <Legend wrapperStyle={{ color: '#94a3b8', fontSize: 11 }} />
+            <Legend wrapperStyle={{ color: '#9aa0aa', fontSize: 11 }} />
             
             {/* Add reference line at zero */}
             <ReferenceLine 
               x={zeroIndex !== -1 ? sortedData[zeroIndex].range : undefined}
-              stroke="#64748b" 
+              stroke="#6d747e" 
               strokeDasharray="3 4"
               label={{
                 value: 'Break Even',
                 position: 'top',
-                fill: '#94a3b8',
+                fill: '#9aa0aa',
                 fontSize: 10
               }}
             />
@@ -339,7 +339,7 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
                     key={`cell-${index}`} 
                     fill={isWin ? COLORS.win : COLORS.loss} 
                     fillOpacity={opacity}
-                    stroke={isWin ? '#34d399' : '#f87171'}
+                    stroke={isWin ? '#41ce8a' : '#f77172'}
                     strokeWidth={0}
                   />
                 );

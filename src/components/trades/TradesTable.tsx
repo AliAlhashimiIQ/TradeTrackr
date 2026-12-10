@@ -353,7 +353,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
     // Ghost label
     const ghost = document.createElement('div');
     ghost.textContent = colKey.toUpperCase();
-    ghost.style.cssText = 'position:fixed;top:-100px;padding:4px 10px;background:#6366f1;color:#fff;border-radius:6px;font-size:11px;font-weight:700;pointer-events:none;letter-spacing:0.05em';
+    ghost.style.cssText = 'position:fixed;top:-100px;padding:4px 10px;background:#1489ef;color:#fff;border-radius:6px;font-size:11px;font-weight:700;pointer-events:none;letter-spacing:0.05em';
     document.body.appendChild(ghost);
     e.dataTransfer.setDragImage(ghost, ghost.offsetWidth / 2, 14);
     setTimeout(() => document.body.removeChild(ghost), 0);
@@ -467,7 +467,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
       >
         <div />
         <div />
-        <div className="font-bold text-white text-[10px]">TOTALS ({filteredTrades.length})</div>
+        <div className="font-bold text-white text-[11px]">TOTALS ({filteredTrades.length})</div>
         {visibleColumns.side && <div />}
         {visibleColumns.entry && <div />}
         {visibleColumns.exit && <div />}
@@ -581,7 +581,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
       >
         {/* Actions Col 1 (draft status) */}
         <div className="flex items-center justify-center">
-          <div className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shadow-[0_0_12px_#818cf8]" title="Draft Trade" />
+          <div className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shadow-[0_0_12px_#59a7fa]" title="Draft Trade" />
         </div>
 
         {/* Screenshot preview */}
@@ -647,7 +647,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
               <button
                 type="button"
                 onClick={() => onInlineChange('type', inlineRowData.type === 'Long' ? 'Short' : 'Long')}
-                className={`w-full py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-widest transition-all duration-200 border hover:scale-[1.02] active:scale-[0.98] ${
+                className={`w-full py-2 rounded-xl text-[11px] font-extrabold uppercase tracking-widest transition-all duration-200 border hover:scale-[1.02] active:scale-[0.98] ${
                   inlineRowData.type === 'Long'
                     ? `${sideColor.bg15} ${sideColor.text} ${sideColor.border30} hover:${sideColor.border50} ${sideColor.shadow}`
                     : `${sideColor.bg15} ${sideColor.text} ${sideColor.border30} hover:${sideColor.border50} ${sideColor.shadow}`
@@ -945,7 +945,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
                   className="popover-container absolute left-0 top-full mt-1.5 z-30 bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl p-2 w-[160px] space-y-1 text-left"
                 >
-                  <div className="text-[9px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Mindset</div>
+                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Mindset</div>
                   <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                     {EMOTIONS.map(emotion => {
                       const isSelected = inlineRowData.emotional_state === emotion.value;
@@ -986,7 +986,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleTag(inlineRowData as Trade, tag, false)}
-                    className="hover:text-red-400 text-gray-500 text-[10px] font-bold transition-colors font-sans"
+                    className="hover:text-red-400 text-gray-500 text-[11px] font-bold transition-colors font-sans"
                   >
                     ✕
                   </button>
@@ -1021,7 +1021,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleTag(inlineRowData as Trade, mistake, true)}
-                    className="hover:text-red-400 text-gray-500 text-[10px] font-bold transition-colors font-sans"
+                    className="hover:text-red-400 text-gray-500 text-[11px] font-bold transition-colors font-sans"
                   >
                     ✕
                   </button>
@@ -1109,7 +1109,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
           >
           {/* Table Header — columns driven by columnOrder for drag-to-reorder */}
           <div
-            className="grid gap-4 px-5 py-3.5 text-[10px] font-bold text-slate-500 dark:text-gray-400 uppercase tracking-[0.1em] sticky top-0 z-10 min-w-full w-max text-left bg-slate-50 dark:bg-[#0c0d14] border-b border-slate-200/60 dark:border-white/[0.03] rounded-t-[15px]"
+            className="grid gap-4 px-5 py-3.5 text-[11px] font-bold text-slate-500 dark:text-gray-400 uppercase tracking-[0.1em] sticky top-0 z-10 min-w-full w-max text-left bg-slate-50 dark:bg-[#0c0d14] border-b border-slate-200/60 dark:border-white/[0.03] rounded-t-[15px]"
             style={{
               gridTemplateColumns: 'var(--grid-template-columns)',
             }}
@@ -1221,7 +1221,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         <div
                           className="w-6 h-6 rounded-md flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
                           style={{
-                            background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
+                            background: 'linear-gradient(135deg, #1489ef, #0070db)',
                             boxShadow: '0 0 8px rgba(99,102,241,0.4), 0 1px 0 rgba(255,255,255,0.15) inset',
                           }}
                         >
@@ -1349,10 +1349,10 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       switch (colKey) {
                         case 'side': return (
                           <div key={colKey} className="flex items-center pr-2 h-full">
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg inline-flex items-center"
+                            <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg inline-flex items-center"
                               style={trade.type === 'Long'
-                                ? { background:'linear-gradient(135deg,rgba(16,185,129,0.1),rgba(16,185,129,0.04))', color:'#34d399', border:'1px solid rgba(16,185,129,0.2)', boxShadow:'0 0 8px rgba(16,185,129,0.08)' }
-                                : { background:'linear-gradient(135deg,rgba(239,68,68,0.1),rgba(239,68,68,0.04))', color:'#f87171', border:'1px solid rgba(239,68,68,0.2)', boxShadow:'0 0 8px rgba(239,68,68,0.08)' }
+                                ? { background:'linear-gradient(135deg,rgba(16,185,129,0.1),rgba(16,185,129,0.04))', color:'#41ce8a', border:'1px solid rgba(16,185,129,0.2)', boxShadow:'0 0 8px rgba(16,185,129,0.08)' }
+                                : { background:'linear-gradient(135deg,rgba(239,68,68,0.1),rgba(239,68,68,0.04))', color:'#f77172', border:'1px solid rgba(239,68,68,0.2)', boxShadow:'0 0 8px rgba(239,68,68,0.08)' }
                               }>{trade.type === 'Long' ? 'BUY' : 'SELL'}</span>
                           </div>
                         );
@@ -1412,7 +1412,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                               {activePopover?.tradeId === trade.id && activePopover?.type === 'strategy' && (
                                 <motion.div initial={{ opacity:0, y:6, scale:0.95 }} animate={{ opacity:1, y:0, scale:1 }} exit={{ opacity:0, y:6, scale:0.95 }} transition={{ duration:0.15, ease:[0.16,1,0.3,1] }}
                                   className="popover-container absolute left-0 top-full mt-1.5 z-30 bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl p-2 w-[180px] space-y-1 text-left">
-                                  <div className="text-[9px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Strategy</div>
+                                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Strategy</div>
                                   <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                                     <button type="button" onClick={() => { setActivePopover(null); onUpdateStrategy?.(trade, null); }}
                                       className={`w-full flex items-center justify-between text-left px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${!trade.strategy ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold' : 'text-slate-700 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-white/[0.04]'}`}>
@@ -1437,7 +1437,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                           <div key={colKey} className="relative flex items-center gap-1 pr-4 min-w-0 h-full pr-2">
                             {trade.emotional_state ? (
                               <button type="button" aria-label={`Change emotional state for ${trade.symbol} trade`} onClick={() => setActivePopover(activePopover?.tradeId === trade.id && activePopover?.type === 'mindset' ? null : { tradeId: trade.id, type: 'mindset' })}
-                                className={`popover-trigger text-[10px] px-2.5 py-1 rounded-lg border font-semibold capitalize tracking-wide transition-all ${EMOTIONS.find(e => e.value === trade.emotional_state)?.bg || 'bg-gray-500/10 text-gray-400 border-gray-500/20'}`}>
+                                className={`popover-trigger text-[11px] px-2.5 py-1 rounded-lg border font-semibold capitalize tracking-wide transition-all ${EMOTIONS.find(e => e.value === trade.emotional_state)?.bg || 'bg-gray-500/10 text-gray-400 border-gray-500/20'}`}>
                                 {trade.emotional_state}
                               </button>
                             ) : (
@@ -1450,7 +1450,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                               {activePopover?.tradeId === trade.id && activePopover?.type === 'mindset' && (
                                 <motion.div initial={{ opacity:0, y:6, scale:0.95 }} animate={{ opacity:1, y:0, scale:1 }} exit={{ opacity:0, y:6, scale:0.95 }} transition={{ duration:0.15, ease:[0.16,1,0.3,1] }}
                                   className="popover-container absolute left-0 top-full mt-1 z-30 bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl p-2 w-[160px] space-y-1 text-left">
-                                  <div className="text-[9px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Mindset</div>
+                                  <div className="text-[11px] font-bold font-mono text-slate-400 dark:text-gray-500 uppercase tracking-wider px-2 py-1">Set Mindset</div>
                                   <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                                     {EMOTIONS.map(emotion => {
                                       const isSelected = trade.emotional_state === emotion.value;
@@ -1479,7 +1479,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                                 const style = getTagStyle(tc?.color, false);
                                 return (
                                   <span key={tag} style={style} className="text-[11px] px-2.5 py-1 rounded-full border flex items-center gap-1.5 transition-colors duration-150 font-medium group/pill shrink-0">
-                                    {tag}<button type="button" onClick={() => onToggleTag(trade, tag, false)} className="hover:opacity-80 text-[10px] font-bold transition-opacity font-sans">✕</button>
+                                    {tag}<button type="button" onClick={() => onToggleTag(trade, tag, false)} className="hover:opacity-80 text-[11px] font-bold transition-opacity font-sans">✕</button>
                                   </span>
                                 );
                               })}
@@ -1501,7 +1501,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                                 const style = getTagStyle(tc?.color, true);
                                 return (
                                   <span key={mistake} style={style} className="text-[11px] px-2.5 py-1 rounded-full border flex items-center gap-1.5 transition-colors duration-150 font-medium group/pill shrink-0">
-                                    {mistake}<button type="button" onClick={() => onToggleTag(trade, mistake, true)} aria-label={`Remove mistake ${mistake}`} className="hover:opacity-80 text-[10px] font-bold transition-opacity font-sans">✕</button>
+                                    {mistake}<button type="button" onClick={() => onToggleTag(trade, mistake, true)} aria-label={`Remove mistake ${mistake}`} className="hover:opacity-80 text-[11px] font-bold transition-opacity font-sans">✕</button>
                                   </span>
                                 );
                               })}
@@ -1523,7 +1523,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                               aria-label={`View or edit notes for trade on ${trade.symbol}`}
                               className="w-full text-left text-xs text-gray-400 hover:text-white cursor-pointer select-none truncate hover:bg-white/[0.02] p-1.5 rounded-lg border border-transparent hover:border-white/[0.04] transition-all min-h-[24px] focus-visible:ring-1 focus-visible:ring-indigo-500 focus:outline-none"
                               title="Click to view/edit learnings">
-                              {trade.notes || <span className="text-gray-600 italic text-[10px]">Click to add note...</span>}
+                              {trade.notes || <span className="text-gray-600 italic text-[11px]">Click to add note...</span>}
                             </button>
                           </div>
                         );
@@ -1538,9 +1538,9 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                           <button
                             onClick={() => onScreenshotClick(trade.screenshot_url ?? '')}
                             className="p-1.5 rounded-lg transition-colors"
-                            style={{ color: 'var(--muted-foreground, #6b7280)' }}
-                            onMouseEnter={e => (e.currentTarget.style.color = '#818cf8')}
-                            onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6b7280)')}
+                            style={{ color: 'var(--muted-foreground, #6d747e)' }}
+                            onMouseEnter={e => (e.currentTarget.style.color = '#59a7fa')}
+                            onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6d747e)')}
                             aria-label="View screenshot"
                           >
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
@@ -1552,9 +1552,9 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                           type="button"
                           onClick={() => setShareTrade(trade)}
                           className="p-1.5 rounded-lg transition-colors"
-                          style={{ color: 'var(--muted-foreground, #6b7280)' }}
-                          onMouseEnter={e => (e.currentTarget.style.color = '#818cf8')}
-                          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6b7280)')}
+                          style={{ color: 'var(--muted-foreground, #6d747e)' }}
+                          onMouseEnter={e => (e.currentTarget.style.color = '#59a7fa')}
+                          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6d747e)')}
                           aria-label={`Share ${trade.symbol} trade card`}
                         >
                           <Share2 className="w-3.5 h-3.5" />
@@ -1564,9 +1564,9 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         <button
                           onClick={() => onDetailTradeClick(trade)}
                           className="p-1.5 rounded-lg transition-colors"
-                          style={{ color: 'var(--muted-foreground, #6b7280)' }}
+                          style={{ color: 'var(--muted-foreground, #6d747e)' }}
                           onMouseEnter={e => (e.currentTarget.style.color = 'var(--foreground)')}
-                          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6b7280)')}
+                          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6d747e)')}
                           aria-label="View details"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
@@ -1576,9 +1576,9 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         <button
                           onClick={() => onEditTradeClick(trade)}
                           className="p-1.5 rounded-lg transition-colors"
-                          style={{ color: 'var(--muted-foreground, #6b7280)' }}
+                          style={{ color: 'var(--muted-foreground, #6d747e)' }}
                           onMouseEnter={e => (e.currentTarget.style.color = 'var(--foreground)')}
-                          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6b7280)')}
+                          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6d747e)')}
                           aria-label="Edit trade"
                           data-testid="edit-trade-btn"
                         >
@@ -1590,9 +1590,9 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                           onClick={() => onDeleteTrade(trade.id)}
                           disabled={isDeleting === trade.id}
                           className="p-1.5 rounded-lg transition-colors disabled:opacity-50"
-                          style={{ color: 'var(--muted-foreground, #6b7280)' }}
-                          onMouseEnter={e => (e.currentTarget.style.color = '#f87171')}
-                          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6b7280)')}
+                          style={{ color: 'var(--muted-foreground, #6d747e)' }}
+                          onMouseEnter={e => (e.currentTarget.style.color = '#f77172')}
+                          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground, #6d747e)')}
                           aria-label="Delete trade"
                           data-testid="delete-trade-btn"
                         >
@@ -1725,7 +1725,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         const sideColors = getPLColorClasses(isLong ? 1 : -1, colorblindMode);
                         return (
                           <span
-                            className="text-[9px] font-bold px-2 py-0.5 rounded-lg uppercase tracking-wider"
+                            className="text-[11px] font-bold px-2 py-0.5 rounded-lg uppercase tracking-wider"
                             style={{
                               background: sideColors.hexBg,
                               color: sideColors.hexColor,
@@ -1737,7 +1737,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         );
                       })()}
                       {trade.account_id && accountsMap.has(trade.account_id) && (
-                        <span className="text-[8px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-semibold uppercase tracking-wider">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-semibold uppercase tracking-wider">
                           {accountsMap.get(trade.account_id)}
                         </span>
                       )}
@@ -1789,7 +1789,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   {/* Badges: Tags, Mindset, Mistakes */}
                   <div className="flex flex-wrap items-center gap-1.5 mb-3 relative z-10">
                     {trade.emotional_state && (
-                      <span className={`text-[9px] px-2.5 py-0.5 rounded-lg border font-semibold capitalize tracking-wide ${
+                      <span className={`text-[11px] px-2.5 py-0.5 rounded-lg border font-semibold capitalize tracking-wide ${
                         EMOTIONS.find(e => e.value === trade.emotional_state)?.bg || 'bg-gray-500/10 text-gray-400 border-gray-500/20'
                       }`}>
                         {trade.emotional_state}
@@ -1799,7 +1799,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       const tc = userTagsConfig.find(c => c.name.toLowerCase() === tag.toLowerCase());
                       const style = getTagStyle(tc?.color, false);
                       return (
-                        <span key={tag} style={style} className="text-[9px] px-2.5 py-0.5 rounded-lg border font-medium">
+                        <span key={tag} style={style} className="text-[11px] px-2.5 py-0.5 rounded-lg border font-medium">
                           {tag}
                         </span>
                       );
@@ -1808,7 +1808,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       const tc = userTagsConfig.find(c => c.name.toLowerCase() === mistake.toLowerCase());
                       const style = getTagStyle(tc?.color, true);
                       return (
-                        <span key={mistake} style={style} className="text-[9px] px-2.5 py-0.5 rounded-lg border font-medium">
+                        <span key={mistake} style={style} className="text-[11px] px-2.5 py-0.5 rounded-lg border font-medium">
                           {mistake}
                         </span>
                       );
@@ -1823,7 +1823,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         onClick={() => {
                           onNotesEditClick(trade);
                         }}
-                        className="text-[10px] text-gray-400 hover:text-white cursor-pointer select-none truncate font-medium italic text-left"
+                        className="text-[11px] text-gray-400 hover:text-white cursor-pointer select-none truncate font-medium italic text-left"
                         title="Click to view or edit learnings notes"
                       >
                         {trade.notes ? `Learnings: "${trade.notes}"` : '+ Add learning note...'}

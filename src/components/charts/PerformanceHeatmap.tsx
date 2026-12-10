@@ -100,7 +100,7 @@ const HeatMapCell = (props: any) => {
   };
   
   const luminance = getLuminance(fillColor);
-  textColor = luminance > 0.5 ? '#1f2937' : '#e5e7eb';
+  textColor = luminance > 0.5 ? '#1f2937' : '#e3e6eb';
   
   return (
     <g>
@@ -383,7 +383,7 @@ const PerformanceHeatmap: React.FC<PerformanceHeatmapProps> = ({
       {/* Best/Worst Times */}
       <div className="grid grid-cols-2 gap-3 mb-4">
           <div className="bg-slate-50 dark:bg-[var(--surface-3)] border border-slate-200 dark:border-white/[0.03] p-3 rounded-xl">
-          <p className="text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider text-[9px] mb-1.5">Best Performance</p>
+          <p className="text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider text-[11px] mb-1.5">Best Performance</p>
           <div className="flex justify-between items-center">
             <span className="text-xs text-slate-700 dark:text-gray-300">
               Best Day: <span className="font-bold text-emerald-600 dark:text-green-400">{bestDay}</span>
@@ -396,7 +396,7 @@ const PerformanceHeatmap: React.FC<PerformanceHeatmapProps> = ({
         
         {(metric === 'pnL' || metric === 'winRate') && (
             <div className="bg-slate-50 dark:bg-[var(--surface-3)] border border-slate-200 dark:border-white/[0.03] p-3 rounded-xl">
-            <p className="text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider text-[9px] mb-1.5">Worst Performance</p>
+            <p className="text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider text-[11px] mb-1.5">Worst Performance</p>
             <div className="flex justify-between items-center">
               <span className="text-xs text-slate-700 dark:text-gray-300">
                 Worst Day: <span className="font-bold text-rose-600 dark:text-red-400">{worstDay}</span>

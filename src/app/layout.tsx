@@ -1,33 +1,35 @@
 import './globals.css'
 import type { Metadata } from 'next'
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
+import { IBM_Plex_Sans, Schibsted_Grotesk } from 'next/font/google'
 import ClientNetworkWrapper from '@/components/common/ClientNetworkWrapper'
 import PageTransitionProvider from '@/providers/PageTransitionProvider'
 import { Providers } from '@/providers/Providers'
 import ToastProvider from '@/components/ui/ToastProvider'
 
-// Modern UI sans-serif font
-const jakarta = Plus_Jakarta_Sans({ 
+// UI + figures: IBM Plex Sans has true tabular numerals and an institutional voice.
+const plex = IBM_Plex_Sans({
   subsets: ['latin'],
-  variable: '--font-jakarta',
+  variable: '--font-ui',
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800']
+  weight: ['400', '500', '600', '700'],
 })
 
-// Institutional trading telemetry monospace font
-const jetbrainsMono = JetBrains_Mono({
+// Headlines: Schibsted Grotesk, a sharp editorial grotesque used with restraint.
+const schibsted = Schibsted_Grotesk({
   subsets: ['latin'],
-  variable: '--font-mono',
+  variable: '--font-display',
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800']
 })
+
+const description =
+  'The trading journal for funded and prop firm traders. Import from MT4/MT5, see the dollar cost of every rule you break, and stay inside your drawdown limits.'
 
 export const metadata: Metadata = {
-  title: 'TradeTrackr | Trading Journal & Analytics',
-  description: 'The professional trading journal that helps you track, analyze, and master your trading performance with AI-powered insights.',
+  title: 'TradeTrackr: the trading journal for funded traders',
+  description,
   openGraph: {
-    title: 'TradeTrackr | Trading Journal & Analytics',
-    description: 'The professional trading journal that helps you track, analyze, and master your trading performance with AI-powered insights.',
+    title: 'TradeTrackr: the trading journal for funded traders',
+    description,
     url: 'https://tradetrackr.com',
     siteName: 'TradeTrackr',
     images: [
@@ -43,8 +45,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TradeTrackr | Trading Journal & Analytics',
-    description: 'The professional trading journal that helps you track, analyze, and master your trading performance with AI-powered insights.',
+    title: 'TradeTrackr: the trading journal for funded traders',
+    description,
     images: ['https://tradetrackr.com/og-image.jpg'],
     creator: '@TradeTrackr',
   },
@@ -57,8 +59,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${jakarta.variable} ${jetbrainsMono.variable} font-sans antialiased text-slate-100 min-h-screen flex flex-col`}>
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-indigo-600 focus:text-white focus:rounded-lg focus:shadow-lg">
+      <body className={`${plex.variable} ${schibsted.variable} font-sans antialiased min-h-screen flex flex-col`}>
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-md">
           Skip to main content
         </a>
         <Providers>

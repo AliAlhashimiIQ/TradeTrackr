@@ -195,7 +195,7 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
 
           {/* Rename Input */}
           <div className="mb-4">
-            <label className="text-[9px] font-bold text-gray-500 uppercase tracking-[0.08em] block mb-1">Name</label>
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-[0.08em] block mb-1">Name</label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -217,7 +217,7 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
 
           {/* Color Palette */}
           <div className="mb-4">
-            <label className="text-[9px] font-bold text-gray-500 uppercase tracking-[0.08em] block mb-2">Color</label>
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-[0.08em] block mb-2">Color</label>
             <div className="grid grid-cols-5 gap-2">
               {TAG_COLORS.map(colorPreset => {
                 const isSelected = editingTag.color?.toLowerCase() === colorPreset.hex.toLowerCase() || editingTag.color?.toLowerCase() === colorPreset.name.toLowerCase();
@@ -272,7 +272,7 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
           </div>
 
           {/* Current Tags */}
-          <div className="text-[9px] font-bold text-gray-500 uppercase tracking-[0.08em] mb-2">Current {isMistake ? 'Mistakes' : 'Tags'}</div>
+          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-[0.08em] mb-2">Current {isMistake ? 'Mistakes' : 'Tags'}</div>
           <div className="flex flex-wrap gap-1.5 mb-3 items-center">
             {currentList.map((tag) => {
               const tc = userTagsConfig.find(c => c.name.toLowerCase() === tag.toLowerCase());
@@ -287,7 +287,7 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleTag(trade, tag, isMistake)}
-                    className="hover:opacity-80 text-[10px] font-bold transition-opacity"
+                    className="hover:opacity-80 text-[11px] font-bold transition-opacity"
                   >
                     ✕
                   </button>
@@ -333,7 +333,7 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
             <>
               <div className="border-t border-white/[0.06] my-2.5" />
               <div className="p-3 bg-black/[0.015] dark:bg-[#0d0e16]/60 border border-black/5 dark:border-white/[0.04] rounded-xl space-y-2">
-                <div className="text-[9px] font-bold text-indigo-400 uppercase tracking-widest">
+                <div className="text-[11px] font-bold text-indigo-400 uppercase tracking-widest">
                   Strategy Checklist ({trade.strategy})
                 </div>
                 <div className="space-y-1.5 max-h-[120px] overflow-y-auto pr-1">
@@ -354,12 +354,12 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
                           </div>
                           <span className="text-gray-300 text-[11px] truncate">{rule}</span>
                         </div>
-                        {isChecked && <span className="text-indigo-400 font-bold text-[10px]">✓</span>}
+                        {isChecked && <span className="text-indigo-400 font-bold text-[11px]">✓</span>}
                       </button>
                     );
                   })}
                 </div>
-                <div className="border-t border-white/[0.04] pt-1.5 flex justify-between text-[9px] text-gray-500">
+                <div className="border-t border-white/[0.04] pt-1.5 flex justify-between text-[11px] text-gray-500">
                   <span>Rules Met:</span>
                   <span>{strategyRules.filter(r => currentList.includes(r)).length} / {strategyRules.length}</span>
                 </div>
@@ -370,7 +370,7 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
           <div className="border-t border-white/[0.06] my-2.5" />
 
           {/* Select a Tag */}
-          <div className="text-[9px] font-bold text-gray-500 uppercase tracking-[0.08em] mb-2">Select a {isMistake ? 'Mistake' : 'Tag'}</div>
+          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-[0.08em] mb-2">Select a {isMistake ? 'Mistake' : 'Tag'}</div>
           <input
             type="text"
             placeholder={`Search ${isMistake ? 'mistakes' : 'tags'}...`}
@@ -406,7 +406,7 @@ export const InlineTagPopover: React.FC<InlineTagPopoverProps> = ({
                           setEditingTag({
                             id: tagConfig?.id,
                             name: tag,
-                            color: tagConfig?.color || (isMistake ? '#ef4444' : '#6366f1')
+                            color: tagConfig?.color || (isMistake ? '#eb4750' : '#1489ef')
                           });
                         }}
                         className="opacity-0 group-hover/item:opacity-100 p-1 text-gray-400 hover:text-white hover:bg-white/5 rounded transition-all"

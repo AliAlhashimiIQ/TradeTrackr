@@ -1,16 +1,19 @@
-import React, { useId } from 'react'
+import React from 'react'
 
 interface LogoProps {
   className?: string
   size?: number | string
+  /** Kept for backwards compatibility; the mark is always the solid brand tile. */
   useGradient?: boolean
+  /** Render only the tick glyph in currentColor (for use on coloured backgrounds). */
+  glyphOnly?: boolean
 }
 
-export const Logo: React.FC<LogoProps> = ({ className = '', size = 24, useGradient = true }) => {
-  const uniqueId = useId()
-  const gradientId = `logo-gradient-${uniqueId.replace(/:/g, '')}`
-  const strokeColor = useGradient ? `url(#${gradientId})` : 'currentColor';
-
+/**
+ * The TradeTrackr mark: a tick whose long stroke rises like a price move,
+ * with one pullback on the way up (a higher low). Discipline, then growth.
+ */
+export const Logo: React.FC<LogoProps> = ({ className = '', size = 24, glyphOnly = false }) => {
   return (
     <svg
       className={className}
@@ -19,53 +22,29 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 24, useGradie
       viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#6366f1" />
-          <stop offset="50%" stopColor="#4f46e5" />
-          <stop offset="100%" stopColor="#3b82f6" />
-        </linearGradient>
-      </defs>
-      {/* Monogram T & R with Up-trending stock chart arrow (Favicon style) */}
+      {!glyphOnly && <rect width="24" height="24" rx="6" fill="#0070db" />}
       <path
-        d="M 6 11.5 V 6 H 12"
-        stroke={strokeColor}
+        d="M5.75 12.5 L9.5 16.25 L13.25 11 L15 12.75 L18.25 7"
+        stroke={glyphOnly ? 'currentColor' : '#ffffff'}
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M 12 6 V 18"
-        stroke={strokeColor}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 9.5 18 H 14.5"
-        stroke={strokeColor}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 6 15.5 L 11.5 10 L 14 12.5 L 18 5.5"
-        stroke={strokeColor}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 14.5 5.5 H 18 V 9"
-        stroke={strokeColor}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <circle cx="18.25" cy="7" r="1.5" fill={glyphOnly ? 'currentColor' : '#ffffff'} />
     </svg>
   )
 }
 
-export default Logo
+/** Mark + wordmark lockup used in navigation and auth screens. */
+export const Wordmark: React.FC<{ className?: string; size?: number }> = ({ className = '', size = 24 }) => (
+  <span className={`inline-flex items-center gap-2 ${className}`}>
+    <Logo size={size} />
+    <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--foreground)]">
+      TradeTrackr
+    </span>
+  </span>
+)
 
+export default Logo

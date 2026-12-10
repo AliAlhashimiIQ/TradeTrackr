@@ -119,12 +119,12 @@ const MistakesCostChart: React.FC<MistakesCostChartProps> = ({ trades }) => {
 
           <div className="flex items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 px-3.5 py-2 rounded-lg shrink-0 font-mono text-[11px] shadow-sm">
             <div>
-              <div className="text-slate-500 text-[10px]">Actual PF</div>
+              <div className="text-slate-500 text-[11px]">Actual PF</div>
               <div className="text-slate-900 dark:text-slate-200 font-bold">{actualPF.toFixed(2)}</div>
             </div>
             <div className="text-slate-400 dark:text-slate-600">→</div>
             <div>
-              <div className="text-emerald-600 dark:text-emerald-400 text-[10px]">Disciplined PF</div>
+              <div className="text-emerald-600 dark:text-emerald-400 text-[11px]">Disciplined PF</div>
               <div className="text-emerald-600 dark:text-emerald-400 font-bold">{disciplinedPF.toFixed(2)}</div>
             </div>
           </div>
@@ -144,8 +144,8 @@ const MistakesCostChart: React.FC<MistakesCostChartProps> = ({ trades }) => {
             <YAxis 
               dataKey="name" 
               type="category" 
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
-              stroke="#475569"
+              tick={{ fill: '#9aa0aa', fontSize: 11 }}
+              stroke="#4f565f"
               width={110}
             />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(128,128,128,0.03)' }} />
@@ -153,7 +153,7 @@ const MistakesCostChart: React.FC<MistakesCostChartProps> = ({ trades }) => {
               {data.map((entry, index) => (
                 <Cell 
                   key={`cell-${index}`} 
-                  fill={entry.cost < 0 ? '#ef4444' : '#10b981'} 
+                  fill={entry.cost < 0 ? '#eb4750' : '#15b472'} 
                   fillOpacity={0.95}
                 />
               ))}
