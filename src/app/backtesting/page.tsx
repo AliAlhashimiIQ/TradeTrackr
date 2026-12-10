@@ -58,7 +58,7 @@ export default function BacktestingPage() {
   const [entryPrice, setEntryPrice] = useState<number | null>(null);
   const [takeProfit, setTakeProfit] = useState<number | null>(null);
   const [stopLoss, setStopLoss] = useState<number | null>(null);
-  const [simulationLogs, setSimulationLogs] = useState<string[]>(['Simulator engine ready. Select trade direction.']);
+  const [simulationLogs, setSimulationLogs] = useState<string[]>(['Ready. Pick Buy or Sell to start.']);
 
   const playIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -334,11 +334,11 @@ export default function BacktestingPage() {
           <div className="lg:col-span-4 flex flex-col gap-6">
             
             {/* Waitlist Form Card */}
-            <div className="bg-slate-50 dark: border border-slate-200 dark:border-indigo-500/20 rounded-3xl p-6 shadow-xl relative overflow-hidden">
-              <span className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block mb-1">Coming Soon Features</span>
-              <h2 className="text-lg font-bold mb-2 text-slate-900 dark:text-white">Request Beta Access</h2>
+            <div className="card p-6 relative overflow-hidden">
+              <span className="text-xs font-medium text-[var(--fg-subtle)] block mb-1">Coming soon</span>
+              <h2 className="text-lg font-semibold mb-2 text-[var(--foreground)]">Get early access to full replay</h2>
               <p className="text-slate-500 dark:text-gray-400 text-xs leading-relaxed mb-5">
-                Practice execution bar-by-bar with 24h CFD index & Forex feeds. Get notified when early beta begins.
+                Replay any day on indices and forex, bar by bar. Leave your email and we will tell you when it opens.
               </p>
 
               {submitted ? (
@@ -359,7 +359,7 @@ export default function BacktestingPage() {
                     type="submit"
                     className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
                   >
-                    Join Waitlist
+                    Notify me
                   </button>
                 </form>
               )}
@@ -399,7 +399,7 @@ export default function BacktestingPage() {
                 {tradeState === 'IDLE' && (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Standby mode active.</span>
+                    <span>Waiting for your first trade.</span>
                   </>
                 )}
               </div>
@@ -408,44 +408,21 @@ export default function BacktestingPage() {
           </div>
         </div>
 
-        {/* Feature Grid Details */}
-        <div className="border-t border-slate-200 dark:border-white/5 pt-12">
-          <h3 className="text-center text-xs font-extrabold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-10">
-            Why Backtest with TradeTrackr?
-          </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-white/5 rounded-2xl p-6 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-colors">
-              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <section aria-labelledby="bt-why" className="border-t border-[var(--hairline)] pt-10">
+          <h2 id="bt-why" className="text-lg font-semibold text-[var(--foreground)] mb-6">What full replay will add</h2>
+          <dl className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
+            {[
+              { t: 'Speed control', d: 'Step one bar at a time, or speed up to test weeks of price action in one sitting.' },
+              { t: 'Drawing tools', d: 'Mark zones and Fibonacci levels, and see your risk in dollars before you click.' },
+              { t: 'Linked to your playbook', d: 'Tag each practice trade with a setup and compare it with your live results.' },
+            ].map(f => (
+              <div key={f.t} className="border-l-2 border-[var(--hairline)] pl-4">
+                <dt className="text-[15px] font-semibold text-[var(--foreground)]">{f.t}</dt>
+                <dd className="mt-1.5 text-sm text-[var(--fg-muted)] leading-relaxed">{f.d}</dd>
               </div>
-              <h4 className="text-base font-bold text-slate-900 dark:text-white mb-2">Replay Speed Control</h4>
-              <p className="text-slate-500 dark:text-gray-400 text-xs leading-relaxed">
-                Step through charts bar-by-bar at your own pace. Increase speed to test multiple trading weeks in a single session.
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-white/5 rounded-2xl p-6 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-colors">
-              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
-              </div>
-              <h4 className="text-base font-bold text-slate-900 dark:text-white mb-2">Interactive Drawings</h4>
-              <p className="text-slate-500 dark:text-gray-400 text-xs leading-relaxed">
-                Easily draw Fibonacci, supply/demand zones, and place target boundaries with real-time risk calculations.
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-white/5 rounded-2xl p-6 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-colors">
-              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-              </div>
-              <h4 className="text-base font-bold text-slate-900 dark:text-white mb-2">Detailed Playbooks</h4>
-              <p className="text-slate-500 dark:text-gray-400 text-xs leading-relaxed">
-                Link simulator runs directly to your playbook strategies, generating rich reports to isolate patterns that yield high return rates.
-              </p>
-            </div>
-          </div>
-        </div>
+            ))}
+          </dl>
+        </section>
       </div>
     </AuthenticatedLayout>
   );

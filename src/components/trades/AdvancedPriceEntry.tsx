@@ -153,14 +153,14 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
           <svg className="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
-          Advanced Price Entry
+          Advanced price entry
         </h3>
 
         {/* Market Data */}
         <div className="mb-6">
           <div className="grid grid-cols-3 gap-4">
             <div className="bg-slate-50 dark:bg-gradient-to-r dark:from-indigo-900/10 dark:to-blue-900/10 rounded-xl border border-slate-200 dark:border-indigo-900/20 p-4">
-              <div className="text-xs text-slate-500 dark:text-indigo-300/70 mb-1">Market Price</div>
+              <div className="text-xs text-slate-500 dark:text-indigo-300/70 mb-1">Market price</div>
               <div className="text-lg font-bold text-slate-900 dark:text-white">
                 {isLoading ? (
                   <div className="animate-pulse bg-slate-200 dark:bg-indigo-900/30 h-6 w-24 rounded"></div>
@@ -227,7 +227,7 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
         {/* Entry Price */}
         <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-semibold text-slate-700 dark:text-indigo-300">Entry Price</label>
+              <label className="text-sm font-semibold text-slate-700 dark:text-indigo-300">Entry price</label>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -239,7 +239,7 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
                     : 'bg-slate-100 dark:bg-gray-800/50 text-slate-400 dark:text-gray-500 cursor-not-allowed'
                 }`}
               >
-                Use Market
+                Use market
               </motion.button>
             </div>
             <div className="relative">
@@ -260,7 +260,7 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
         {/* Exit Price */}
         <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-semibold text-slate-700 dark:text-indigo-300">Exit Price</label>
+              <label className="text-sm font-semibold text-slate-700 dark:text-indigo-300">Exit price</label>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -272,7 +272,7 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
                     : 'bg-slate-100 dark:bg-gray-800/50 text-slate-400 dark:text-gray-500 cursor-not-allowed'
                 }`}
               >
-                Use Market
+                Use market
               </motion.button>
             </div>
             <div className="relative">
@@ -308,7 +308,7 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
 
         {/* Visual Price Slider */}
         <div>
-          <label className="block text-sm font-semibold text-slate-700 dark:text-indigo-300 mb-2">Visual Price Range</label>
+          <label className="block text-sm font-semibold text-slate-700 dark:text-indigo-300 mb-2">Visual price range</label>
           <input
             type="range"
             min="0"

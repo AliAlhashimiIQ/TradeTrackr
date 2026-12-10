@@ -206,7 +206,7 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
     return (
       <div className={`bg-white/80 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-black/5 dark:border-white/5 overflow-hidden shadow-2xl ${className}`}>
         <div className="p-4 border-b border-black/5 dark:border-white/5">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Economic Calendar</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Economic calendar</h2>
         </div>
         <div className="p-8 flex justify-center">
           <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
@@ -231,7 +231,7 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
       )}
 
       <div className="p-4 border-b border-black/5 dark:border-white/5 flex justify-between items-center flex-wrap gap-3">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Economic Calendar</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Economic calendar</h2>
         
         <div className="flex items-center space-x-3">
           {/* View toggle */}

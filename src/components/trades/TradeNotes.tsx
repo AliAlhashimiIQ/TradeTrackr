@@ -128,7 +128,7 @@ export default function TradeNotes({ tradeId, userId }: TradeNotesProps) {
 
   return (
     <div className="bg-[#0f1117] rounded-lg shadow-md p-4">
-      <h3 className="text-xl font-semibold text-white mb-4">Trade Notes</h3>
+      <h3 className="text-xl font-semibold text-white mb-4">Trade notes</h3>
       
       {/* Error message */}
       {error && (

@@ -32,7 +32,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34M12 2a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
             </svg>
           </div>
-          <h3 className="text-white font-bold text-lg mb-2">No Challenge Active</h3>
+          <h3 className="text-white font-bold text-lg mb-2">No challenge active</h3>
           <p className="text-gray-500 text-sm max-w-sm mb-6">
             Set up your prop firm challenge in Settings to track your progress, consistency score, and violation risks.
           </p>
@@ -43,7 +43,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            Set Up Prop Firm
+            Set up prop firm
           </Link>
         </div>
         
@@ -164,14 +164,14 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
       {/* Daily Breakdown Table */}
       {pnlByDay.length > 0 && (
         <div className={panelClass}>
-          <h4 className="text-white font-semibold mb-4">Daily Breakdown</h4>
+          <h4 className="text-white font-semibold mb-4">Daily breakdown</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-[11px] text-gray-500 uppercase tracking-wider border-b border-white/[0.05]">
                   <th className="text-left pb-2 font-semibold">Date</th>
                   <th className="text-center pb-2 font-semibold">Trades</th>
-                  <th className="text-center pb-2 font-semibold">Win Rate</th>
+                  <th className="text-center pb-2 font-semibold">Win rate</th>
                   <th className="text-right pb-2 font-semibold">P&L</th>
                   <th className="text-right pb-2 font-semibold">% of DD Limit</th>
                   <th className="text-center pb-2 font-semibold">Status</th>
@@ -222,7 +222,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
 
       {/* Rules Reminder */}
       <div className={`${panelClass} bg-indigo-500/5 border-indigo-500/20`}>
-        <h4 className="text-indigo-300 font-semibold mb-3 text-sm">Challenge Rules Reminder</h4>
+        <h4 className="text-indigo-300 font-semibold mb-3 text-sm">Challenge rules reminder</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
           <div className="flex items-center gap-2 text-gray-400">
             <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -243,7 +243,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
           {tier.trailingDrawdown && (
             <div className="flex items-center gap-2 text-amber-400 col-span-2">
               <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-              <strong>Trailing Drawdown</strong> — your limit follows your peak equity
+              <strong>Trailing drawdown</strong> — your limit follows your peak equity
             </div>
           )}
           {tier.newsRestrictionMinutes > 0 && (

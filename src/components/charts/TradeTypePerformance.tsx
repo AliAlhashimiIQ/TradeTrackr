@@ -389,7 +389,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
     <div className="w-full bg-white dark:bg-[var(--surface-2)] border border-slate-200 dark:border-white/[0.05] rounded-2xl p-5 shadow-sm">
       <div className="flex justify-between items-center mb-4">
         <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-          Trade Type Performance
+          Trade type performance
         </div>
         {isClient && (
           <div className="flex space-x-1 bg-slate-100 dark:bg-slate-950/40 p-1 rounded-xl border border-slate-200/60 dark:border-white/5">
@@ -421,7 +421,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
           <div className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2 flex items-center justify-between">
             <div className="flex items-center">
               <span className="h-2.5 w-2.5 rounded-full bg-indigo-500 mr-1.5"></span>
-              <span>Long Trades</span>
+              <span>Long trades</span>
             </div>
             {betterPnL === 'Long' && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[11px] font-mono font-bold">
@@ -438,7 +438,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win Rate</div>
+              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win rate</div>
               <div className="text-base font-bold text-slate-900 dark:text-white flex items-center">
                 {formatPercent(longData.winRate)}
                 {betterWinRate === 'Long' && (
@@ -467,7 +467,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
           <div className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2 flex items-center justify-between">
             <div className="flex items-center">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-500 mr-1.5"></span>
-              <span>Short Trades</span>
+              <span>Short trades</span>
             </div>
             {betterPnL === 'Short' && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[11px] font-mono font-bold">
@@ -484,7 +484,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win Rate</div>
+              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win rate</div>
               <div className="text-base font-bold text-slate-900 dark:text-white flex items-center">
                 {formatPercent(shortData.winRate)}
                 {betterWinRate === 'Short' && (

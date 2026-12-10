@@ -65,7 +65,7 @@ const DashboardPerformanceOverview: React.FC<DashboardPerformanceOverviewProps> 
     <div className="rounded-2xl overflow-hidden">
       {/* Header with timeframe selector */}
       <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-slate-100">Performance Overview</h2>
+        <h2 className="text-lg font-semibold text-slate-100">Performance overview</h2>
         
         <div className="text-sm text-slate-400">
           Showing data for: <span className="text-slate-200">{dateRange.toUpperCase()}</span>
@@ -74,7 +74,7 @@ const DashboardPerformanceOverview: React.FC<DashboardPerformanceOverviewProps> 
       
       {/* Chart Type Selector */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center px-5 pt-5 mb-5 gap-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Equity Curve</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Equity curve</h3>
         
         <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-1 space-x-1">
           <button 
@@ -133,7 +133,7 @@ const DashboardPerformanceOverview: React.FC<DashboardPerformanceOverviewProps> 
         {hasTrades ? (
           <div className="flex flex-col items-center">
             <div className="text-4xl font-semibold text-indigo-300 mb-2">{healthScore}/100</div>
-            <div className="text-sm text-slate-400">Trading Health Score</div>
+            <div className="text-sm text-slate-400">Trading health score</div>
           </div>
         ) : (
           <div className="text-slate-400 text-center">Add more trades to see your Trading Health Score.</div>

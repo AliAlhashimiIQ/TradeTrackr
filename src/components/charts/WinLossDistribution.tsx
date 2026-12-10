@@ -227,7 +227,7 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
                 onChange={(e) => setShowLabels(e.target.checked)}
                 className="rounded text-indigo-600 focus:ring-indigo-500 h-3.5 w-3.5 border-slate-300 dark:border-white/10 dark:bg-slate-900"
               />
-              <span>Show Labels</span>
+              <span>Show labels</span>
             </label>
           </div>
         )}
@@ -236,7 +236,7 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
       {/* Stats summary */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-3 rounded-xl">
-          <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Win Rate</div>
+          <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Win rate</div>
           <div className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-baseline gap-1.5">
             {formattedStats.winRate}
             <span className="text-[11px] text-slate-405 dark:text-gray-500 font-semibold font-mono">
@@ -252,11 +252,11 @@ const WinLossDistribution: React.FC<WinLossDistributionProps> = ({
         </div>
         <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-3 rounded-xl flex justify-between gap-2">
           <div>
-            <div className="text-[11px] font-bold text-emerald-600 dark:text-green-400 uppercase tracking-wider mb-0.5">Avg Win</div>
+            <div className="text-[11px] font-bold text-emerald-600 dark:text-green-400 uppercase tracking-wider mb-0.5">Avg win</div>
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{formattedStats.averageWin}</div>
           </div>
           <div>
-            <div className="text-[11px] font-bold text-rose-600 dark:text-red-400 uppercase tracking-wider mb-0.5">Avg Loss</div>
+            <div className="text-[11px] font-bold text-rose-600 dark:text-red-400 uppercase tracking-wider mb-0.5">Avg loss</div>
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{formattedStats.averageLoss}</div>
           </div>
         </div>

@@ -207,7 +207,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
               title="Share Social P&L Card"
             >
               <Share2 className="w-3.5 h-3.5" />
-              <span>Share Card</span>
+              <span>Share card</span>
             </button>
 
             {onEdit && (
@@ -287,7 +287,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                 } shadow-sm`}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Realized Net Return
+                      Realized net return
                     </span>
                     <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
                       isProfit 
@@ -324,7 +324,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
-                        Entry Price
+                        Entry price
                       </span>
                       <span className="font-mono text-lg font-bold text-slate-900 dark:text-white block">
                         {formatCurrency(trade.entry_price)}
@@ -336,7 +336,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
 
                     <div className="p-3.5 rounded-xl bg-white dark:bg-[#121524] border border-slate-200/70 dark:border-white/[0.04]">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
-                        Exit Price
+                        Exit price
                       </span>
                       <span className="font-mono text-lg font-bold text-slate-900 dark:text-white block">
                         {formatCurrency(trade.exit_price)}
@@ -392,7 +392,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
 
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
-                      Primary Strategy
+                      Primary strategy
                     </span>
                     {trade.strategy ? (
                       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 text-xs font-bold">
@@ -406,7 +406,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
 
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
-                      Psychological State
+                      Psychological state
                     </span>
                     {trade.emotional_state ? (
                       <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-xs font-bold capitalize">
@@ -424,7 +424,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                   <div>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5 flex items-center gap-2">
                       <Tag className="w-3.5 h-3.5" />
-                      Strategy Tags
+                      Strategy tags
                     </h3>
                     {trade.tags && trade.tags.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
@@ -443,7 +443,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                     <div className="pt-3 border-t border-slate-100 dark:border-white/[0.04]">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-2.5 flex items-center gap-2">
                         <AlertTriangle className="w-3.5 h-3.5" />
-                        Mistakes Logged
+                        Mistakes logged
                       </h3>
                       <div className="flex flex-wrap gap-1.5">
                         {trade.mistakes.map((mistake, i) => (
@@ -523,7 +523,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                   <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3">
                     <ImageIcon className="w-6 h-6" />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">No Screenshot Attached</h4>
+                  <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">No screenshot attached</h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
                     You can paste chart links or upload screenshots via the trades table.
                   </p>
@@ -577,7 +577,7 @@ export default function TradeDetail({ trade, onClose, onEdit, onDelete, onUpdate
                 />
               </div>
               <div className="w-full max-w-4xl mt-4 flex items-center justify-between border-t border-slate-100 dark:border-white/[0.04] pt-4">
-                <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Playback Speed</span>
+                <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Playback speed</span>
                 <div className="flex bg-slate-100 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.06] rounded-xl p-1 gap-1">
                   {[0.5, 1.0, 1.5, 2.0].map((spd) => (
                     <button

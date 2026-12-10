@@ -343,7 +343,7 @@ const PerformanceHeatmap: React.FC<PerformanceHeatmapProps> = ({
     <div className="w-full bg-white dark:bg-[var(--surface-2)] border border-slate-200 dark:border-white/[0.05] rounded-2xl p-5 shadow-sm">
       <div className="flex justify-between items-center mb-4">
         <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-          Trading Performance Heatmap
+          Trading performance heatmap
         </div>
         {isClient && (
           <div className="flex items-center space-x-4">
@@ -354,7 +354,7 @@ const PerformanceHeatmap: React.FC<PerformanceHeatmapProps> = ({
                 onChange={(e) => setDisplayValues(e.target.checked)}
                 className="rounded text-indigo-600 focus:ring-indigo-500 h-3.5 w-3.5 border-slate-300 dark:border-white/10 dark:bg-slate-900"
               />
-              <span>Show Values</span>
+              <span>Show values</span>
             </label>
             <div className="flex space-x-2 bg-slate-100 dark:bg-slate-950/40 p-1 rounded-xl border border-slate-200/60 dark:border-white/5">
               <button
@@ -367,7 +367,7 @@ const PerformanceHeatmap: React.FC<PerformanceHeatmapProps> = ({
                 onClick={() => setMetric('winRate')}
                 className={`px-3 py-1 text-xs font-bold rounded-lg transition-all duration-150 ${metric === 'winRate' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 dark:text-gray-300 hover:bg-slate-200 dark:hover:bg-[var(--surface-3)]'}`}
               >
-                Win Rate
+                Win rate
               </button>
               <button
                 onClick={() => setMetric('trades')}
@@ -383,7 +383,7 @@ const PerformanceHeatmap: React.FC<PerformanceHeatmapProps> = ({
       {/* Best/Worst Times */}
       <div className="grid grid-cols-2 gap-3 mb-4">
           <div className="bg-slate-50 dark:bg-[var(--surface-3)] border border-slate-200 dark:border-white/[0.03] p-3 rounded-xl">
-          <p className="text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider text-[11px] mb-1.5">Best Performance</p>
+          <p className="text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider text-[11px] mb-1.5">Best performance</p>
           <div className="flex justify-between items-center">
             <span className="text-xs text-slate-700 dark:text-gray-300">
               Best Day: <span className="font-bold text-emerald-600 dark:text-green-400">{bestDay}</span>
@@ -396,7 +396,7 @@ const PerformanceHeatmap: React.FC<PerformanceHeatmapProps> = ({
         
         {(metric === 'pnL' || metric === 'winRate') && (
             <div className="bg-slate-50 dark:bg-[var(--surface-3)] border border-slate-200 dark:border-white/[0.03] p-3 rounded-xl">
-            <p className="text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider text-[11px] mb-1.5">Worst Performance</p>
+            <p className="text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider text-[11px] mb-1.5">Worst performance</p>
             <div className="flex justify-between items-center">
               <span className="text-xs text-slate-700 dark:text-gray-300">
                 Worst Day: <span className="font-bold text-rose-600 dark:text-red-400">{worstDay}</span>

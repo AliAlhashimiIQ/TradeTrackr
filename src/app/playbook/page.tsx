@@ -376,7 +376,7 @@ export default function PlaybookPage() {
           className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-2xl text-xs transition-all shadow-lg flex items-center gap-2 self-start md:self-center hover:scale-[1.02] active:scale-[0.98]"
         >
           <Plus className="w-4 h-4" />
-          <span>Add Strategy</span>
+          <span>Add strategy</span>
         </button>
       </div>
 
@@ -394,7 +394,7 @@ export default function PlaybookPage() {
             onClick={() => setShowAddModal(true)}
             className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-xs transition-all shadow-md active:scale-95"
           >
-            Create Strategy
+            Create strategy
           </button>
         </div>
       ) : (
@@ -405,7 +405,7 @@ export default function PlaybookPage() {
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center justify-between px-1">
               <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Playbook Catalog
+                Playbook catalog
               </span>
               <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
                 {tags.length} Models
@@ -499,7 +499,7 @@ export default function PlaybookPage() {
                       onClick={() => setShowDeleteConfirm(true)}
                       className="text-xs font-bold text-rose-600 hover:text-rose-700 dark:text-rose-400 px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/20 rounded-xl transition-all active:scale-95"
                     >
-                      Delete Playbook
+                      Delete playbook
                     </button>
                     
                     <button
@@ -512,7 +512,7 @@ export default function PlaybookPage() {
                       ) : (
                         <Save className="w-3.5 h-3.5" />
                       )}
-                      <span>Save Changes</span>
+                      <span>Save changes</span>
                     </button>
                   </div>
                 </div>
@@ -755,7 +755,7 @@ export default function PlaybookPage() {
           >
             <div className="flex justify-between items-center mb-5">
               <h2 className="text-lg font-black text-slate-900 dark:text-white">
-                Create Strategy Playbook
+                Create strategy playbook
               </h2>
               <button 
                 onClick={() => setShowAddModal(false)} 
@@ -768,7 +768,7 @@ export default function PlaybookPage() {
             <form onSubmit={handleCreateStrategy} className="space-y-4">
               <div>
                 <label className="block text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
-                  Strategy Name
+                  Strategy name
                 </label>
                 <input
                   type="text"
@@ -782,7 +782,7 @@ export default function PlaybookPage() {
 
               <div>
                 <label className="block text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
-                  Accent Color
+                  Accent color
                 </label>
                 <div className="flex gap-2.5">
                   <input

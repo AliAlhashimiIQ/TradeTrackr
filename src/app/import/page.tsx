@@ -269,7 +269,7 @@ export default function ImportPage() {
                     className="card p-6 space-y-4 overflow-hidden border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-white/[0.02]"
                   >
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">Column Mapping</h3>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">Column mapping</h3>
                       <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
                         {COLUMN_PRESETS.map((p) => (
                           <button
@@ -373,7 +373,7 @@ export default function ImportPage() {
                       </svg>
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-sm font-semibold text-white mb-0.5">Broker Server Timezone</h3>
+                      <h3 className="text-sm font-semibold text-white mb-0.5">Broker server timezone</h3>
                       <p className="text-xs text-gray-500 mb-3">
                         MT5 exports use your broker&apos;s server time. Select the correct offset so trade times are stored accurately.
                         Most brokers use <span className="text-amber-400 font-medium">GMT+2</span> or <span className="text-amber-400 font-medium">GMT+3</span>.
@@ -412,7 +412,7 @@ export default function ImportPage() {
               {/* Parse Errors */}
               {parseErrors.length > 0 && (
                 <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm space-y-1">
-                  <p className="font-semibold">Parse Warnings</p>
+                  <p className="font-semibold">Parse warnings</p>
                   {parseErrors.map((e, i) => <p key={i} className="opacity-80">• {e}</p>)}
                 </div>
               )}
@@ -427,7 +427,7 @@ export default function ImportPage() {
                   {/* Target Account Selector */}
                   <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h3 className="text-sm font-semibold text-white">Target Trading Account</h3>
+                      <h3 className="text-sm font-semibold text-white">Target trading account</h3>
                       <p className="text-xs text-gray-500 mt-0.5">Select the account these trades should be imported into.</p>
                     </div>
                     <div className="w-full sm:w-64">
@@ -582,7 +582,7 @@ export default function ImportPage() {
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-white mb-2">Import Complete</h2>
+                <h2 className="text-2xl font-bold text-white mb-2">Import complete</h2>
                 <p className="text-gray-400">Your trades have been added to your journal.</p>
               </div>
 
@@ -611,7 +611,7 @@ export default function ImportPage() {
 
               <div className="flex items-center justify-center gap-3">
                 <button onClick={reset} className="px-4 py-2.5 text-sm bg-white/[0.04] border border-white/[0.07] text-gray-300 hover:text-white rounded-xl transition-all">
-                  Import Another File
+                  Import another file
                 </button>
                 <button onClick={() => router.push('/trades')} className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-all">
                   View Trades →
@@ -623,7 +623,7 @@ export default function ImportPage() {
 
         {/* Import History */}
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-white">Import History</h2>
+          <h2 className="text-lg font-semibold text-white">Import history</h2>
           {historyLoading ? (
             <div className="card p-6 space-y-3">
               {[1, 2, 3].map((i) => (

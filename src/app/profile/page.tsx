@@ -203,14 +203,14 @@ export default function ProfilePage() {
             <div className="rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.02] p-6 shadow-sm">
               <h2 className="text-base font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                Performance Telemetry
+                Performance telemetry
               </h2>
               
               <div className="space-y-4">
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/[0.04]">
                   <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">
                     <Calendar className="w-3.5 h-3.5" />
-                    Member Since
+                    Member since
                   </div>
                   <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                     {profileData?.created_at ? new Date(profileData.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Unknown'}
@@ -220,7 +220,7 @@ export default function ProfilePage() {
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/[0.04]">
                   <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">
                     <BarChart3 className="w-3.5 h-3.5" />
-                    Total Logged Trades
+                    Total logged trades
                   </div>
                   <p className="text-2xl font-black font-mono text-indigo-600 dark:text-indigo-400">
                     {userStats.totalTrades}
@@ -244,7 +244,7 @@ export default function ProfilePage() {
           {/* Account Settings Form */}
           <div className="lg:col-span-2">
             <div className="rounded-3xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.02] p-6 sm:p-8 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-6">Account Settings</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-6">Account settings</h2>
               
               {formData && (
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -308,7 +308,7 @@ export default function ProfilePage() {
                     
                     <div>
                       <label htmlFor="full_name" className="block text-xs font-mono font-bold uppercase tracking-wider mb-2 text-slate-700 dark:text-slate-300">
-                        Full Name
+                        Full name
                       </label>
                       <input
                         id="full_name"
@@ -324,7 +324,7 @@ export default function ProfilePage() {
                   
                   <div>
                     <label htmlFor="email" className="block text-xs font-mono font-bold uppercase tracking-wider mb-2 text-slate-700 dark:text-slate-300">
-                      Email Address
+                      Email address
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">

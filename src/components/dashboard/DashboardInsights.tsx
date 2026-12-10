@@ -317,7 +317,7 @@ const DashboardInsights: React.FC<DashboardInsightsProps> = ({
   return (
     <div className="rounded-2xl overflow-hidden">
       <div className="p-5 border-b border-slate-800">
-        <h2 className="text-lg font-semibold text-slate-100">Trading Insights</h2>
+        <h2 className="text-lg font-semibold text-slate-100">Trading insights</h2>
         <div className="text-sm text-slate-400 mt-1">Analysis for {dateRange.toUpperCase()}</div>
       </div>
       

@@ -196,23 +196,23 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
 
   const getConfidenceLabel = (rating: number) => {
     switch (rating) {
-      case 1: return '1/5 · Defensive / Cautious';
-      case 2: return '2/5 · Weak Setup Conviction';
-      case 3: return '3/5 · Moderate Conviction';
-      case 4: return '4/5 · High Probability Setup';
-      case 5: return '5/5 · A+ Prime Conviction';
-      default: return 'Conviction Rating';
+      case 1: return '1/5 · Cautious';
+      case 2: return '2/5 · Low conviction';
+      case 3: return '3/5 · Moderate';
+      case 4: return '4/5 · High conviction';
+      case 5: return '5/5 · A+ setup day';
+      default: return 'How sure are you?';
     }
   };
 
   const getGradeDesc = (grade: string) => {
     switch (grade) {
-      case 'A+': return 'Flawless Execution & Risk Discipline';
-      case 'A':  return 'Followed Plan & Respected Risk Limits';
-      case 'B':  return 'Good Session with Minor Hesitation';
-      case 'C':  return 'Average Session, Slipped on Minor Rules';
-      case 'D':  return 'Rule Breach / Impulsive Entries';
-      case 'F':  return 'Tilt, Revenge Trading, or Oversized';
+      case 'A+': return 'Followed every rule';
+      case 'A':  return 'Followed the plan and risk limits';
+      case 'B':  return 'Good session, some hesitation';
+      case 'C':  return 'Slipped on a few small rules';
+      case 'D':  return 'Broke rules, impulsive entries';
+      case 'F':  return 'Tilt, revenge or oversized';
       default:   return '';
     }
   };
@@ -222,21 +222,21 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
   }
 
   return (
-    <div className="bg-white dark:bg-[#0c0f1d] border border-slate-200/80 dark:border-white/[0.08] rounded-3xl p-6 sm:p-8 text-slate-900 dark:text-slate-100 shadow-xl space-y-7 font-sans">
+    <div className="card p-6 sm:p-8 text-[var(--foreground)] space-y-7">
       
       {/* Top Session Telemetry Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-white/[0.06]">
         <div>
           <div className="flex items-center gap-3">
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              Macro Prep &amp; Execution Hub
+            <h2 className="text-xl font-semibold text-[var(--foreground)]">
+              Session plan
             </h2>
-            <span className="text-xs px-3 py-1 rounded-xl font-mono font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+            <span className="text-xs px-2 py-0.5 rounded-md font-medium tabular-nums bg-[var(--surface-2)] text-[var(--fg-muted)] border border-[var(--card-border)]">
               {date}
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-            Pre-market bias, economic events, technical levels, and disciplined execution debrief.
+            Your bias, levels and news before the open. A grade and notes after the close.
           </p>
         </div>
 
@@ -269,7 +269,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
             }`}
           >
             <Sun className={`w-4 h-4 ${activeTab === 'pre-market' ? 'text-amber-500' : 'text-slate-400'}`} />
-            <span>1. Pre-Market Preparation</span>
+            <span>Before the open</span>
           </button>
           
           <button
@@ -282,13 +282,13 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
             }`}
           >
             <Moon className={`w-4 h-4 ${activeTab === 'post-market' ? 'text-indigo-400' : 'text-slate-400'}`} />
-            <span>2. Post-Market Review</span>
+            <span>After the close</span>
           </button>
         </div>
 
         {/* Readiness Pill */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-slate-400 dark:text-slate-500">Plan Readiness:</span>
+          <span className="text-xs font-bold text-slate-400 dark:text-slate-500">Plan filled in:</span>
           <span className={`px-3 py-1 rounded-xl text-xs font-mono font-bold border ${
             checklistPct === 100
               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
@@ -312,16 +312,16 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           {/* Bias & Conviction Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             
-            {/* Session Market Bias (7 cols) */}
+            {/* Market bias (7 cols) */}
             <div className="lg:col-span-7 bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3">
               <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
-                Session Market Bias
+                Market bias
               </label>
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { id: 'Bullish', label: 'Bullish Bias', sub: 'Long Setups', icon: TrendingUp, color: 'emerald' },
-                  { id: 'Bearish', label: 'Bearish Bias', sub: 'Short Setups', icon: TrendingDown, color: 'rose' },
-                  { id: 'Neutral', label: 'Neutral / Range', sub: 'Defensive Mode', icon: Activity, color: 'indigo' },
+                  { id: 'Bullish', label: 'Bullish', sub: 'Looking for longs', icon: TrendingUp, color: 'emerald' },
+                  { id: 'Bearish', label: 'Bearish', sub: 'Looking for shorts', icon: TrendingDown, color: 'rose' },
+                  { id: 'Neutral', label: 'Neutral', sub: 'Range, trade less', icon: Activity, color: 'indigo' },
                 ].map((b) => {
                   const isSel = marketBias === b.id;
                   const Icon = b.icon;
@@ -357,7 +357,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
             <div className="lg:col-span-5 bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Conviction Meter
+                  Conviction
                 </label>
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono">
                   {getConfidenceLabel(confidence)}
@@ -400,14 +400,14 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
                   <Target className="w-4 h-4 text-indigo-500" />
-                  Daily Process Goal &amp; Execution Plan
+                  Goal and plan for today
                 </label>
               </div>
 
               <textarea
                 value={dailyGoal}
                 onChange={(e) => setDailyGoal(e.target.value)}
-                placeholder="Define session execution criteria, valid setup rules, and risk constraints..."
+                placeholder="Which setups you will take, max risk per trade, when you stop for the day"
                 rows={4}
                 className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all shadow-inner leading-relaxed"
               />
@@ -418,14 +418,14 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
                   <Layers className="w-4 h-4 text-indigo-500" />
-                  Key Technical Levels &amp; Liquidity Pools
+                  Key levels
                 </label>
               </div>
 
               <textarea
                 value={keyLevels}
                 onChange={(e) => setKeyLevels(e.target.value)}
-                placeholder="Key price levels, liquidity pools, session ranges, and invalidation points..."
+                placeholder="Highs and lows, session ranges, levels where your idea is wrong"
                 rows={4}
                 className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 font-mono transition-all shadow-inner leading-relaxed"
               />
@@ -436,12 +436,12 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           <div className="p-5 rounded-3xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
             <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
               <Calendar className="w-4 h-4 text-amber-500" />
-              Economic Calendar Events &amp; Macro Drivers
+              News and events
             </label>
             <textarea
               value={economicNotes}
               onChange={(e) => setEconomicNotes(e.target.value)}
-              placeholder="High-impact macroeconomic releases, central bank speeches, and session catalyst times..."
+              placeholder="CPI at 8:30, FOMC at 14:00, anything that can move price"
               rows={3}
               className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all shadow-inner leading-relaxed"
             />
@@ -453,7 +453,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
               <div>
                 <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                  Session Discipline Rules Checklist
+                  Session discipline rules checklist
                 </label>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
                   Completed {completedRulesCount} of {checklist.length} rules ({checklistPct}%)
@@ -465,7 +465,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
                 className="px-3.5 py-1.5 text-xs font-extrabold rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/20 transition-all flex items-center gap-1.5 active:scale-95 shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Rule</span>
+                <span>Add rule</span>
               </button>
             </div>
 
@@ -488,7 +488,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
                   type="text"
                   value={newRuleText}
                   onChange={(e) => setNewRuleText(e.target.value)}
-                  placeholder="Enter custom discipline rule..."
+                  placeholder="Add your own rule"
                   onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddChecklistItem())}
                   className="flex-1 bg-white dark:bg-[#121524] border border-slate-200 dark:border-white/[0.1] rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                 />
@@ -497,7 +497,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
                   onClick={handleAddChecklistItem}
                   className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs transition-all shadow-sm active:scale-95"
                 >
-                  Save Rule
+                  Save rule
                 </button>
               </motion.div>
             )}
@@ -552,7 +552,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           <div className="bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Session Execution Grade
+                Session execution grade
               </label>
               <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
                 {getGradeDesc(disciplineGrade)}
@@ -596,7 +596,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
             <textarea
               value={reflection}
               onChange={(e) => setReflection(e.target.value)}
-              placeholder="Session takeaways, plan adherence, emotional state, and psychological observations..."
+              placeholder="Did you follow the plan? How did you feel? What will you do differently tomorrow?"
               rows={5}
               className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all shadow-inner leading-relaxed"
             />

@@ -42,7 +42,7 @@ const OpenPositions: React.FC<OpenPositionProps> = ({ positions, isLoading }) =>
 
   return (
     <div className="bg-white dark:bg-[var(--surface-2)] rounded-lg p-4 border border-black/5 dark:border-transparent">
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Open Positions</h3>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Open positions</h3>
       
       {positions.length > 0 ? (
         <div className="space-y-3">

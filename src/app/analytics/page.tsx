@@ -432,7 +432,7 @@ export default function AnalyticsPage() {
               <svg className="w-4 h-4 mr-2 text-indigo-500 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
               </svg>
-              <span>Advanced Filters</span>
+              <span>Advanced filters</span>
               {activeFilters && (
                 <span className="ml-2 bg-indigo-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                   {Object.values(activeFilters).flat().filter(Boolean).length}
@@ -448,7 +448,7 @@ export default function AnalyticsPage() {
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
-              <span>Export Data</span>
+              <span>Export data</span>
             </button>
           </div>
         </div>
@@ -517,7 +517,7 @@ export default function AnalyticsPage() {
             
             {(activeFilters.dateRange.start || activeFilters.dateRange.end) && (
               <div className="bg-amber-600/20 text-amber-400 text-xs px-2 py-1 rounded-md flex items-center">
-                <span>Date Range</span>
+                <span>Date range</span>
                 <button 
                   onClick={() => {
                     setActiveFilters({
@@ -557,7 +557,7 @@ export default function AnalyticsPage() {
               onClick={() => setActiveFilters(null)}
               className="text-xs text-slate-400 hover:text-[var(--foreground)] ml-auto"
             >
-              Clear All
+              Clear all
             </button>
           </div>
         )}
@@ -566,7 +566,7 @@ export default function AnalyticsPage() {
         <div className={`${panelClass} p-5 mb-8`}>
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Analytics Brief</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Analytics brief</h2>
               <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                 {loading
                   ? 'Preparing your latest performance brief...'
@@ -581,13 +581,13 @@ export default function AnalyticsPage() {
                 </div>
               </div>
               <div className={`${subPanelClass} px-4 py-3 min-w-[180px]`}>
-                <div className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Main Leak</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Main leak</div>
                 <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">
                   {largestLeak?.mistakes?.[0] || 'No logged mistake leak yet'}
                 </div>
               </div>
               <div className={`${subPanelClass} px-4 py-3 min-w-[180px]`}>
-                <div className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Focus This Week</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Focus this week</div>
                 <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">
                   {metrics ? `Protect DD below ${Math.max(6, Math.round(metrics.maxDrawdownPercent || 0))}%` : 'Add more trades for focus'}
                 </div>
@@ -626,7 +626,7 @@ export default function AnalyticsPage() {
             <svg className={`w-4 h-4 ${activeTab === 'breakdown' ? 'text-indigo-600 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
-            Detailed Breakdown
+            Detailed breakdown
           </button>
           <button
             role="tab"
@@ -678,7 +678,7 @@ export default function AnalyticsPage() {
               <div className="rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] p-5 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-all duration-200 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Win Rate</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Win rate</span>
                     <div className="p-2 bg-blue-500/10 rounded-lg text-blue-500 dark:text-blue-400">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -766,8 +766,8 @@ export default function AnalyticsPage() {
                 {/* Ratio Win vs Loss progress bar */}
                 <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.05] space-y-2">
                   <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
-                    <span>Avg Win</span>
-                    <span>Avg Loss</span>
+                    <span>Avg win</span>
+                    <span>Avg loss</span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-[var(--surface-3)] overflow-hidden flex">
                     <div
@@ -796,7 +796,7 @@ export default function AnalyticsPage() {
               <div className="rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] p-5 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-all duration-200 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Strategy Usage</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Strategy usage</span>
                     <div className="p-2 bg-purple-500/10 rounded-lg text-purple-600 dark:text-purple-400">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -824,7 +824,7 @@ export default function AnalyticsPage() {
                         />
                       </div>
                       <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-slate-500 dark:text-slate-400">Top Strategy</span>
+                        <span className="text-slate-500 dark:text-slate-400">Top strategy</span>
                         <span className="text-indigo-600 dark:text-indigo-400 font-mono font-bold">{formatCurrency(strategyData[0].pnL)} P&L</span>
                       </div>
                     </>
@@ -838,7 +838,7 @@ export default function AnalyticsPage() {
               <div className="rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] p-5 shadow-sm hover:border-slate-300 dark:hover:border-white/10 transition-all duration-200 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Total Pips</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Total pips</span>
                     <div className="p-2 bg-indigo-500/10 rounded-lg text-indigo-600 dark:text-indigo-400">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
@@ -899,7 +899,7 @@ export default function AnalyticsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
               <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Equity Curve</h2>
+                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Equity curve</h2>
                   <div className="flex items-center space-x-2">
                     <div className="flex items-center text-xs">
                       <div className="w-2.5 h-2.5 rounded-full bg-blue-500 mr-1.5"></div>
@@ -917,7 +917,7 @@ export default function AnalyticsPage() {
               </div>
               <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Trade Distribution</h2>
+                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Trade distribution</h2>
                   <div className="flex items-center space-x-3 text-xs text-slate-500 dark:text-slate-400">
                     <div className="flex items-center">
                       <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></div>
@@ -935,7 +935,7 @@ export default function AnalyticsPage() {
               </div>
               <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Monthly Performance</h2>
+                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Monthly performance</h2>
                   <div className="bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-xl shadow-sm">
                     {!loading && monthlyData.length > 0 ? `${monthlyData.length} ${monthlyData.length === 1 ? 'month' : 'months'}` : 'No data'}
                   </div>
@@ -946,7 +946,7 @@ export default function AnalyticsPage() {
               </div>
               <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Drawdown Analysis</h2>
+                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Drawdown analysis</h2>
                   <div className="bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-xl shadow-sm">
                     {!loading && metrics ? `Max: ${metrics.maxDrawdownPercent.toFixed(1)}%` : 'No data'}
                   </div>
@@ -964,7 +964,7 @@ export default function AnalyticsPage() {
                     <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Total P&L lost to specific bad habits</p>
                   </div>
                   <div className="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold px-2 py-1 rounded border border-rose-200 dark:border-rose-500/20 uppercase tracking-wider">
-                    Critical Insights
+                    Critical insights
                   </div>
                 </div>
                 <div className="flex-1">
@@ -987,7 +987,7 @@ export default function AnalyticsPage() {
               <div className={`${panelClass} p-5`}>
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Strategy Performance</h2>
+                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Strategy performance</h2>
                     <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Analysis of your trading strategies</p>
                   </div>
                   <div className="bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-xl shadow-sm">
@@ -1001,7 +1001,7 @@ export default function AnalyticsPage() {
               <div className={`${panelClass} p-5`}>
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Symbol Performance</h2>
+                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Symbol performance</h2>
                     <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Breakdown by trading symbols</p>
                   </div>
                   <div className="bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-xl shadow-sm">
@@ -1040,7 +1040,7 @@ export default function AnalyticsPage() {
             <div className={`${panelClass} p-5 mb-8`}>
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Performance Heatmap</h2>
+                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Performance heatmap</h2>
                   <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Trading performance by day and time</p>
                 </div>
                 <div className="flex space-x-2">
@@ -1066,7 +1066,7 @@ export default function AnalyticsPage() {
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-slate-900 dark:text-slate-100 text-base font-bold mb-2">Performance Insights</h3>
+                  <h3 className="text-slate-900 dark:text-slate-100 text-base font-bold mb-2">Performance insights</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
                       Based on your trading data, consider focusing on your top-performing strategies and symbols.
@@ -1118,7 +1118,7 @@ export default function AnalyticsPage() {
                       onClick={() => setExcludedMistakes([])}
                       className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 font-bold"
                     >
-                      Reset All
+                      Reset all
                     </button>
                   )}
                 </div>
@@ -1174,7 +1174,7 @@ export default function AnalyticsPage() {
               {/* Middle Panel: Recalculated Stats */}
               <div className={`${panelClass} p-5 border-emerald-500/10 flex flex-col justify-between`}>
                 <div>
-                  <h2 className="text-slate-900 dark:text-white font-semibold mb-3 text-sm sm:text-base">Simulated Recovery Impact</h2>
+                  <h2 className="text-slate-900 dark:text-white font-semibold mb-3 text-sm sm:text-base">Simulated recovery impact</h2>
                   {excludedMistakes.length === 0 ? (
                     <div className="py-8 text-center text-xs text-slate-400 dark:text-gray-500">
                       Select one or more mistakes to calculate simulated metrics.
@@ -1209,7 +1209,7 @@ export default function AnalyticsPage() {
                       {/* Stat grid */}
                       <div className="grid grid-cols-2 gap-3 pt-2">
                         <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.04] p-3 rounded-xl text-center">
-                          <span className="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Win Rate</span>
+                          <span className="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Win rate</span>
                           <div className="text-sm font-bold text-slate-900 dark:text-white">
                             {simulatedMetrics?.simWinRate.toFixed(1)}%
                           </div>
@@ -1218,7 +1218,7 @@ export default function AnalyticsPage() {
                           </span>
                         </div>
                         <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.04] p-3 rounded-xl text-center">
-                          <span className="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Profit Factor</span>
+                          <span className="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Profit factor</span>
                           <div className="text-sm font-bold text-slate-900 dark:text-white">
                             {simulatedMetrics?.simProfitFactor.toFixed(2)}
                           </div>
@@ -1240,7 +1240,7 @@ export default function AnalyticsPage() {
 
               {/* Right Panel: Simulated Equity Curve Comparison */}
               <div className={`${panelClass} p-5 border-blue-500/10 min-h-[300px] flex flex-col`}>
-                <h2 className="text-slate-900 dark:text-white font-semibold mb-3 text-sm sm:text-base">Simulated Equity Curve</h2>
+                <h2 className="text-slate-900 dark:text-white font-semibold mb-3 text-sm sm:text-base">Simulated equity curve</h2>
                 <div className="flex-1 min-h-[220px]">
                   <EquityCurve 
                     data={equityChartData} 
@@ -1258,7 +1258,7 @@ export default function AnalyticsPage() {
                   <h2 className="text-slate-900 dark:text-white font-semibold">Dollar Cost of Each Mistake</h2>
                   <p className="text-slate-500 dark:text-gray-400 text-xs mt-0.5">Total P&L impact when this mistake was present</p>
                 </div>
-                <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-bold px-2 py-1 rounded border border-red-200 dark:border-red-500/10 uppercase tracking-tighter">Mistake Tracker</div>
+                <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-bold px-2 py-1 rounded border border-red-200 dark:border-red-500/10 uppercase tracking-tighter">Mistake tracker</div>
               </div>
               <MistakesCostChart trades={filteredTrades} />
             </div>
@@ -1269,7 +1269,7 @@ export default function AnalyticsPage() {
                 <div className="col-span-2">Mistake</div>
                 <div>Occurrences</div>
                 <div>Total P&L Impact</div>
-                <div>Win Rate</div>
+                <div>Win rate</div>
               </div>
               {(() => {
                 const allMistakes = [...new Set(filteredTrades.flatMap(t => t.mistakes || []))];

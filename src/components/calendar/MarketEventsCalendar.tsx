@@ -100,7 +100,7 @@ export default function MarketEventsCalendar({
     return (
       <div className="bg-[#151823] rounded-lg overflow-hidden">
         <div className="p-3 border-b border-gray-800">
-          <h3 className="text-white text-sm font-medium">Upcoming Market Events</h3>
+          <h3 className="text-white text-sm font-medium">Upcoming market events</h3>
         </div>
         
         <div className="divide-y divide-gray-800">
@@ -147,7 +147,7 @@ export default function MarketEventsCalendar({
     <div className="bg-[#151823] rounded-lg overflow-hidden">
       <div className="p-4 border-b border-gray-800">
         <div className="flex justify-between items-center">
-          <h3 className="text-white font-medium">Market Events</h3>
+          <h3 className="text-white font-medium">Market events</h3>
           
           <div className="flex space-x-2">
             {/* Event type filter dropdown */}
@@ -156,7 +156,7 @@ export default function MarketEventsCalendar({
                 className="px-3 py-1.5 bg-[#1a1f2c] rounded-md text-sm text-gray-300 flex items-center"
                 onClick={() => document.getElementById('typeFilter')?.classList.toggle('hidden')}
               >
-                <span>Event Types</span>
+                <span>Event types</span>
                 <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -283,7 +283,7 @@ export default function MarketEventsCalendar({
                       
                       {event.symbols && event.symbols.length > 0 && (
                         <div className="mt-3">
-                          <div className="text-xs text-gray-500 mb-1">Related Symbols</div>
+                          <div className="text-xs text-gray-500 mb-1">Related symbols</div>
                           <div className="flex flex-wrap gap-1">
                             {event.symbols.map(symbol => (
                               <div key={symbol} className="px-2 py-1 bg-[#0f1117] rounded text-white text-xs">

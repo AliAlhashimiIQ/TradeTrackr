@@ -61,13 +61,13 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{label}</p>
         {actualPoint && (
           <div className="mb-2">
-            <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold uppercase tracking-wider">Actual Balance</p>
+            <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold uppercase tracking-wider">Actual balance</p>
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100">${actualPoint.value.toFixed(2)}</p>
           </div>
         )}
         {simPoint && (
           <div className="border-t border-slate-200 dark:border-white/10 pt-1.5 mt-1.5">
-            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider">Simulated Balance</p>
+            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider">Simulated balance</p>
             <p className="text-sm font-bold text-slate-900 dark:text-slate-100">${simPoint.value.toFixed(2)}</p>
             {actualPoint && (
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">

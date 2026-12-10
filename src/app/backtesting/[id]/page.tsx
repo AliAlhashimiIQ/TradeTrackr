@@ -1927,7 +1927,7 @@ export default function BacktestSessionPage() {
     return (
       <AuthenticatedLayout>
         <div className="max-w-xl mx-auto py-16 text-center">
-          <h2 className="text-2xl font-extrabold text-slate-800 dark:text-white mb-2">Replay Run Locked</h2>
+          <h2 className="text-2xl font-extrabold text-slate-800 dark:text-white mb-2">Replay run locked</h2>
           <p className="text-slate-500 dark:text-gray-400 text-sm mb-6">{error || 'Session could not be opened.'}</p>
           <button onClick={() => router.push('/backtesting')} className="px-5 py-3 bg-indigo-600 rounded-xl text-sm font-semibold text-white shadow-lg">
             Back to Sandbox
@@ -2255,7 +2255,7 @@ export default function BacktestSessionPage() {
                   </div>
 
                   <div className="flex justify-between items-center text-xs font-bold font-mono">
-                    <span className="text-slate-400 uppercase tracking-widest text-[11px]">Replay Balance</span>
+                    <span className="text-slate-400 uppercase tracking-widest text-[11px]">Replay balance</span>
                     <span className="text-white">{formatCurrency(balance)}</span>
                   </div>
                 </div>
@@ -2322,13 +2322,13 @@ export default function BacktestSessionPage() {
                     onClick={() => setActiveDrawerTab('analytics')}
                     className={`pb-1 text-xs font-bold border-b-2 transition-all ${activeDrawerTab === 'analytics' ? 'border-indigo-500 text-white' : 'border-transparent text-slate-500 hover:text-slate-355'}`}
                   >
-                    Analytics Metrics
+                    Analytics metrics
                   </button>
                   <button 
                     onClick={() => setActiveDrawerTab('equity')}
                     className={`pb-1 text-xs font-bold border-b-2 transition-all ${activeDrawerTab === 'equity' ? 'border-indigo-500 text-white' : 'border-transparent text-slate-500 hover:text-slate-355'}`}
                   >
-                    Equity Curve
+                    Equity curve
                   </button>
                 </div>
                 
@@ -2362,12 +2362,12 @@ export default function BacktestSessionPage() {
                         <tr className="border-b border-white/[0.04] text-slate-500 font-bold uppercase tracking-widest text-[11px] pb-1.5">
                           <th className="pb-2">Side</th>
                           <th className="pb-2">Lots</th>
-                          <th className="pb-2">Entry Price</th>
-                          <th className="pb-2">Exit Price</th>
-                          <th className="pb-2">Pips Return</th>
+                          <th className="pb-2">Entry price</th>
+                          <th className="pb-2">Exit price</th>
+                          <th className="pb-2">Pips return</th>
                           <th className="pb-2">R Multiple</th>
                           <th className="pb-2">Realized PnL</th>
-                          <th className="pb-2">Exit Reason</th>
+                          <th className="pb-2">Exit reason</th>
                           <th className="pb-2 text-right">Delete</th>
                         </tr>
                       </thead>
@@ -2413,7 +2413,7 @@ export default function BacktestSessionPage() {
                 {activeDrawerTab === 'analytics' && (
                   <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Win Rate</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Win rate</div>
                       <div className="text-xl font-bold font-mono mt-1 text-white">{winRate.toFixed(1)}%</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">{wins} Wins / {losses} Losses</div>
                     </div>
@@ -2425,7 +2425,7 @@ export default function BacktestSessionPage() {
                       <div className="text-[11px] text-slate-500 mt-0.5">Gross profit / loss</div>
                     </div>
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max Drawdown</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max drawdown</div>
                       <div className="text-xl font-bold font-mono mt-1 text-rose-400">-{maxDD.toFixed(2)}%</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">Peak-to-Valley drops</div>
                     </div>
@@ -2435,12 +2435,12 @@ export default function BacktestSessionPage() {
                       <div className="text-[11px] text-slate-500 mt-0.5">Based on Stop Loss ratio</div>
                     </div>
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max Win Streak</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max win streak</div>
                       <div className="text-xl font-bold font-mono mt-1 text-emerald-400">+{maxWinStreak}</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">Consecutive win trades</div>
                     </div>
                     <div className="bg-[#090a10] border border-white/[0.04] p-3.5 rounded-xl">
-                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max Loss Streak</div>
+                      <div className="text-[11px] text-slate-500 uppercase tracking-widest font-bold">Max loss streak</div>
                       <div className="text-xl font-bold font-mono mt-1 text-rose-400">-{maxLossStreak}</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">Consecutive loss trades</div>
                     </div>
@@ -2487,7 +2487,7 @@ export default function BacktestSessionPage() {
               
               {/* Available Capital Card */}
               <div className="p-4 border-b border-white/[0.06] bg-slate-900/10 space-y-2">
-                <span className="text-[11px] text-slate-500 uppercase tracking-widest font-extrabold">Available Capital</span>
+                <span className="text-[11px] text-slate-500 uppercase tracking-widest font-extrabold">Available capital</span>
                 <div className="text-2xl font-extrabold text-white font-mono">{formatCurrency(balance)}</div>
                 
                 <div className="flex justify-between items-center text-[11px] font-mono mt-1 pt-1.5 border-t border-white/[0.03]">
@@ -2502,7 +2502,7 @@ export default function BacktestSessionPage() {
               <div className="p-4 space-y-4">
                 
                 <div className="flex items-center justify-between border-b border-white/[0.04] pb-2">
-                  <h3 className="text-[11px] text-white uppercase tracking-widest font-extrabold">Simulated Orders</h3>
+                  <h3 className="text-[11px] text-white uppercase tracking-widest font-extrabold">Simulated orders</h3>
                   
                   {/* Order Type Toggle */}
                   <div className="flex bg-slate-900 border border-white/[0.06] p-0.5 rounded-lg">
@@ -2527,7 +2527,7 @@ export default function BacktestSessionPage() {
                     {/* Execution Type / Entry levels */}
                     {orderType === 'limit' && (
                       <div>
-                        <label className="block text-[11px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Trigger Entry Price</label>
+                        <label className="block text-[11px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Trigger entry price</label>
                         <input
                           type="text"
                           required
@@ -2558,7 +2558,7 @@ export default function BacktestSessionPage() {
                       
                       {/* Risk sizing checkbox */}
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] text-slate-400 font-bold uppercase tracking-widest">Position Sizing Calculator</label>
+                        <label className="text-[11px] text-slate-400 font-bold uppercase tracking-widest">Position sizing calculator</label>
                         <input 
                           type="checkbox" 
                           checked={useRiskCalculator} 
@@ -2602,7 +2602,7 @@ export default function BacktestSessionPage() {
                       )}
 
                       <div>
-                        <label className="block text-[11px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Lots Size</label>
+                        <label className="block text-[11px] text-slate-400 font-extrabold uppercase tracking-widest mb-1.5">Lots size</label>
                         <input
                           type="text"
                           value={lots}
@@ -2658,7 +2658,7 @@ export default function BacktestSessionPage() {
                       {/* Interactive adjust SL/TP inputs */}
                       <div className="space-y-2 pt-2">
                         <div>
-                          <label className="block text-[10px] text-slate-400 font-bold mb-1">Adjust Stop Loss</label>
+                          <label className="block text-[10px] text-slate-400 font-bold mb-1">Adjust stop loss</label>
                           <input 
                             type="text" 
                             value={modifySLInput} 
@@ -2668,7 +2668,7 @@ export default function BacktestSessionPage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] text-slate-400 font-bold mb-1">Adjust Take Profit</label>
+                          <label className="block text-[10px] text-slate-400 font-bold mb-1">Adjust take profit</label>
                           <input 
                             type="text" 
                             value={modifyTPInput} 
@@ -2688,7 +2688,7 @@ export default function BacktestSessionPage() {
                     </div>
 
                     <div className="flex justify-between items-center pt-3 border-t border-white/[0.04]">
-                      <span className="text-[11px] text-slate-400 font-bold uppercase">Floating Return</span>
+                      <span className="text-[11px] text-slate-400 font-bold uppercase">Floating return</span>
                       <span className={`text-sm font-bold font-mono ${getFloatingPnL() >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                         {getFloatingPnL() >= 0 ? '+' : ''}
                         {formatCurrency(getFloatingPnL())}
@@ -2731,7 +2731,7 @@ export default function BacktestSessionPage() {
                         onClick={handleManualClose}
                         className="py-2 bg-indigo-605 hover:bg-indigo-600 text-white text-[11px] font-bold rounded-xl transition-all"
                       >
-                        Close Position
+                        Close position
                       </button>
                     </div>
                   </div>

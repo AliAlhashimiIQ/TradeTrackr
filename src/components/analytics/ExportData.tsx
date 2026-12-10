@@ -216,7 +216,7 @@ const ExportData: React.FC<ExportDataProps> = ({
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-[#151823] rounded-xl border border-[#1c2033] p-6 shadow-lg w-full max-w-2xl">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-white">Export Data</h2>
+          <h2 className="text-xl font-bold text-white">Export data</h2>
           <button 
             onClick={onClose}
             className="text-gray-400 hover:text-white transition-colors duration-150"
@@ -229,7 +229,7 @@ const ExportData: React.FC<ExportDataProps> = ({
 
         {/* Export Format */}
         <div className="mb-6">
-          <h3 className="text-sm font-medium text-gray-300 mb-3">Export Format</h3>
+          <h3 className="text-sm font-medium text-gray-300 mb-3">Export format</h3>
           <div className="flex space-x-4">
             <label className="flex items-center hover:bg-[#1a1f2c]/40 p-1.5 rounded transition-colors duration-150 cursor-pointer">
               <input
@@ -272,13 +272,13 @@ const ExportData: React.FC<ExportDataProps> = ({
                 onClick={handleSelectAll}
                 className="text-xs text-blue-400 hover:text-blue-300 transition-colors duration-150 hover:underline"
               >
-                Select All
+                Select all
               </button>
               <button 
                 onClick={handleUnselectAll}
                 className="text-xs text-gray-400 hover:text-gray-300 transition-colors duration-150 hover:underline"
               >
-                Unselect All
+                Unselect all
               </button>
             </div>
           </div>
@@ -291,7 +291,7 @@ const ExportData: React.FC<ExportDataProps> = ({
                 onChange={() => handleToggleDataType('trades')}
                 className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
               />
-              <span className="text-gray-300 text-sm">Trade Records</span>
+              <span className="text-gray-300 text-sm">Trade records</span>
             </label>
             <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
               <input
@@ -300,7 +300,7 @@ const ExportData: React.FC<ExportDataProps> = ({
                 onChange={() => handleToggleDataType('metrics')}
                 className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
               />
-              <span className="text-gray-300 text-sm">Performance Metrics</span>
+              <span className="text-gray-300 text-sm">Performance metrics</span>
             </label>
             <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
               <input
@@ -309,7 +309,7 @@ const ExportData: React.FC<ExportDataProps> = ({
                 onChange={() => handleToggleDataType('equityCurve')}
                 className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
               />
-              <span className="text-gray-300 text-sm">Equity Curve</span>
+              <span className="text-gray-300 text-sm">Equity curve</span>
             </label>
             <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
               <input
@@ -327,7 +327,7 @@ const ExportData: React.FC<ExportDataProps> = ({
                 onChange={() => handleToggleDataType('monthly')}
                 className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
               />
-              <span className="text-gray-300 text-sm">Monthly Performance</span>
+              <span className="text-gray-300 text-sm">Monthly performance</span>
             </label>
             <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
               <input
@@ -336,7 +336,7 @@ const ExportData: React.FC<ExportDataProps> = ({
                 onChange={() => handleToggleDataType('strategy')}
                 className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
               />
-              <span className="text-gray-300 text-sm">Strategy Performance</span>
+              <span className="text-gray-300 text-sm">Strategy performance</span>
             </label>
             <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
               <input
@@ -345,7 +345,7 @@ const ExportData: React.FC<ExportDataProps> = ({
                 onChange={() => handleToggleDataType('symbol')}
                 className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
               />
-              <span className="text-gray-300 text-sm">Symbol Performance</span>
+              <span className="text-gray-300 text-sm">Symbol performance</span>
             </label>
             <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
               <input
@@ -363,7 +363,7 @@ const ExportData: React.FC<ExportDataProps> = ({
                 onChange={() => handleToggleDataType('heatmap')}
                 className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
               />
-              <span className="text-gray-300 text-sm">Performance Heatmap</span>
+              <span className="text-gray-300 text-sm">Performance heatmap</span>
             </label>
           </div>
         </div>

@@ -115,7 +115,7 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
               className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-white/[0.05] text-slate-800 dark:text-white font-bold text-xs rounded-xl border border-slate-200 dark:border-white/[0.1] hover:bg-slate-200 dark:hover:bg-white/[0.1] transition-all shadow-sm"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              Edit Trade
+              Edit trade
             </Link>
           </div>
         </div>
@@ -147,14 +147,14 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
 
             {/* Execution Details */}
             <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-6">Execution Details</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-6">Execution details</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div>
-                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Entry Price</p>
+                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Entry price</p>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">{trade.entry_price}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Exit Price</p>
+                  <p className="text-[11px] font-mono font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider mb-1">Exit price</p>
                   <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">{trade.exit_price}</p>
                 </div>
                 <div>
@@ -179,7 +179,7 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
 
             {/* Notes */}
             <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">Trade Notes</h2>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">Trade notes</h2>
               {trade.notes ? (
                 <div className="text-slate-700 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">{trade.notes}</div>
               ) : (
@@ -229,7 +229,7 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
             {/* Emotional State */}
             {trade.emotional_state && (
               <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Emotional State</h2>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Emotional state</h2>
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -249,7 +249,7 @@ export default function TradeDetailPage({ params }: { params: { id: string } }) 
                   <img src={resolveTradingViewUrl(trade.screenshot_url)} alt="Trade chart" className="w-full object-cover aspect-video group-hover:scale-105 transition-transform duration-500" />
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <span className="inline-flex items-center gap-1.5 text-white font-bold text-xs bg-black/80 px-3.5 py-1.5 rounded-full border border-white/20">
-                      <ExternalLink className="w-3.5 h-3.5" /> View Full Size
+                      <ExternalLink className="w-3.5 h-3.5" /> View full size
                     </span>
                   </div>
                 </a>

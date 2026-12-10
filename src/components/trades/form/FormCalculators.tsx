@@ -22,11 +22,11 @@ export const FormCalculators: React.FC<FormCalculatorsProps> = ({
     <div>
       <div className="flex items-center gap-2 mb-3">
         <div className="w-1 h-4 bg-indigo-500 rounded-full" />
-        <h2 className="text-base font-bold text-gray-950 dark:text-white uppercase tracking-wider">Trade Details</h2>
+        <h2 className="text-base font-bold text-gray-950 dark:text-white uppercase tracking-wider">Trade details</h2>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white dark:bg-[#0d0e16] rounded-xl border border-black/10 dark:border-white/[0.06] p-4 transition-all focus-within:ring-2 focus-within:ring-indigo-500/50">
-          <label htmlFor="form-entry-price" className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5 cursor-pointer">Entry Price</label>
+          <label htmlFor="form-entry-price" className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5 cursor-pointer">Entry price</label>
           <input
             id="form-entry-price"
             type="number"
@@ -39,7 +39,7 @@ export const FormCalculators: React.FC<FormCalculatorsProps> = ({
           {errors.entry_price && <p className="text-xs text-red-500 mt-1" role="alert">{errors.entry_price}</p>}
         </div>
         <div className="bg-white dark:bg-[#0d0e16] rounded-xl border border-black/10 dark:border-white/[0.06] p-4 transition-all focus-within:ring-2 focus-within:ring-indigo-500/50">
-          <label htmlFor="form-exit-price" className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5 cursor-pointer">Exit Price</label>
+          <label htmlFor="form-exit-price" className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5 cursor-pointer">Exit price</label>
           <input
             id="form-exit-price"
             type="number"

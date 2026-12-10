@@ -277,7 +277,7 @@ export default function TradingViewChart({
           <div className="flex items-center space-x-2">
             <span className="font-semibold tracking-wide text-sm" style={{ color: 'var(--foreground)' }}>{symbol}</span>
             <span className="px-2 py-0.5 rounded text-[11px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-wider">
-              Execution Map
+              Execution map
             </span>
           </div>
 
@@ -334,7 +334,7 @@ export default function TradingViewChart({
                 d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
               />
             </svg>
-            <p className="text-sm font-bold mb-1" style={{ color: 'var(--foreground)' }}>Chart Unavailable</p>
+            <p className="text-sm font-bold mb-1" style={{ color: 'var(--foreground)' }}>Chart unavailable</p>
             <p className="text-xs max-w-sm" style={{ color: 'var(--secondary)' }}>{error}</p>
           </div>
         )}

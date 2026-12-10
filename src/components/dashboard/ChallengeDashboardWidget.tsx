@@ -205,7 +205,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
         {/* Profit Progress */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Profit Progress</span>
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Profit progress</span>
             <div className="flex items-baseline gap-1">
               <span className={`text-sm font-bold ${isWinning ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-red-400'}`}>
                 {fmt(pnl)}
@@ -232,7 +232,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
         {consistencyStats && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Consistency Gauge</span>
+              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Consistency gauge</span>
               <div className="flex items-baseline gap-1 text-xs">
                 <span className={`font-bold ${
                   consistencyStats.isBreached 
@@ -356,7 +356,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
-              <span>News Gating Warning</span>
+              <span>News gating warning</span>
             </div>
             <div className="space-y-1 max-h-[80px] overflow-y-auto pr-1">
               {newsBreaches.map((breach, idx) => (
@@ -384,7 +384,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
           )}
           {tier.consistencyRule && (
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/10 text-indigo-600 dark:text-blue-400 border border-blue-500/20 font-bold uppercase tracking-wider">
-              Consistency Rule
+              Consistency rule
             </span>
           )}
           {tier.newsRestrictionMinutes > 0 && (

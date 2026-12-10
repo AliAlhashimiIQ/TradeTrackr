@@ -1463,7 +1463,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                                   </div>
                                   {trade.emotional_state && (
                                     <button type="button" onClick={async () => { setActivePopover(null); const updatedTrade = { ...trade, emotional_state: null as any }; onToggleTag(updatedTrade, 'EMOTION_UPDATE_DUMMY_TAG', false); }}
-                                      className="w-full text-left px-2 py-1.5 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-500/10 transition-colors">Clear Mindset</button>
+                                      className="w-full text-left px-2 py-1.5 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-500/10 transition-colors">Clear mindset</button>
                                   )}
                                 </motion.div>
                               )}
@@ -1935,7 +1935,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       : 'text-gray-500 hover:text-gray-300'
                   }`}
                 >
-                  Upload File
+                  Upload file
                 </button>
                 <button
                   type="button"
@@ -1946,7 +1946,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       : 'text-gray-500 hover:text-gray-300'
                   }`}
                 >
-                  Embed Link
+                  Embed link
                 </button>
               </div>
               
@@ -1997,7 +1997,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       }}
                       className="w-full py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-sm font-semibold transition-all shadow-sm"
                     >
-                      Save Link
+                      Save link
                     </button>
                   </div>
                 )}

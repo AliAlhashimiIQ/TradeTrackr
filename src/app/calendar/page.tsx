@@ -545,7 +545,7 @@ export default function CalendarPage() {
           {/* Weekly Totals Card */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] rounded-2xl p-5 shadow-sm">
             <h3 className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-4">
-              Weekly Totals
+              Weekly totals
             </h3>
             <div className="space-y-4">
               {weeklyStatsList.map((stat, idx) => {
@@ -600,7 +600,7 @@ export default function CalendarPage() {
           {/* Top Setups Card */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] rounded-2xl p-5 shadow-sm">
             <h3 className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-4">
-              Top Setups
+              Top setups
             </h3>
             {topSetups.length > 0 ? (
               <div className="space-y-3.5">
@@ -628,7 +628,7 @@ export default function CalendarPage() {
           {/* Monthly Goal Card */}
           <div className="bg-brand-600 hover:bg-brand-700 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col gap-4">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-black uppercase tracking-widest text-indigo-100">Monthly Goal</span>
+              <span className="text-[11px] font-black uppercase tracking-widest text-indigo-100">Monthly goal</span>
               <span className="text-[11px] font-black bg-white/20 px-2 py-0.5 rounded-lg border border-white/10">3.2%</span>
             </div>
             
@@ -673,7 +673,7 @@ export default function CalendarPage() {
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
             </svg>
-            <span>Log Trade</span>
+            <span>Log trade</span>
           </Link>
         </div>
 
@@ -708,7 +708,7 @@ export default function CalendarPage() {
           {/* Card 2: Win Rate */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Win Rate</span>
+              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Win rate</span>
               <svg className="w-5 h-5 transform -rotate-90" viewBox="0 0 36 36">
                 <circle cx="18" cy="18" r="15.9155" className="stroke-slate-100 dark:stroke-white/[0.05]" strokeWidth="3.5" fill="none" />
                 <circle cx="18" cy="18" r="15.9155" className="stroke-indigo-600 dark:stroke-indigo-400" strokeWidth="3.5" strokeDasharray={`${monthStats.winRate}, 100`} strokeLinecap="round" fill="none" />
@@ -749,7 +749,7 @@ export default function CalendarPage() {
           {/* Card 6: Best Day */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Best Day</span>
+              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Best day</span>
               <span className="text-emerald-500"><TrendUp /></span>
             </div>
             <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums tracking-tight mt-1">
@@ -760,7 +760,7 @@ export default function CalendarPage() {
           {/* Card 7: Worst Day */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Worst Day</span>
+              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Worst day</span>
               <span className="text-rose-500"><TrendDown /></span>
             </div>
             <span className="text-xl font-black text-rose-600 dark:text-rose-400 tabular-nums tracking-tight mt-1">
@@ -916,7 +916,7 @@ export default function CalendarPage() {
         <div className="mt-8 pt-6 border-t border-slate-200 dark:border-white/[0.06] flex flex-col gap-4">
           <div className="flex justify-between items-center">
             <span className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest">
-              Annual Quick View
+              Annual quick view
             </span>
             <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06] rounded-xl p-1">
               <button
@@ -1002,13 +1002,13 @@ export default function CalendarPage() {
         <div className="mt-8 pt-6 border-t border-slate-200 dark:border-white/[0.06]">
           <div className="flex justify-between items-center mb-4">
             <span className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest">
-              Recent Activity
+              Recent activity
             </span>
             <Link
               href="/trades"
               className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-bold flex items-center gap-1 transition-all"
             >
-              <span>Full Journal</span>
+              <span>Full journal</span>
               <ChevronRight />
             </Link>
           </div>

@@ -332,7 +332,7 @@ const SmartSuggestions: React.FC<SmartSuggestionsProps> = ({
               {tradeData.emotional_state && emotionPatterns.length > 0 && (
                 <div className="text-xs text-gray-400 mb-3">
                   <div className="flex items-center">
-                    <span className="uppercase">Emotional Analysis</span>
+                    <span className="uppercase">Emotional analysis</span>
                     <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
                       tradeData.emotional_state === 'calm' || tradeData.emotional_state === 'confident' 
                         ? 'bg-green-900/30 text-green-400'
@@ -362,7 +362,7 @@ const SmartSuggestions: React.FC<SmartSuggestionsProps> = ({
               {/* Show message if no emotional state selected */}
               {!tradeData.emotional_state && (
                 <div className="text-xs text-gray-400 mb-3">
-                  <div className="uppercase mb-1">Emotional Analysis</div>
+                  <div className="uppercase mb-1">Emotional analysis</div>
                   <div className="p-2 rounded text-xs bg-blue-900/20 border border-blue-900/30">
                     <span className="text-blue-400">
                       Select an emotional state to see how it might impact your trading
@@ -376,7 +376,7 @@ const SmartSuggestions: React.FC<SmartSuggestionsProps> = ({
                   type="button"
                   className="text-xs text-indigo-400 hover:text-indigo-300"
                 >
-                  Show More
+                  Show more
                 </button>
               </div>
             </div>

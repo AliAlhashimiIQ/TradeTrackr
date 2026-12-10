@@ -75,7 +75,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
       <div>
         <div className="flex items-center gap-2 mb-3">
           <div className="w-1 h-4 bg-indigo-500 rounded-full" />
-          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Primary Strategy</h2>
+          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Primary strategy</h2>
         </div>
         <div className="flex gap-2">
           <select
@@ -83,7 +83,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
             onChange={e => onStrategyChange(e.target.value || null)}
             className="flex-1 px-3.5 py-2.5 bg-white dark:bg-[#0d0e16] border border-black/10 dark:border-white/[0.06] rounded-lg text-gray-900 dark:text-white text-base focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
           >
-            <option value="">No Strategy</option>
+            <option value="">No strategy</option>
             {userStrategies.map(strat => (
               <option key={strat.id} value={strat.name}>
                 {strat.name}
@@ -131,7 +131,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
           <div className="mt-3.5 p-4 bg-gray-50 dark:bg-[#07080e] border border-black/[0.04] dark:border-white/[0.04] rounded-2xl space-y-3">
             <div className="flex items-center justify-between border-b border-black/[0.04] dark:border-white/[0.04] pb-2">
               <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">
-                Strategy Entry Checklist
+                Strategy entry checklist
               </span>
               <span className="text-[11px] text-gray-500 font-medium">
                 {(Array.isArray(formData.tags) ? formData.tags : []).filter(t => strategyRules.includes(t))?.length || 0} / {strategyRules.length} met
@@ -173,7 +173,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
       <div>
         <div className="flex items-center gap-2 mb-3">
           <div className="w-1 h-4 bg-gray-500 rounded-full" />
-          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Strategy Tags</h2>
+          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Strategy tags</h2>
         </div>
         <div className="flex flex-wrap gap-1.5 mb-2">
           {PRESET_TAGS.map(tag => (
@@ -228,7 +228,7 @@ export const FormTags: React.FC<FormTagsProps> = ({
       <div>
         <div className="flex items-center gap-2 mb-3">
           <div className="w-1 h-4 bg-red-600 rounded-full" />
-          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Mistakes Logged</h2>
+          <h2 className="text-base font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Mistakes logged</h2>
         </div>
         <div className="flex flex-wrap gap-1.5 mb-2">
           {PRESET_MISTAKES.map(m => (

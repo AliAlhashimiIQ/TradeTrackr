@@ -84,7 +84,7 @@ export default function EconomicCalendar({
     return (
       <div className="bg-[#151823] rounded-lg overflow-hidden">
         <div className="p-3 border-b border-gray-800">
-          <h3 className="text-white text-sm font-medium">Upcoming Economic Events</h3>
+          <h3 className="text-white text-sm font-medium">Upcoming economic events</h3>
         </div>
         
         <div className="divide-y divide-gray-800">
@@ -129,7 +129,7 @@ export default function EconomicCalendar({
     <div className="bg-[#151823] rounded-lg overflow-hidden">
       <div className="p-4 border-b border-gray-800">
         <div className="flex justify-between items-center">
-          <h3 className="text-white font-medium">Economic Calendar</h3>
+          <h3 className="text-white font-medium">Economic calendar</h3>
           
           <div className="flex space-x-2">
             {/* Country filter dropdown */}

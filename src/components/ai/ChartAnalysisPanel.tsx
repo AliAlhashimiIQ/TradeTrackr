@@ -227,7 +227,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
                 <svg className="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
-                Exit Training Mode
+                Exit training mode
               </>
             ) : (
               <>
@@ -288,7 +288,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
           
           {trainingStats && (
             <div className="bg-[#1a1f2c] rounded p-2 text-xs">
-              <div className="text-gray-400 mb-1">Training Statistics</div>
+              <div className="text-gray-400 mb-1">Training statistics</div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                 <div>Total corrections: <span className="text-blue-400">{trainingStats.totalCorrections}</span></div>
                 <div>Avg improvement: <span className="text-blue-400">{(trainingStats.averageImprovement * 100).toFixed(1)}%</span></div>
@@ -306,13 +306,13 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
         {(analysis.notes || editMode) && (
           <div className="p-4 bg-indigo-900/10 border-b border-gray-700 md:hidden">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-sm font-medium text-indigo-400">Chart Analysis</span>
+              <span className="text-sm font-medium text-indigo-400">Chart analysis</span>
               {!editMode && (
                 <button 
                   onClick={() => handleApplyValue('notes', analysis.notes)}
                   className="text-xs text-indigo-400 hover:text-indigo-300 bg-indigo-900/30 px-2 py-0.5 rounded"
                 >
-                  Apply Notes
+                  Apply notes
                 </button>
               )}
             </div>
@@ -333,7 +333,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
         {/* Screenshot column */}
         {screenshotUrl && (
           <div className="p-4 border-r border-gray-800">
-            <h4 className="text-sm font-medium text-gray-400 mb-2">Trading Chart Screenshot</h4>
+            <h4 className="text-sm font-medium text-gray-400 mb-2">Trading chart screenshot</h4>
             <div className="relative">
               <img 
                 src={screenshotUrl} 
@@ -414,13 +414,13 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
             {(analysis.notes || editMode) && (
               <div className="mt-3 p-3 bg-indigo-900/10 border border-indigo-800/30 rounded hidden md:block">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-medium text-indigo-400">Chart Analysis</span>
+                  <span className="text-sm font-medium text-indigo-400">Chart analysis</span>
                   {!editMode && (
                     <button 
                       onClick={() => handleApplyValue('notes', analysis.notes)}
                       className="text-xs text-indigo-400 hover:text-indigo-300 bg-indigo-900/30 px-2 py-0.5 rounded"
                     >
-                      Apply Notes
+                      Apply notes
                     </button>
                   )}
                 </div>
@@ -452,14 +452,14 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
                 <svg className="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                 </svg>
-                Save Corrections
+                Save corrections
               </button>
             )}
           </h4>
           
           {editMode && (
             <div className="mb-3 p-2 bg-indigo-900/20 border border-indigo-800/50 rounded text-xs text-indigo-300">
-              <p className="font-medium text-indigo-400 mb-1">Training Mode</p>
+              <p className="font-medium text-indigo-400 mb-1">Training mode</p>
               <p>Correct any inaccurate values to help the AI learn from your expertise.</p>
             </div>
           )}
@@ -502,7 +502,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
             {(analysis.tradeType || editMode) && (
               <div className="p-3 bg-[#1a1f2c] rounded-lg">
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm text-gray-300">Trade Direction</span>
+                  <span className="text-sm text-gray-300">Trade direction</span>
                   {!editMode && (
                     <button 
                       onClick={() => handleApplyValue('tradeType', analysis.tradeType)}
@@ -535,7 +535,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
             {(analysis.entryPrice !== undefined || editMode) && (
               <div className="p-3 bg-[#1a1f2c] rounded-lg">
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm text-gray-300">Entry Price</span>
+                  <span className="text-sm text-gray-300">Entry price</span>
                   {!editMode && (
                     <button 
                       onClick={() => handleApplyValue('entryPrice', analysis.entryPrice)}
@@ -563,7 +563,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
             {(analysis.takeProfitPrice !== undefined || editMode) && (
               <div className="p-3 bg-[#1a1f2c] rounded-lg">
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm text-gray-300">Take Profit</span>
+                  <span className="text-sm text-gray-300">Take profit</span>
                   {!editMode && (
                     <button 
                       onClick={() => handleApplyValue('takeProfitPrice', analysis.takeProfitPrice)}
@@ -591,7 +591,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
             {(analysis.stopLossPrice !== undefined || editMode) && (
               <div className="p-3 bg-[#1a1f2c] rounded-lg">
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm text-gray-300">Stop Loss</span>
+                  <span className="text-sm text-gray-300">Stop loss</span>
                   {!editMode && (
                     <button 
                       onClick={() => handleApplyValue('stopLossPrice', analysis.stopLossPrice)}
@@ -642,13 +642,13 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
       {((analysis.patterns?.length ?? 0) > 0 || editMode) && (
         <div className="p-4 border-t border-gray-800">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm text-gray-300">Detected Chart Patterns</span>
+            <span className="text-sm text-gray-300">Detected chart patterns</span>
             {!editMode && (
               <button 
                 onClick={() => handleApplyValue('patterns', analysis.patterns?.map(p => p.name))}
                 className="text-xs text-indigo-400 hover:text-indigo-300 bg-indigo-900/30 px-2 py-0.5 rounded"
               >
-                Add All Tags
+                Add all tags
               </button>
             )}
           </div>
@@ -708,7 +708,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
             </div>
             <div className="text-xs text-gray-300 flex items-center">
               <span className="w-3 h-3 bg-purple-900/30 border border-purple-700 rounded-sm mr-1"></span>
-              <span>Other Patterns</span>
+              <span>Other patterns</span>
             </div>
           </div>
           
@@ -738,7 +738,7 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
                     }}
                     className="text-xs text-indigo-400 hover:text-indigo-300 bg-indigo-900/30 px-2 py-0.5 rounded"
                   >
-                    Test Add Pattern
+                    Test add pattern
                   </button>
                 </div>
                 <p className="text-xs text-gray-400 mt-1">
@@ -754,13 +754,13 @@ const ChartAnalysisPanel: React.FC<ChartAnalysisPanelProps> = ({
       {((analysis.suggestedTags?.length ?? 0) > 0 || editMode) && (
         <div className="p-4 border-t border-gray-800">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm text-gray-300">Suggested Tags</span>
+            <span className="text-sm text-gray-300">Suggested tags</span>
             {!editMode && (
               <button 
                 onClick={() => handleApplyValue('suggestedTags', analysis.suggestedTags)}
                 className="text-xs text-indigo-400 hover:text-indigo-300 bg-indigo-900/30 px-2 py-0.5 rounded"
               >
-                Apply All Tags
+                Apply all tags
               </button>
             )}
           </div>
@@ -907,12 +907,12 @@ const PatternSelector = ({ onAddPattern }: { onAddPattern: (name: string, confid
               <option value="bearish OB">Bearish OB</option>
             </optgroup>
             <optgroup label="Liquidity">
-              <option value="liquidity pool">Liquidity Pool</option>
-              <option value="liquidity grab">Liquidity Grab</option>
+              <option value="liquidity pool">Liquidity pool</option>
+              <option value="liquidity grab">Liquidity grab</option>
             </optgroup>
             <optgroup label="Support/Resistance">
-              <option value="support level">Support Level</option>
-              <option value="resistance level">Resistance Level</option>
+              <option value="support level">Support level</option>
+              <option value="resistance level">Resistance level</option>
             </optgroup>
           </select>
         </div>

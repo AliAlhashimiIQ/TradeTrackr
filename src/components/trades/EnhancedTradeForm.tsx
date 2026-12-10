@@ -489,7 +489,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-1 h-4 bg-indigo-500 rounded-full" />
-                <h2 className="text-base font-bold text-gray-950 dark:text-white uppercase tracking-wider">Trading Account</h2>
+                <h2 className="text-base font-bold text-gray-950 dark:text-white uppercase tracking-wider">Trading account</h2>
               </div>
               <select
                 value={formData.account_id || ''}
@@ -626,7 +626,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                                 : 'text-gray-500 hover:text-gray-800'
                             }`}
                           >
-                            Upload File
+                            Upload file
                           </button>
                           <button
                             type="button"
@@ -637,7 +637,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                                 : 'text-gray-500 hover:text-gray-800'
                             }`}
                           >
-                            Embed Link
+                            Embed link
                           </button>
                         </div>
                         
@@ -715,7 +715,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       <div className="bg-white dark:bg-[var(--surface-1)] rounded-xl border border-black/10 dark:border-white/[0.06] p-4">
-                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Stop Loss</label>
+                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Stop loss</label>
                         <input
                           type="number"
                           step="any"
@@ -727,7 +727,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                         {errors.stop_loss && <p className="text-[11px] text-red-500 mt-1">{errors.stop_loss}</p>}
                       </div>
                       <div className="bg-white dark:bg-[var(--surface-1)] rounded-xl border border-black/10 dark:border-white/[0.06] p-4">
-                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Take Profit</label>
+                        <label className="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Take profit</label>
                         <input
                           type="number"
                           step="any"
@@ -788,7 +788,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                 <div className="p-7">
                   {/* Header */}
                   <div className="flex items-center justify-between mb-6">
-                    <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Trade Ticket</div>
+                    <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Trade ticket</div>
                     <div className={`px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider ${
                       formData.type === 'Long'
                         ? `${getPLColorClasses(1, colorblindMode).bg15} ${getPLColorClasses(1, colorblindMode).text}`

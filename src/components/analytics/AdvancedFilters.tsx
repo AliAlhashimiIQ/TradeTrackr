@@ -98,7 +98,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
       <div className="bg-white dark:bg-[#0d1018] border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 md:p-8 shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Advanced Filters</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Advanced filters</h2>
             <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Filter analytics by symbols, strategies, tags, and date range.</p>
           </div>
           <button 
@@ -170,7 +170,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           {/* Trade Types */}
           <div>
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Trade Types</label>
+            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Trade types</label>
             <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col gap-2">
               <label className="flex items-center hover:bg-slate-100 dark:hover:bg-[#252a38]/50 p-1.5 rounded-xl cursor-pointer transition-colors text-slate-800 dark:text-gray-300">
                 <input
@@ -207,10 +207,10 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           {/* Date Range */}
           <div>
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Date Range</label>
+            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Date range</label>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-500 dark:text-gray-400 mb-1">Start Date</label>
+                <label className="block text-[11px] text-slate-500 dark:text-gray-400 mb-1">Start date</label>
                 <input
                   type="date"
                   value={startDate}
@@ -219,7 +219,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500 dark:text-gray-400 mb-1">End Date</label>
+                <label className="block text-[11px] text-slate-500 dark:text-gray-400 mb-1">End date</label>
                 <input
                   type="date"
                   value={endDate}
@@ -232,7 +232,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           {/* Profit Range */}
           <div>
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Profit Range</label>
+            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Profit range</label>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] text-slate-500 dark:text-gray-400 mb-1">Min Profit ($)</label>
@@ -307,7 +307,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
             onClick={handleApplyFilters}
             className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-lg"
           >
-            Apply Filters
+            Apply filters
           </button>
         </div>
       </div>

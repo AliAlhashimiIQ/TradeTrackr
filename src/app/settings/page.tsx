@@ -352,7 +352,7 @@ function SettingsContent() {
                 transition={{ duration: 0.2 }}
                 className="card bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200 dark:border-white/[0.08] p-6 shadow-sm"
               >
-                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-6">General Settings</h2>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-6">General settings</h2>
 
                 <div className="space-y-6">
                   <div>
@@ -430,7 +430,7 @@ function SettingsContent() {
 
                   <div className="flex items-center justify-between p-4 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-slate-950/60">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-900 dark:text-white">Colorblind Mode</label>
+                      <label className="block text-sm font-semibold text-gray-900 dark:text-white">Colorblind mode</label>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Swap standard Green/Red accents for high-contrast Blue/Orange variants.</p>
                     </div>
                     <button
@@ -447,7 +447,7 @@ function SettingsContent() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Default Trade Type</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Default trade type</label>
                     <select
                       value={defaultTradeType}
                       onChange={(e) => setDefaultTradeType(e.target.value)}
@@ -761,12 +761,12 @@ function SettingsContent() {
                 transition={{ duration: 0.2 }}
                 className="card bg-white/80 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-black/5 dark:border-white/5 p-6 shadow-2xl"
               >
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">Notification Preferences</h2>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">Notification preferences</h2>
 
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-medium text-gray-900 dark:text-white">Email Notifications</h3>
+                      <h3 className="text-sm font-medium text-gray-900 dark:text-white">Email notifications</h3>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Receive important updates via email</p>
                     </div>
                     <button
@@ -783,7 +783,7 @@ function SettingsContent() {
 
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-medium text-gray-900 dark:text-white">Weekly Performance Report</h3>
+                      <h3 className="text-sm font-medium text-gray-900 dark:text-white">Weekly performance report</h3>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Get a summary of your trading week every Sunday</p>
                     </div>
                     <button
@@ -800,7 +800,7 @@ function SettingsContent() {
 
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-medium text-gray-900 dark:text-white">Trade Alerts</h3>
+                      <h3 className="text-sm font-medium text-gray-900 dark:text-white">Trade alerts</h3>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Get alerts when price targets are hit</p>
                     </div>
                     <button
@@ -839,14 +839,14 @@ function SettingsContent() {
                 className="card bg-white/80 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-black/5 dark:border-white/5 p-6 shadow-2xl"
               >
                 <div className="mb-6">
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Prop Firm Challenge</h2>
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Prop firm challenge</h2>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Set up your challenge so TradeTrackr can track drawdown limits and profit targets in real time.</p>
                 </div>
 
                 <div className="space-y-5">
                   {/* Firm Selector */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Prop Firm</label>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">Prop firm</label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {PROP_FIRMS.map(firm => (
                         <button
@@ -868,7 +868,7 @@ function SettingsContent() {
                   {/* Tier Selector */}
                   {selectedFirm && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Account Tier</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Account tier</label>
                       <select
                         value={selectedTierName}
                         onChange={e => {
@@ -912,7 +912,7 @@ function SettingsContent() {
                   {/* Start Date & Balance */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Challenge Start Date</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Challenge start date</label>
                       <input
                         type="date"
                         value={challengeStartDate}
@@ -964,11 +964,11 @@ function SettingsContent() {
                 transition={{ duration: 0.2 }}
                 className="card bg-white/80 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-black/5 dark:border-white/5 p-6 shadow-2xl"
               >
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">Data Management</h2>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">Data management</h2>
 
                 <div className="space-y-6">
                   <div className="p-4 bg-gray-50 dark:bg-slate-950/50 border border-black/[0.04] dark:border-white/[0.04] rounded-xl">
-                    <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Export All Data</h3>
+                    <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Export all data</h3>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">Download all your trades, analytics, and profile data as a JSON file.</p>
                     <button
                       onClick={handleExportData}
@@ -977,12 +977,12 @@ function SettingsContent() {
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                       </svg>
-                      Export Data
+                      Export data
                     </button>
                   </div>
 
                   <div className="p-4 bg-gray-50 dark:bg-slate-950/50 border border-black/[0.04] dark:border-white/[0.04] rounded-xl">
-                    <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Account Information</h3>
+                    <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Account information</h3>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
                         <span className="text-gray-500 dark:text-gray-400">Email</span>
@@ -1008,7 +1008,7 @@ function SettingsContent() {
                 transition={{ duration: 0.2 }}
                 className="card bg-red-50 dark:bg-red-950/20 rounded-2xl border border-red-200 dark:border-red-900/50 p-6 shadow-sm"
               >
-                <h2 className="text-lg font-semibold text-red-500 dark:text-red-400 mb-6">Danger Zone</h2>
+                <h2 className="text-lg font-semibold text-red-500 dark:text-red-400 mb-6">Danger zone</h2>
 
                 <div className="space-y-6">
                   <div className="p-4 bg-red-500/5 border border-red-500/10 dark:border-red-500/15 rounded-xl">
@@ -1021,18 +1021,18 @@ function SettingsContent() {
                       }}
                       className="px-4 py-2 bg-red-600/20 hover:bg-red-600/30 text-red-500 dark:text-red-400 rounded-lg text-sm font-medium transition-colors border border-red-600/30"
                     >
-                      Sign Out Everywhere
+                      Sign out everywhere
                     </button>
                   </div>
 
                   <div className="p-4 bg-red-500/5 border border-red-500/10 dark:border-red-500/15 rounded-xl">
-                    <h3 className="text-sm font-medium text-red-500 dark:text-red-400 mb-2">Delete Account</h3>
+                    <h3 className="text-sm font-medium text-red-500 dark:text-red-400 mb-2">Delete account</h3>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">Permanently delete your account and all associated data. This cannot be undone.</p>
                     <button
                       onClick={handleDeleteAccount}
                       className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors"
                     >
-                      Delete My Account
+                      Delete my account
                     </button>
                   </div>
                 </div>

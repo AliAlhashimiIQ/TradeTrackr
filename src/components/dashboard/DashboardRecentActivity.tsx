@@ -39,13 +39,13 @@ const DashboardRecentActivity: React.FC<DashboardRecentActivityProps> = ({ trade
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-semibold text-slate-100">Recent Activity</h3>
+        <h3 className="text-lg font-semibold text-slate-100">Recent activity</h3>
         <Link 
           href="/trades/new"
           className="flex items-center gap-1 text-sm text-slate-300 hover:text-white transition-colors"
         >
           <Plus size={16} />
-          <span>Add Trade</span>
+          <span>Add trade</span>
         </Link>
       </div>
       
@@ -60,7 +60,7 @@ const DashboardRecentActivity: React.FC<DashboardRecentActivityProps> = ({ trade
             href="/trades/new"
             className="px-4 py-2 bg-slate-100 text-slate-900 rounded-lg hover:bg-white transition-colors"
           >
-            Add Your First Trade
+            Add your first trade
           </Link>
         </div>
       ) : (

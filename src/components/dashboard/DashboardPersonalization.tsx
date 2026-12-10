@@ -129,7 +129,7 @@ const DashboardPersonalization = ({ dateRange = '30d' }: { dateRange?: DateRange
       </div>
       {isCustomizing && (
         <div className="p-4 bg-[var(--surface-2)] border-b border-gray-800">
-          <h3 className="text-sm font-medium text-white mb-3">Widget Configuration</h3>
+          <h3 className="text-sm font-medium text-white mb-3">Widget configuration</h3>
           <div className="grid grid-cols-2 gap-3">
             {activeWidgets.map(widget => (
               <div key={widget.id} className="flex items-center">
@@ -155,7 +155,7 @@ const DashboardPersonalization = ({ dateRange = '30d' }: { dateRange?: DateRange
       {activeWidgets.find(w => w.id === 'risk-alerts')?.enabled && (
         <div className="p-4 border-b border-gray-800">
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-sm font-medium text-white">Risk Management Alerts</h3>
+            <h3 className="text-sm font-medium text-white">Risk management alerts</h3>
             <span className="text-xs text-gray-400">Last updated: {new Date().toLocaleTimeString()}</span>
           </div>
           <div className="space-y-3">
@@ -184,7 +184,7 @@ const DashboardPersonalization = ({ dateRange = '30d' }: { dateRange?: DateRange
       {/* Trading Health */}
       {activeWidgets.find(w => w.id === 'trading-health')?.enabled && (
         <div className="p-4">
-          <h3 className="text-sm font-medium text-white mb-3">Trading Health</h3>
+          <h3 className="text-sm font-medium text-white mb-3">Trading health</h3>
           <div className="space-y-4">
             {healthMetrics.length === 0 ? (
               <div className="text-xs text-gray-400">Not enough data for trading health metrics.</div>

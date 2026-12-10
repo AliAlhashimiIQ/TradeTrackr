@@ -188,7 +188,7 @@ export default function SignupPage() {
               I agree to the{' '}
               <Link href="/terms" className="text-[var(--foreground)] underline underline-offset-2">Terms of Service</Link>
               {' '}and{' '}
-              <Link href="/privacy" className="text-[var(--foreground)] underline underline-offset-2">Privacy Policy</Link>
+              <Link href="/privacy" className="text-[var(--foreground)] underline underline-offset-2">Privacy policy</Link>
             </span>
           </label>
 
