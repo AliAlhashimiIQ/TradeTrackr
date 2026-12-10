@@ -104,7 +104,7 @@ export default function ConfirmModal({
                     className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-150 active:scale-95 cursor-pointer flex items-center justify-center ${
                       isDanger
                         ? 'bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 hover:border-red-500/60 shadow-[0_0_12px_rgba(239,68,68,0.1)]'
-                        : 'bg-indigo-500 hover:bg-indigo-600 text-white shadow-[0_4px_12px_rgba(99,102,241,0.2)]'
+                        : 'bg-indigo-500 hover:bg-indigo-600 text-white shadow-sm'
                     }`}
                     onClick={onConfirm}
                     disabled={isLoading}

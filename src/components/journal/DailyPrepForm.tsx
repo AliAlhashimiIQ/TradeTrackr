@@ -385,7 +385,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
 
               <div className="w-full bg-slate-200 dark:bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-300"
+                  className="h-full bg-amber-500 rounded-full transition-all duration-300"
                   style={{ width: `${(confidence / 5) * 100}%` }}
                 />
               </div>
@@ -473,7 +473,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
             <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-white/[0.06] overflow-hidden p-0.5">
               <div
                 style={{ width: `${checklistPct}%` }}
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
+                className="h-full rounded-full bg-gain-500 transition-all duration-500"
               />
             </div>
 
@@ -629,7 +629,7 @@ export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: Da
           type="button"
           onClick={handleSaveJournal}
           disabled={saving}
-          className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-black tracking-wide rounded-2xl shadow-lg transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+          className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-black tracking-wide rounded-2xl shadow-lg transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Saving...' : 'Save Session Journal'}</span>

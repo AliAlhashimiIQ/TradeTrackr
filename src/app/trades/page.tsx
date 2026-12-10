@@ -1354,8 +1354,6 @@ const DEFAULT_VISIBLE_COLUMNS = {
               boxShadow: '0 24px 48px -12px rgba(0,0,0,0.4), 0 4px 16px -4px rgba(0,0,0,0.3)',
             }}
           >
-            <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-purple-500/10 rounded-full blur-[100px] pointer-events-none" />
 
             <div className="relative z-10 flex flex-col h-full">
               <div className="flex items-center justify-between border-b border-white/[0.06] pb-4 mb-4">
@@ -1419,7 +1417,7 @@ const DEFAULT_VISIBLE_COLUMNS = {
                       toast.error('Failed to update note');
                     }
                   }}
-                  className="px-5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 shadow-lg transition-all"
+                  className="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 shadow-lg transition-all"
                 >
                   Save Changes
                 </button>

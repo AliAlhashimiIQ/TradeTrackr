@@ -336,7 +336,7 @@ export default function BacktestingPage() {
           <div className="lg:col-span-4 flex flex-col gap-6">
             
             {/* Waitlist Form Card */}
-            <div className="bg-slate-50 dark:bg-gradient-to-b dark:from-indigo-900/30 dark:to-slate-900/30 border border-slate-200 dark:border-indigo-500/20 rounded-3xl p-6 shadow-xl relative overflow-hidden">
+            <div className="bg-slate-50 dark: border border-slate-200 dark:border-indigo-500/20 rounded-3xl p-6 shadow-xl relative overflow-hidden">
               <span className="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest block mb-1">Coming Soon Features</span>
               <h2 className="text-lg font-bold mb-2 text-slate-900 dark:text-white">Request Beta Access</h2>
               <p className="text-slate-500 dark:text-gray-400 text-xs leading-relaxed mb-5">

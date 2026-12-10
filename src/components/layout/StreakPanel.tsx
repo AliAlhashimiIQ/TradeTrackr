@@ -550,7 +550,7 @@ export function StreakPanel({
               {/* Header */}
               <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/[0.06] bg-white/95 dark:bg-[#0c0f1d]/95 backdrop-blur-md">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-500 border border-amber-500/30 shadow-sm">
+                  <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-amber-500 border border-amber-500/30 shadow-sm">
                     <Flame className="w-5 h-5 animate-pulse" />
                   </div>
                   <div>
@@ -575,7 +575,7 @@ export function StreakPanel({
               <div className="p-6 space-y-6">
 
                 {/* Hero Card: Ring + Milestone HUD */}
-                <div className="p-5 rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-500/[0.05] via-transparent to-violet-500/[0.03] shadow-sm flex flex-col sm:flex-row items-center gap-5">
+                <div className="p-5 rounded-3xl border border-indigo-500/20 shadow-sm flex flex-col sm:flex-row items-center gap-5">
                   <ProgressRing current={currentStreak} progress={progress} />
 
                   <div className="flex-1 min-w-0 w-full space-y-3">
@@ -586,7 +586,7 @@ export function StreakPanel({
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                           : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
                       }`}>
-                        <span className={`w-2 h-2 rounded-full ${isStreakActiveToday ? 'bg-emerald-500 animate-ping' : 'bg-rose-500'}`} />
+                        <span className={`w-2 h-2 rounded-full ${isStreakActiveToday ? 'bg-emerald-500 hidden' : 'bg-rose-500'}`} />
                         <span>{isStreakActiveToday ? 'Active Today' : 'At Risk'}</span>
                       </div>
 
@@ -610,7 +610,7 @@ export function StreakPanel({
 
                       <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-white/[0.06] overflow-hidden p-0.5">
                         <motion.div
-                          className="h-full rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600"
+                          className="h-full rounded-full bg-amber-500"
                           initial={{ width: 0 }}
                           animate={{ width: `${Math.min(100, Math.max(5, progress))}%` }}
                           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}

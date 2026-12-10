@@ -1704,18 +1704,6 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                     borderWidth: '1px',
                   }}
                 >
-                  {/* Colored Glow at the bottom of the card */}
-                  {pnlValue !== 0 && (() => {
-                    const glowColors = getPLColorClasses(pnlValue, colorblindMode);
-                    return (
-                      <div
-                        className="absolute bottom-[-20px] right-[-20px] w-24 h-24 rounded-full pointer-events-none blur-[40px]"
-                        style={{
-                          background: glowColors.hexBg,
-                        }}
-                      />
-                    );
-                  })()}
 
                   {/* Card Header: Symbol, Type, P&L */}
                   <div className="flex items-center justify-between mb-3 relative z-10">
@@ -2009,7 +1997,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                           setShowInlineScreenshotModal(false);
                         }
                       }}
-                      className="w-full py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-sm font-semibold transition-all shadow-[0_4px_12px_rgba(99,102,241,0.2)]"
+                      className="w-full py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-sm font-semibold transition-all shadow-sm"
                     >
                       Save Link
                     </button>

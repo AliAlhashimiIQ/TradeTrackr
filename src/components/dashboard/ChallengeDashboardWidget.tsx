@@ -215,7 +215,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
           </div>
           <div className="h-2.5 bg-black/5 dark:bg-white/[0.05] rounded-full overflow-hidden">
             <motion.div
-              className={`h-full rounded-full ${isWinning ? 'bg-gradient-to-r from-emerald-600 to-emerald-400' : 'bg-gradient-to-r from-red-700 to-red-500'}`}
+              className={`h-full rounded-full ${isWinning ? 'bg-gain-500' : 'bg-loss-500'}`}
               initial={{ width: 0 }}
               animate={{ width: `${progressPercent}%` }}
               transition={{ duration: 0.8, ease: 'easeOut', delay: 0.2 }}

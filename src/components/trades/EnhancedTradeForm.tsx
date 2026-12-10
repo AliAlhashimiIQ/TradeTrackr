@@ -783,7 +783,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                 }}
               >
                 {/* Top accent line */}
-                <div className={`h-1 ${hasRequiredFields ? (isWin ? (colorblindMode ? 'bg-gradient-to-r from-blue-500 to-blue-400' : 'bg-gradient-to-r from-emerald-500 to-emerald-400') : (colorblindMode ? 'bg-gradient-to-r from-orange-500 to-orange-400' : 'bg-gradient-to-r from-red-500 to-red-400')) : 'bg-gradient-to-r from-indigo-500 to-blue-500'}`} />
+                <div className={`h-1 ${hasRequiredFields ? (isWin ? (colorblindMode ? 'bg-brand-500' : 'bg-gain-500') : (colorblindMode ? 'bg-orange-500' : 'bg-loss-500')) : 'bg-brand-600 hover:bg-brand-700'}`} />
                 
                 <div className="p-7">
                   {/* Header */}
@@ -904,7 +904,7 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-4.5 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base hover:-translate-y-0.5"
+                    className="w-full py-4.5 rounded-xl font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base hover:-translate-y-0.5"
                   >
                     {isSubmitting ? (
                       <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Saving...</>

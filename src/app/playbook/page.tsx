@@ -378,7 +378,7 @@ export default function PlaybookPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold rounded-2xl text-xs transition-all shadow-lg flex items-center gap-2 self-start md:self-center hover:scale-[1.02] active:scale-[0.98]"
+          className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold rounded-2xl text-xs transition-all shadow-lg flex items-center gap-2 self-start md:self-center hover:scale-[1.02] active:scale-[0.98]"
         >
           <Plus className="w-4 h-4" />
           <span>Add Strategy</span>

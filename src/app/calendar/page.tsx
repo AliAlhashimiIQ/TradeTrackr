@@ -626,7 +626,7 @@ export default function CalendarPage() {
           </div>
 
           {/* Monthly Goal Card */}
-          <div className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-indigo-700 dark:to-violet-700 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col gap-4">
+          <div className="bg-brand-600 hover:bg-brand-700 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col gap-4">
             <div className="flex justify-between items-center">
               <span className="text-[11px] font-black uppercase tracking-widest text-indigo-100">Monthly Goal</span>
               <span className="text-[11px] font-black bg-white/20 px-2 py-0.5 rounded-lg border border-white/10">3.2%</span>

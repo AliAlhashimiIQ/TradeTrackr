@@ -539,7 +539,7 @@ export default function ImportPage() {
                     <button
                       onClick={handleImport}
                       disabled={importing || selectedCount === 0}
-                      className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
                       {importing ? (
                         <>
@@ -613,7 +613,7 @@ export default function ImportPage() {
                 <button onClick={reset} className="px-4 py-2.5 text-sm bg-white/[0.04] border border-white/[0.07] text-gray-300 hover:text-white rounded-xl transition-all">
                   Import Another File
                 </button>
-                <button onClick={() => router.push('/trades')} className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold rounded-xl transition-all">
+                <button onClick={() => router.push('/trades')} className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-all">
                   View Trades →
                 </button>
               </div>

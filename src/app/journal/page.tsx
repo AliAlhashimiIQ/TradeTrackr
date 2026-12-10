@@ -53,7 +53,7 @@ export default function JournalPage() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-400">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[var(--foreground)]">
               Daily Prep & Macro Journal
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">

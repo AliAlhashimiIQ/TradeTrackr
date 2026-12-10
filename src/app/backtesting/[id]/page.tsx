@@ -2036,7 +2036,7 @@ export default function BacktestSessionPage() {
 
               <button
                 onClick={() => setIsPlaying(!isPlaying)}
-                className="p-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg active:scale-90"
+                className="p-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white shadow-lg active:scale-90"
                 title="Play/Pause Autoplay (P / Space)"
               >
                 {isPlaying ? (

@@ -419,7 +419,7 @@ export default function AccountsPage() {
                 onClick={() => setActiveTab('accounts')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 ${
                   activeTab === 'accounts'
-                    ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md'
+                    ? 'bg-brand-600 hover:bg-brand-700 text-white shadow-md'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -470,7 +470,7 @@ export default function AccountsPage() {
             
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="flex-1 sm:flex-none px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold rounded-xl text-sm transition-all duration-200 shadow-lg flex items-center justify-center gap-2 hover:-translate-y-0.5"
+              className="flex-1 sm:flex-none px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-all duration-200 shadow-lg flex items-center justify-center gap-2 hover:-translate-y-0.5"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -489,7 +489,7 @@ export default function AccountsPage() {
               </svg>
             </div>
             <p className="text-xs text-gray-500 font-medium mb-1 uppercase tracking-wider">Total Connected Balance</p>
-            <p className="text-2xl font-black text-white bg-clip-text bg-gradient-to-r from-white to-gray-400">
+            <p className="text-2xl font-black text-white">
               ${totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
           </div>
@@ -530,7 +530,6 @@ export default function AccountsPage() {
             >
               <div className="p-5 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-white space-y-3 relative">
                 {/* Glow */}
-                <div className="absolute inset-0 bg-indigo-500/5 blur-[30px] rounded-2xl pointer-events-none" />
                 
                 <div className="flex items-center justify-between relative z-10">
                   <div className="flex items-center gap-3">
@@ -561,7 +560,7 @@ export default function AccountsPage() {
                 {/* Bar */}
                 <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden relative z-10">
                   <div 
-                    className="bg-gradient-to-r from-indigo-500 to-blue-500 h-full rounded-full transition-all duration-300"
+                    className="bg-brand-600 hover:bg-brand-700 h-full rounded-full transition-all duration-300"
                     style={{ width: `${syncProgress}%` }}
                   />
                 </div>
@@ -661,13 +660,13 @@ export default function AccountsPage() {
                             <div className="relative flex h-2.5 w-2.5">
                               {acc.connection_status === 'CONNECTED' && (
                                 <>
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                  <span className="hidden absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                                 </>
                               )}
                               {acc.connection_status === 'DEPLOYING' && (
                                 <>
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                  <span className="hidden absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" title="Deploying cloud MT5 connection..."></span>
                                 </>
                               )}
@@ -845,7 +844,6 @@ export default function AccountsPage() {
               className="relative w-full max-w-lg bg-[#0e1017] border border-white/[0.08] rounded-3xl shadow-2xl overflow-hidden z-10 p-6 space-y-6"
             >
               {/* Neon Glow */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-600/10 rounded-full blur-[80px] pointer-events-none" />
               
               {/* Modal Top Header (Back & Close) */}
               <div className="flex items-center justify-between text-gray-400">
@@ -1014,7 +1012,7 @@ export default function AccountsPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting || !newAccNumber || !newAccServer || !newAccPassword}
-                    className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold rounded-xl text-sm transition-all shadow-lg disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
+                    className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-all shadow-lg disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
                   >
                     {isSubmitting ? (
                       <>
