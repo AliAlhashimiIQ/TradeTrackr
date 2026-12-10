@@ -10,9 +10,10 @@ interface LogoProps {
 }
 
 /**
- * The TradeTrackr mark: a "T" whose stem is a candlestick hanging from a
- * price level. The letter for the name, the candle for the trade.
- * Source of truth: public/logo.svg (keep the geometry in sync).
+ * The TradeTrackr mark: a "T" whose stem is a candlestick. The bar is the
+ * rule line (a drawdown limit, a plan); the candle tests it and holds.
+ * Built on a 48-unit grid. Source of truth: public/logo.svg and
+ * marketing/brand/ (keep the geometry identical).
  */
 export const Logo: React.FC<LogoProps> = ({ className = '', size = 24, glyphOnly = false }) => {
   const ink = glyphOnly ? 'currentColor' : '#ffffff'
@@ -21,15 +22,17 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 24, glyphOnly
       className={className}
       width={size}
       height={size}
-      viewBox="0 0 24 24"
+      viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {!glyphOnly && <rect width="24" height="24" rx="6" fill="#0070db" />}
-      <rect x="4.8" y="4.6" width="14.4" height="2.4" rx="1.2" fill={ink} />
-      <path d="M12 7V9.4M12 15.6V19.4" stroke={ink} strokeWidth="1.7" strokeLinecap="round" />
-      <rect x="8.8" y="9.2" width="6.4" height="6.6" rx="1.5" fill={ink} />
+      {!glyphOnly && <rect width="48" height="48" rx="12" fill="#0070db" />}
+      <g fill={ink}>
+        <rect x="10" y="8.25" width="28" height="4.5" rx="2.25" />
+        <rect x="22.25" y="11.25" width="3.5" height="28.5" rx="1.75" />
+        <rect x="18" y="16.25" width="12" height="16.5" rx="2.5" />
+      </g>
     </svg>
   )
 }

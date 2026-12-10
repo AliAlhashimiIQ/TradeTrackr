@@ -32,14 +32,6 @@ export const metadata: Metadata = {
     description,
     url: 'https://tradetrackr.com',
     siteName: 'TradeTrackr',
-    images: [
-      {
-        url: 'https://tradetrackr.com/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'TradeTrackr Dashboard Preview',
-      },
-    ],
     locale: 'en_US',
     type: 'website',
   },
@@ -47,7 +39,6 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'TradeTrackr: the trading journal for funded traders',
     description,
-    images: ['https://tradetrackr.com/og-image.jpg'],
     creator: '@TradeTrackr',
   },
 }

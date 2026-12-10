@@ -82,8 +82,29 @@ Colorblind mode swaps gain to blue and loss to orange through the same variables
 
 ## Logo
 
-- The mark is a "T" whose stem is a candlestick hanging from a price level. Source of truth: `public/logo.svg`; the React version is `src/components/ui/Logo.tsx` (keep the geometry identical).
-- Default: white glyph on a brand-600 (`#0070db`) tile with 6/24 corner radius. On brand blue or photos, use `glyphOnly` in white; on plain light surfaces it may also run as a single ink or brand-blue glyph.
-- Wordmark: "TradeTrackr" in Schibsted Grotesk semibold, letter-spacing -0.02em, gap of about 0.4× the mark size.
-- Minimum size 16 px. Don't recolour the candle green or red, add gradients or shadows, or rotate the mark.
-- Browser and home-screen icons live in `src/app/` (`icon.svg`, `favicon.ico`, `apple-icon.png`). Exports for ads and social are in `marketing/brand/`.
+**Idea.** A "T" whose stem is a candlestick. The bar is the rule line (a drawdown limit, a trading plan); the candle's wick touches it and holds. Test the line, don't break it.
+
+**Construction (48-unit grid).**
+- Tile: 48 × 48, corner radius 12, brand-600 `#0070db`.
+- Rule bar: x 10, y 8.25, 28 × 4.5, fully rounded.
+- Wick: one stroke through the candle, 3.5 wide, from the bar to y 39.75, fully rounded.
+- Candle body: 12 × 16.5, radius 2.5, starting 3.5 below the bar.
+- Glyph bounding box is centred in the tile (8.25 top and bottom margin, 10 at the sides).
+
+**Lockups.** Wordmark "TradeTrackr" in Schibsted Grotesk 600, tracking -0.02em, outlined in the SVG files. Mark height = 1.3 × font size; gap = 0.32 × mark height; the wordmark's cap height is centred on the mark. Without the tile, measure the gap from the glyph, not the empty tile.
+
+**Clear space.** Keep the width of the candle body (a quarter of the mark) clear on every side.
+
+**Minimum size.** Mark 16 px; horizontal lockup 20 px tall.
+
+**Colour.**
+- Default: white glyph on the brand-blue tile, on light or dark backgrounds.
+- On brand blue or photos: white glyph without the tile.
+- Single colour: ink `#0a0d12` glyph without the tile.
+- Gain green and loss red never appear in the logo; they mean P&L.
+
+**Don't.** Add gradients, glows or shadows; recolour the candle; rotate or skew the mark; put the tile mark on brand blue; rebuild the wordmark in another font.
+
+**Files.**
+- App: `src/app/icon.svg`, `favicon.ico`, `apple-icon.png`, `opengraph-image.png`, `twitter-image.png`; React: `src/components/ui/Logo.tsx`.
+- Kit: `marketing/brand/svg/` (mark, glyph, app icon, lockups light/dark/mono, stacked) and `marketing/brand/png/` (512 icon, 1024 app icon, 1080 social avatar, 1200 × 630 link preview). `marketing/brand/build_logo.py` regenerates the SVGs.
