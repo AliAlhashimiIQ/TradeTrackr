@@ -254,7 +254,7 @@ export default function ImportPage() {
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
-                    {fmt === 'mt5' ? 'MT5 HTML Statement' : 'CSV File'}
+                    {fmt === 'mt5' ? 'MT5 statement' : 'CSV file'}
                   </button>
                 ))}
               </div>

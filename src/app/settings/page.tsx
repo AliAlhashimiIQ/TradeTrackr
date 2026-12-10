@@ -265,7 +265,7 @@ function SettingsContent() {
   const availableTiers = selectedFirm?.tiers ?? [];
 
   const sections = [
-    { id: 'profile' as any, label: 'Profile & Stats', icon: (
+    { id: 'profile' as any, label: 'Profile', icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
       </svg>
@@ -276,12 +276,12 @@ function SettingsContent() {
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
     )},
-    { id: 'billing' as const, label: 'Billing & Subscription', icon: (
+    { id: 'billing' as const, label: 'Billing', icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
       </svg>
     )},
-    { id: 'account' as const, label: 'Prop Firm', icon: (
+    { id: 'account' as const, label: 'Prop firm rules', icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
       </svg>
@@ -291,12 +291,12 @@ function SettingsContent() {
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
       </svg>
     )},
-    { id: 'data' as const, label: 'Data & Export', icon: (
+    { id: 'data' as const, label: 'Data and export', icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
       </svg>
     )},
-    { id: 'danger' as const, label: 'Danger Zone', icon: (
+    { id: 'danger' as const, label: 'Security', icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
       </svg>
@@ -325,10 +325,10 @@ function SettingsContent() {
                       setActiveSection(section.id);
                     }
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
                     activeSection === section.id
-                      ? 'bg-indigo-50 dark:bg-indigo-600/20 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900'
+                      ? 'bg-[var(--surface-3)] text-[var(--foreground)]'
+                      : 'text-[var(--fg-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-3)]'
                   }`}
                 >
                   {section.icon}
@@ -431,7 +431,7 @@ function SettingsContent() {
                   <div className="flex items-center justify-between p-4 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-slate-950/60">
                     <div>
                       <label className="block text-sm font-semibold text-gray-900 dark:text-white">Colorblind mode</label>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Swap standard Green/Red accents for high-contrast Blue/Orange variants.</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Show wins in blue and losses in orange instead of green and red.</p>
                     </div>
                     <button
                       type="button"
@@ -459,7 +459,7 @@ function SettingsContent() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Starting Balance (Manual Accounts)</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Starting balance for manual trades</label>
                     <input
                       type="number"
                       value={startingBalance}
@@ -476,7 +476,7 @@ function SettingsContent() {
                       disabled={isSaving}
                       className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
                     >
-                      {isSaving ? 'Saving...' : 'Save Changes'}
+                      {isSaving ? 'Saving...' : 'Save changes'}
                     </button>
                   </div>
                 </div>
@@ -821,7 +821,7 @@ function SettingsContent() {
                       disabled={isSaving}
                       className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
                     >
-                      {isSaving ? 'Saving...' : 'Save Preferences'}
+                      {isSaving ? 'Saving...' : 'Save preferences'}
                     </button>
                   </div>
                 </div>
@@ -892,10 +892,10 @@ function SettingsContent() {
                     return (
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {[
-                          { label: 'Profit Target', value: `${tier.profitTargetPercent}%`, color: 'text-emerald-500 dark:text-emerald-400' },
-                          { label: 'Daily DD Limit', value: `${tier.maxDailyLossPercent}%`, color: 'text-amber-500 dark:text-amber-400' },
-                          { label: 'Total DD Limit', value: `${tier.maxTotalLossPercent}%`, color: 'text-red-500 dark:text-red-400' },
-                          { label: 'Min Days', value: tier.minTradingDays ? `${tier.minTradingDays}d` : 'None', color: 'text-blue-500 dark:text-blue-400' },
+                          { label: 'Profit target', value: `${tier.profitTargetPercent}%`, color: 'text-emerald-500 dark:text-emerald-400' },
+                          { label: 'Daily loss limit', value: `${tier.maxDailyLossPercent}%`, color: 'text-amber-500 dark:text-amber-400' },
+                          { label: 'Max drawdown', value: `${tier.maxTotalLossPercent}%`, color: 'text-red-500 dark:text-red-400' },
+                          { label: 'Min trading days', value: tier.minTradingDays ? `${tier.minTradingDays}d` : 'None', color: 'text-blue-500 dark:text-blue-400' },
                         ].map(item => (
                           <div key={item.label} className="bg-gray-50 dark:bg-slate-950/60 border border-black/5 dark:border-white/10 rounded-xl p-3">
                             <p className="text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">{item.label}</p>
@@ -921,7 +921,7 @@ function SettingsContent() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Starting Balance ($)</label>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Starting balance ($)</label>
                       <input
                         type="number"
                         value={challengeStartBalance}
@@ -938,7 +938,7 @@ function SettingsContent() {
                       disabled={isSaving || !selectedFirmId}
                       className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
                     >
-                      {isSaving ? 'Saving...' : 'Save Challenge'}
+                      {isSaving ? 'Saving...' : 'Save challenge'}
                     </button>
                     {selectedFirmId && (
                       <button
@@ -1012,7 +1012,7 @@ function SettingsContent() {
 
                 <div className="space-y-6">
                   <div className="p-4 bg-red-500/5 border border-red-500/10 dark:border-red-500/15 rounded-xl">
-                    <h3 className="text-sm font-medium text-red-500 dark:text-red-400 mb-2">Sign Out of All Devices</h3>
+                    <h3 className="text-sm font-medium text-red-500 dark:text-red-400 mb-2">Sign out of all devices</h3>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">This will sign you out everywhere and invalidate all sessions.</p>
                     <button
                       onClick={async () => {

@@ -94,16 +94,6 @@ const ChevronRight = () => (
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
   </svg>
 );
-const TrendUp = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-  </svg>
-);
-const TrendDown = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-  </svg>
-);
 
 export default function CalendarPage() {
   const { user, loading } = useAuth();
@@ -544,7 +534,7 @@ export default function CalendarPage() {
         <div className="xl:col-span-1 flex flex-col gap-6 w-full">
           {/* Weekly Totals Card */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] rounded-2xl p-5 shadow-sm">
-            <h3 className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-4">
+            <h3 className="text-[15px] font-semibold text-[var(--foreground)] mb-4">
               Weekly totals
             </h3>
             <div className="space-y-4">
@@ -556,7 +546,7 @@ export default function CalendarPage() {
                 return (
                   <div key={idx} className="flex flex-col gap-2 p-3.5 rounded-xl border border-slate-100 dark:border-white/[0.03] bg-slate-50/50 dark:bg-white/[0.01]">
                     <div className="flex justify-between items-center w-full">
-                      <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-wider">
+                      <span className="text-[13px] text-[var(--foreground)] font-semibold">
                         Week {idx + 1}
                       </span>
                       <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold font-mono">
@@ -566,11 +556,11 @@ export default function CalendarPage() {
 
                     <div className="flex items-end justify-between mt-1">
                       <div className="flex flex-col gap-0.5">
-                        <span className={`text-[11px] font-black uppercase tracking-wider ${isProfit ? 'text-emerald-600 dark:text-emerald-400' : isLoss ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}`}>
-                          {isProfit ? 'WIN' : isLoss ? 'LOSS' : 'BE'}
+                        <span className={`text-xs font-medium ${isProfit ? 'text-gain-600 dark:text-gain-400' : isLoss ? 'text-loss-600 dark:text-loss-400' : 'text-[var(--fg-muted)]'}`}>
+                          {isProfit ? 'Green week' : isLoss ? 'Red week' : 'Flat'}
                         </span>
                         <span className="text-[11px] text-slate-500 dark:text-gray-400 font-semibold font-mono">
-                          {stat.tradesCount} trades · {stat.winRate}% WR
+                          {stat.tradesCount} {stat.tradesCount === 1 ? 'trade' : 'trades'} · {stat.winRate}% win rate
                         </span>
                       </div>
 
@@ -599,7 +589,7 @@ export default function CalendarPage() {
 
           {/* Top Setups Card */}
           <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] rounded-2xl p-5 shadow-sm">
-            <h3 className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-4">
+            <h3 className="text-[15px] font-semibold text-[var(--foreground)] mb-4">
               Top setups
             </h3>
             {topSetups.length > 0 ? (
@@ -628,7 +618,7 @@ export default function CalendarPage() {
           {/* Monthly Goal Card */}
           <div className="bg-brand-600 hover:bg-brand-700 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col gap-4">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-black uppercase tracking-widest text-white">Monthly goal</span>
+              <span className="text-[13px] font-semibold text-white">Monthly goal</span>
               <span className="text-[11px] font-black bg-black/20 px-2 py-0.5 rounded-lg border border-white/10">3.2%</span>
             </div>
             
@@ -677,96 +667,41 @@ export default function CalendarPage() {
           </Link>
         </div>
 
-        {/* ─── Top Stats Strip (Restored 7 Cards) ─── */}
-        <div className="mb-8 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3.5">
-          {/* Card 1: Net P&L (with Sparkline + Gain %) */}
-          <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col gap-1.5 relative overflow-hidden col-span-2 sm:col-span-1">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Net P&L</span>
-              <span className={`text-[11px] font-black px-1.5 py-0.5 rounded ${
-                monthStats.pnl >= 0 ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400'
-              }`}>
+        {/* ─── Month ledger strip ─── */}
+        <div className="mb-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] divide-[var(--card-border)] [&>*]:border-[var(--card-border)] [&>*:not(:last-child)]:lg:border-r overflow-hidden">
+          <div className="px-4 py-3.5 flex flex-col gap-1 col-span-2 sm:col-span-1 border-b lg:border-b-0">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-medium text-[var(--fg-muted)]">Net P&amp;L</span>
+              <span className={`text-xs font-semibold tabular-nums ${monthStats.pnl >= 0 ? 'text-gain-600 dark:text-gain-400' : 'text-loss-600 dark:text-loss-400'}`}>
                 {monthStats.pnl >= 0 ? '+' : ''}{monthStats.gainPercent.toFixed(1)}%
               </span>
             </div>
-            <span className={`text-xl font-black tabular-nums tracking-tight ${monthStats.pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+            <span className={`text-2xl font-semibold tabular-nums tracking-tight ${monthStats.pnl >= 0 ? 'text-gain-600 dark:text-gain-400' : 'text-loss-600 dark:text-loss-400'}`}>
               {monthStats.pnl >= 0 ? '+' : '-'}${Math.abs(monthStats.pnl).toFixed(0)}
             </span>
             {monthCumulativePnL.length >= 2 ? (
-              <div className="mt-1">
-                <MiniSparkline
-                  data={monthCumulativePnL}
-                  width={90}
-                  height={18}
-                  color="#15b472"
-                  negativeColor="#eb4750"
-                />
-              </div>
+              <MiniSparkline
+                data={monthCumulativePnL}
+                width={90}
+                height={18}
+                color="#15b472"
+                negativeColor="#eb4750"
+              />
             ) : null}
           </div>
-
-          {/* Card 2: Win Rate */}
-          <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Win rate</span>
-              <svg className="w-5 h-5 transform -rotate-90" viewBox="0 0 36 36">
-                <circle cx="18" cy="18" r="15.9155" className="stroke-slate-100 dark:stroke-white/[0.05]" strokeWidth="3.5" fill="none" />
-                <circle cx="18" cy="18" r="15.9155" className="stroke-indigo-600 dark:stroke-indigo-400" strokeWidth="3.5" strokeDasharray={`${monthStats.winRate}, 100`} strokeLinecap="round" fill="none" />
-              </svg>
+          {[
+            { label: 'Win rate', value: `${monthStats.winRate}%`, tone: 'text-[var(--foreground)]' },
+            { label: 'Wins', value: String(monthStats.wins), tone: 'text-gain-600 dark:text-gain-400' },
+            { label: 'Losses', value: String(monthStats.losses), tone: 'text-loss-600 dark:text-loss-400' },
+            { label: 'Trades this month', value: String(monthStats.totalTrades), tone: 'text-[var(--foreground)]' },
+            { label: 'Best day', value: `${monthStats.bestDay > 0 ? '+' : ''}$${monthStats.bestDay.toFixed(0)}`, tone: 'text-gain-600 dark:text-gain-400' },
+            { label: 'Worst day', value: `${monthStats.worstDay < 0 ? '-' : ''}$${Math.abs(monthStats.worstDay).toFixed(0)}`, tone: 'text-loss-600 dark:text-loss-400' },
+          ].map((cell) => (
+            <div key={cell.label} className="px-4 py-3.5 flex flex-col gap-1 border-b lg:border-b-0">
+              <span className="text-[13px] font-medium text-[var(--fg-muted)]">{cell.label}</span>
+              <span className={`text-2xl font-semibold tabular-nums tracking-tight ${cell.tone}`}>{cell.value}</span>
             </div>
-            <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight mt-1">
-              {monthStats.winRate}%
-            </span>
-          </div>
-
-          {/* Card 3: Wins */}
-          <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
-            <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Wins</span>
-            <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums tracking-tight">
-              {monthStats.wins}
-            </span>
-          </div>
-
-          {/* Card 4: Losses */}
-          <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
-            <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Losses</span>
-            <span className="text-xl font-black text-rose-600 dark:text-rose-400 tabular-nums tracking-tight">
-              {monthStats.losses}
-            </span>
-          </div>
-
-          {/* Card 5: Total Trades */}
-          <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Trades</span>
-              <span className="text-[10px] font-black uppercase bg-slate-100 dark:bg-white/[0.04] px-1.5 py-0.5 rounded text-slate-500 font-mono">Month</span>
-            </div>
-            <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
-              {monthStats.totalTrades}
-            </span>
-          </div>
-
-          {/* Card 6: Best Day */}
-          <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Best day</span>
-              <span className="text-emerald-500"><TrendUp /></span>
-            </div>
-            <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums tracking-tight mt-1">
-              {monthStats.bestDay > 0 ? '+' : ''}${monthStats.bestDay.toFixed(0)}
-            </span>
-          </div>
-
-          {/* Card 7: Worst Day */}
-          <div className="bg-white dark:bg-[#0d0e16] border border-slate-200 dark:border-white/[0.06] p-4 rounded-2xl shadow-sm flex flex-col justify-between min-h-[90px]">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] text-slate-400 dark:text-gray-500 font-bold uppercase tracking-wider">Worst day</span>
-              <span className="text-rose-500"><TrendDown /></span>
-            </div>
-            <span className="text-xl font-black text-rose-600 dark:text-rose-400 tabular-nums tracking-tight mt-1">
-              {monthStats.worstDay < 0 ? '-' : ''}${Math.abs(monthStats.worstDay).toFixed(0)}
-            </span>
-          </div>
+          ))}
         </div>
 
         {/* ─── Grid View ─── */}
@@ -915,7 +850,7 @@ export default function CalendarPage() {
         {/* ─── YTD Annual Quick View Timeline (Enhanced & Color-Coded) ─── */}
         <div className="mt-8 pt-6 border-t border-slate-200 dark:border-white/[0.06] flex flex-col gap-4">
           <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest">
+            <span className="text-[15px] font-semibold text-[var(--foreground)]">
               Annual quick view
             </span>
             <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/[0.06] rounded-xl p-1">
@@ -1001,7 +936,7 @@ export default function CalendarPage() {
         {/* ─── Recent Activity Log ─── */}
         <div className="mt-8 pt-6 border-t border-slate-200 dark:border-white/[0.06]">
           <div className="flex justify-between items-center mb-4">
-            <span className="text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest">
+            <span className="text-[15px] font-semibold text-[var(--foreground)]">
               Recent activity
             </span>
             <Link

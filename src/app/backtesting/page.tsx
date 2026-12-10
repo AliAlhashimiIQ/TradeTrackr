@@ -204,9 +204,6 @@ export default function BacktestingPage() {
           <div className="lg:col-span-8 bg-white dark:bg-slate-900/40 backdrop-blur-md border border-slate-200 dark:border-white/5 rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center space-x-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
                 <span className="ml-2 text-xs font-mono text-slate-400 dark:text-gray-500">US100.SPOT (15m)</span>
               </div>
               <div className="flex items-center space-x-2 bg-slate-100 dark:bg-slate-800/80 px-3 py-1 rounded-lg border border-slate-200 dark:border-white/5 text-xs text-indigo-600 dark:text-indigo-400">
@@ -283,17 +280,17 @@ export default function BacktestingPage() {
                   type="button"
                   onClick={() => handleExecuteTrade('LONG')}
                   disabled={tradeState === 'ACTIVE'}
-                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-gain-700 hover:bg-gain-600 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95"
+                  className="px-4 py-2 text-[13px] font-semibold bg-gain-700 hover:bg-gain-600 disabled:opacity-50 text-white rounded-lg transition-colors"
                 >
-                  Buy (Long)
+                  Buy
                 </button>
                 <button
                   type="button"
                   onClick={() => handleExecuteTrade('SHORT')}
                   disabled={tradeState === 'ACTIVE'}
-                  className="px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider bg-loss-600 hover:bg-loss-700 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95"
+                  className="px-4 py-2 text-[13px] font-semibold bg-loss-600 hover:bg-loss-700 disabled:opacity-50 text-white rounded-lg transition-colors"
                 >
-                  Sell (Short)
+                  Sell
                 </button>
               </div>
 
@@ -357,7 +354,7 @@ export default function BacktestingPage() {
                   />
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all shadow-md active:scale-95"
+                    className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-semibold transition-colors"
                   >
                     Notify me
                   </button>
@@ -368,7 +365,7 @@ export default function BacktestingPage() {
             {/* Execution logs log */}
             <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 flex-1 flex flex-col justify-between shadow-xl min-h-48">
               <div>
-                <span className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest block mb-3 font-mono">Session log</span>
+                <span className="text-[15px] font-semibold text-[var(--foreground)] block mb-3">Session log</span>
                 <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
                   {simulationLogs.map((log, idx) => (
                     <div key={idx} className="text-[11px] font-mono text-slate-600 dark:text-indigo-300 border-l border-indigo-500/20 pl-2 py-0.5 leading-normal">
