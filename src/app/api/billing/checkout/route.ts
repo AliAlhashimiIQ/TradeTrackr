@@ -4,6 +4,7 @@ import { authenticateRequest } from '@/lib/apiAuth';
 import { createClient } from '@supabase/supabase-js';
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
+import { getCheckoutPrice } from '@/lib/billingPlans';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2023-10-16' as any,
@@ -52,7 +53,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized. Please log in again.' }, { status: 401 });
     }
 
-    const { priceId, tier } = await req.json();
+    // The client only says which plan and interval was clicked. The amount is
+    // always looked up on the server; never take a price or amount from the body.
+    const body = await req.json().catch(() => null);
+    const price = getCheckoutPrice(body?.tier, body?.interval);
+    if (!price) {
+      return NextResponse.json({ error: 'Invalid plan or billing interval.' }, { status: 400 });
+    }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -86,33 +93,22 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_SITE_URL || 
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
 
-    // Build dynamic line items so no pre-existing Stripe Price ID configuration is required
-    const isInstitutional = tier === 'institutional' || priceId === 'price_institutional_monthly';
-    let lineItems: any[];
-
-    if (priceId && priceId.startsWith('price_1')) {
-      lineItems = [{ price: priceId, quantity: 1 }];
-    } else {
-      const unitAmount = isInstitutional ? 7900 : 2900;
-      const productName = isInstitutional ? 'TradeTrackr Institutional Plan' : 'TradeTrackr Pro Plan';
-
-      lineItems = [
-        {
-          price_data: {
-            currency: 'usd',
-            product_data: {
-              name: productName,
-              description: isInstitutional ? 'Unlimited access, Prop Firm Locks & AI Coach' : 'Unlimited trade logging & Advanced Analytics',
-            },
-            unit_amount: unitAmount,
-            recurring: {
-              interval: 'month',
-            },
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
+      {
+        price_data: {
+          currency: 'usd',
+          product_data: {
+            name: price.productName,
+            description: price.description,
           },
-          quantity: 1,
+          unit_amount: price.unitAmountCents,
+          recurring: {
+            interval: price.stripeInterval,
+          },
         },
-      ];
-    }
+        quantity: 1,
+      },
+    ];
 
     const checkoutSession = await stripe.checkout.sessions.create({
       customer: customerId,
@@ -123,7 +119,8 @@ export async function POST(req: NextRequest) {
       cancel_url: `${siteUrl}/settings?billing=canceled`,
       metadata: {
         userId: userId,
-        tier: isInstitutional ? 'institutional' : 'pro',
+        tier: price.tier,
+        interval: price.interval,
       },
     });
 

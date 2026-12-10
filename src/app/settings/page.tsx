@@ -1,6 +1,15 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+import {
+  PLAN_PRICING,
+  formatUsd,
+  getDisplayMonthlyCents,
+  getMinYearlyDiscountPercent,
+  getYearlySavingsCents,
+  type BillingInterval,
+  type PaidTier,
+} from '@/lib/billingPlans';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabaseClient';
@@ -27,7 +36,7 @@ function SettingsContent() {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [subscriptionTier, setSubscriptionTier] = useState<string>('free');
   const [subscriptionStatus, setSubscriptionStatus] = useState<string>('active');
-  const [billingInterval, setBillingInterval] = useState<'monthly' | 'yearly'>('monthly');
+  const [billingInterval, setBillingInterval] = useState<BillingInterval>('monthly');
 
   // General settings state
   const [currency, setCurrency] = useState('USD');
@@ -209,7 +218,7 @@ function SettingsContent() {
     }
   };
 
-  const handleCheckout = async (priceId: string, tier: string) => {
+  const handleCheckout = async (tier: PaidTier, interval: BillingInterval) => {
     try {
       setIsCheckingOut(true);
       const { data: { session } } = await supabase.auth.getSession();
@@ -225,7 +234,7 @@ function SettingsContent() {
       const res = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ priceId, tier }),
+        body: JSON.stringify({ tier, interval }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to initialize checkout');
@@ -548,7 +557,7 @@ function SettingsContent() {
                     >
                       <span>Annual Billing</span>
                       <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                        SAVE 20%
+                        SAVE {getMinYearlyDiscountPercent()}%
                       </span>
                     </button>
                   </div>
@@ -624,7 +633,7 @@ function SettingsContent() {
 
                       <div className="flex justify-between items-start mb-4">
                         <div>
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white">Pro Trader</h3>
+                          <h3 className="text-base font-bold text-slate-900 dark:text-white">{PLAN_PRICING.pro.displayName}</h3>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">For active funded & retail traders</p>
                         </div>
                         {subscriptionTier === 'pro' && (
@@ -637,12 +646,12 @@ function SettingsContent() {
                       <div className="my-6">
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-4xl font-black font-mono text-slate-900 dark:text-white tracking-tight">
-                            ${billingInterval === 'yearly' ? '8' : '10'}
+                            ${formatUsd(getDisplayMonthlyCents('pro', billingInterval))}
                           </span>
                           <span className="text-xs text-slate-500 font-mono font-semibold">/ month</span>
                         </div>
                         {billingInterval === 'yearly' && (
-                          <p className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed $96 annually (Save $24)</p>
+                          <p className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed ${formatUsd(PLAN_PRICING.pro.yearlyCents)} annually (Save ${formatUsd(getYearlySavingsCents('pro'))})</p>
                         )}
                       </div>
 
@@ -670,7 +679,7 @@ function SettingsContent() {
 
                     <button
                       type="button"
-                      onClick={() => handleCheckout('price_pro_monthly', 'pro')}
+                      onClick={() => handleCheckout('pro', billingInterval)}
                       disabled={isCheckingOut || subscriptionTier === 'pro'}
                       className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono tracking-wide bg-indigo-600 hover:bg-indigo-500 text-white transition-all shadow-md shadow-indigo-600/25 active:scale-[0.98] disabled:opacity-50"
                     >
@@ -678,7 +687,7 @@ function SettingsContent() {
                     </button>
                   </div>
 
-                  {/* 3. Institutional Tier */}
+                  {/* 3. Prop Tier (internal id: institutional) */}
                   <div className={`relative rounded-3xl p-6 border flex flex-col justify-between transition-all duration-300 ${
                     subscriptionTier === 'institutional'
                       ? 'border-slate-800 dark:border-white/30 bg-white dark:bg-white/[0.04] shadow-xl'
@@ -691,7 +700,7 @@ function SettingsContent() {
 
                       <div className="flex justify-between items-start mb-4">
                         <div>
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white">Institutional</h3>
+                          <h3 className="text-base font-bold text-slate-900 dark:text-white">{PLAN_PRICING.institutional.displayName}</h3>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Prop firm & AI power tools</p>
                         </div>
                         {subscriptionTier === 'institutional' && (
@@ -704,12 +713,12 @@ function SettingsContent() {
                       <div className="my-6">
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-4xl font-black font-mono text-slate-900 dark:text-white tracking-tight">
-                            ${billingInterval === 'yearly' ? '24' : '30'}
+                            ${formatUsd(getDisplayMonthlyCents('institutional', billingInterval))}
                           </span>
                           <span className="text-xs text-slate-500 font-mono font-semibold">/ month</span>
                         </div>
                         {billingInterval === 'yearly' && (
-                          <p className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed $288 annually (Save $72)</p>
+                          <p className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold mt-1">Billed ${formatUsd(PLAN_PRICING.institutional.yearlyCents)} annually (Save ${formatUsd(getYearlySavingsCents('institutional'))})</p>
                         )}
                       </div>
 
@@ -737,11 +746,11 @@ function SettingsContent() {
 
                     <button
                       type="button"
-                      onClick={() => handleCheckout('price_institutional_monthly', 'institutional')}
+                      onClick={() => handleCheckout('institutional', billingInterval)}
                       disabled={isCheckingOut || subscriptionTier === 'institutional'}
                       className="w-full py-3 px-4 rounded-xl text-xs font-bold font-mono tracking-wide bg-slate-900 text-white hover:bg-slate-800 dark:bg-indigo-600 dark:text-white dark:hover:bg-indigo-500 transition-all shadow-md shadow-indigo-600/25 active:scale-[0.98] disabled:opacity-50"
                     >
-                      {isCheckingOut ? 'Opening Stripe Checkout...' : subscriptionTier === 'institutional' ? 'Current Active Plan' : 'Upgrade to Institutional'}
+                      {isCheckingOut ? 'Opening Stripe Checkout...' : subscriptionTier === 'institutional' ? 'Current Active Plan' : `Upgrade to ${PLAN_PRICING.institutional.displayName}`}
                     </button>
                   </div>
 
