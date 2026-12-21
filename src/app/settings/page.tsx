@@ -25,6 +25,9 @@ function SettingsContent() {
     (searchParams?.get('tab') as any) || 'general'
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
   // General settings state
   const [currency, setCurrency] = useState('USD');
@@ -203,15 +206,53 @@ function SettingsContent() {
     }
   };
 
-  const handleExportData = () => {
-    toast.success('Data export started. Check your downloads folder.');
+  const authHeader = async (): Promise<Record<string, string>> => {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {};
+  };
+
+  const handleExportData = async () => {
+    setIsExporting(true);
+    try {
+      const res = await fetch('/api/account/export', { headers: await authHeader() });
+      if (!res.ok) {
+        const data: { error?: string } = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Export failed. Please try again.');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tradetrackr-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success('Your data has been downloaded.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Export failed. Please try again.');
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const handleDeleteAccount = async () => {
-    if (window.confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
-      if (window.confirm('This will permanently delete all your trades, analytics, and profile data. Type "DELETE" to confirm.')) {
-        toast.error('Account deletion is not yet available. Please contact support.');
-      }
+    if (deleteConfirmText !== 'DELETE') return;
+    setIsDeleting(true);
+    try {
+      const res = await fetch('/api/account', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
+        body: JSON.stringify({ confirm: 'DELETE' }),
+      });
+      const data: { error?: string } = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not delete your account. Please try again.');
+      toast.success('Your account and data have been deleted.');
+      await signOut().catch(() => undefined);
+      router.push('/');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not delete your account.');
+      setIsDeleting(false);
     }
   };
 
@@ -672,43 +713,35 @@ function SettingsContent() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.2 }}
-                className="card bg-white/80 dark:bg-slate-900/40 backdrop-blur-md rounded-2xl border border-black/5 dark:border-white/5 p-6 shadow-2xl"
+                className="card p-6 sm:p-8"
               >
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">Data management</h2>
+                <h2 className="text-xl font-semibold text-[var(--foreground)]">Data and export</h2>
+                <p className="text-sm text-[var(--fg-muted)] mt-1 mb-8">Your journal is yours. Download all of it whenever you like, on any plan.</p>
 
-                <div className="space-y-6">
-                  <div className="p-4 bg-gray-50 dark:bg-slate-950/50 border border-black/[0.04] dark:border-white/[0.04] rounded-xl">
-                    <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Export all data</h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">Download all your trades, analytics, and profile data as a JSON file.</p>
-                    <button
-                      onClick={handleExportData}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                      </svg>
-                      Export data
+                <div className="divide-y divide-[var(--card-border)] border-y border-[var(--card-border)]">
+                  <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h3 className="text-[15px] font-medium text-[var(--foreground)]">Export everything</h3>
+                      <p className="text-[13px] text-[var(--fg-muted)] mt-0.5">Trades, notes, tags, strategies, accounts (without passwords), backtests and settings, as one JSON file.</p>
+                    </div>
+                    <button type="button" onClick={handleExportData} disabled={isExporting} className="btn-secondary h-10 px-4 shrink-0">
+                      {isExporting ? 'Preparing…' : 'Download export'}
                     </button>
                   </div>
-
-                  <div className="p-4 bg-gray-50 dark:bg-slate-950/50 border border-black/[0.04] dark:border-white/[0.04] rounded-xl">
-                    <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Account information</h3>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-gray-500 dark:text-gray-400">Email</span>
-                        <span className="text-gray-900 dark:text-white font-mono text-xs">{user.email}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-500 dark:text-gray-400">User ID</span>
-                        <span className="text-gray-500 text-xs font-mono">{user.id?.slice(0, 8)}...</span>
-                      </div>
-                    </div>
+                  <div className="py-5">
+                    <h3 className="text-[15px] font-medium text-[var(--foreground)]">Account</h3>
+                    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-[13px]">
+                      <dt className="text-[var(--fg-muted)]">Email</dt>
+                      <dd className="text-[var(--foreground)] break-all">{user.email}</dd>
+                      <dt className="text-[var(--fg-muted)]">User ID</dt>
+                      <dd className="text-[var(--foreground)] font-mono text-xs break-all">{user.id}</dd>
+                    </dl>
                   </div>
                 </div>
               </motion.div>
             )}
 
-            {/* Danger Zone */}
+            {/* Security */}
             {activeSection === 'danger' && (
               <motion.div
                 key="danger"
@@ -716,34 +749,56 @@ function SettingsContent() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.2 }}
-                className="card bg-red-50 dark:bg-red-950/20 rounded-2xl border border-red-200 dark:border-red-900/50 p-6 shadow-sm"
+                className="card p-6 sm:p-8"
               >
-                <h2 className="text-lg font-semibold text-red-500 dark:text-red-400 mb-6">Danger zone</h2>
+                <h2 className="text-xl font-semibold text-[var(--foreground)]">Security</h2>
+                <p className="text-sm text-[var(--fg-muted)] mt-1 mb-8">Sign out, or close your account for good.</p>
 
-                <div className="space-y-6">
-                  <div className="p-4 bg-red-500/5 border border-red-500/10 dark:border-red-500/15 rounded-xl">
-                    <h3 className="text-sm font-medium text-red-500 dark:text-red-400 mb-2">Sign out of all devices</h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">This will sign you out everywhere and invalidate all sessions.</p>
+                <div className="divide-y divide-[var(--card-border)] border-y border-[var(--card-border)]">
+                  <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h3 className="text-[15px] font-medium text-[var(--foreground)]">Sign out</h3>
+                      <p className="text-[13px] text-[var(--fg-muted)] mt-0.5">End your session on this device.</p>
+                    </div>
                     <button
+                      type="button"
                       onClick={async () => {
                         await signOut();
                         router.push('/login');
                       }}
-                      className="px-4 py-2 bg-red-600/20 hover:bg-red-600/30 text-red-500 dark:text-red-400 rounded-lg text-sm font-medium transition-colors border border-red-600/30"
+                      className="btn-secondary h-10 px-4 shrink-0"
                     >
-                      Sign out everywhere
+                      Sign out
                     </button>
                   </div>
 
-                  <div className="p-4 bg-red-500/5 border border-red-500/10 dark:border-red-500/15 rounded-xl">
-                    <h3 className="text-sm font-medium text-red-500 dark:text-red-400 mb-2">Delete account</h3>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">Permanently delete your account and all associated data. This cannot be undone.</p>
-                    <button
-                      onClick={handleDeleteAccount}
-                      className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors"
-                    >
-                      Delete my account
-                    </button>
+                  <div className="py-5">
+                    <h3 className="text-[15px] font-medium text-loss-700 dark:text-loss-400">Delete account</h3>
+                    <p className="text-[13px] text-[var(--fg-muted)] mt-0.5 max-w-xl">
+                      Cancels any subscription straight away and permanently deletes your trades, notes, screenshots, accounts and login.
+                      Download an export first if you want to keep anything. This can&apos;t be undone.
+                    </p>
+                    <label htmlFor="delete-confirm" className="block mt-4 text-[13px] text-[var(--foreground)]">
+                      Type <span className="font-mono font-semibold">DELETE</span> to confirm
+                    </label>
+                    <div className="mt-2 flex flex-col sm:flex-row gap-3">
+                      <input
+                        id="delete-confirm"
+                        type="text"
+                        autoComplete="off"
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        className="h-10 w-full sm:w-56 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-3 text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-loss-500/40"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleDeleteAccount}
+                        disabled={deleteConfirmText !== 'DELETE' || isDeleting}
+                        className="h-10 px-4 rounded-lg bg-loss-600 hover:bg-loss-700 text-white text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        {isDeleting ? 'Deleting…' : 'Delete my account'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </motion.div>
