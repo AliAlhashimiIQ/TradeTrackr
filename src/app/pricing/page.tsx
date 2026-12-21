@@ -25,7 +25,7 @@ const ROWS: Row[] = [
   { label: 'Prop firm drawdown and daily loss tracking', free: false, pro: false, prop: true },
   { label: 'What-if: results without your mistakes', free: false, pro: false, prop: true },
   { label: 'AI coach', free: false, pro: false, prop: true },
-  { label: 'Replay and backtesting', free: false, pro: false, prop: true },
+  { label: 'Chart replay (early access)', free: false, pro: false, prop: true },
 ]
 
 function Cell({ value }: { value: string | boolean }) {

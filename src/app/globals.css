@@ -449,6 +449,9 @@
   /* ─── Shared marketing helpers ──────────────────── */
   .eyebrow {
     @apply text-xs font-semibold;
+    color: #005bb7; /* brand-700: passes 4.5:1 on the light page background */
+  }
+  .dark .eyebrow {
     color: var(--primary);
   }
 

@@ -16,6 +16,7 @@ const USER_TABLES = [
   'tags',
   'strategies',
   'trading_accounts',
+  'feature_waitlist',
 ];
 
 /** Every file path under a folder, walking sub-folders. */

@@ -13,6 +13,7 @@ const USER_TABLES = [
   'import_history',
   'backtest_sessions',
   'backtest_trades',
+  'feature_waitlist',
 ] as const;
 
 /** Columns never included in an export. */

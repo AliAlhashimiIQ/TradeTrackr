@@ -237,8 +237,8 @@ function Features() {
         <FeatureRow
           reverse
           title="Replay the chart, not just the numbers"
-          body="Step through price bar by bar and place simulated orders to test a setup before you risk money on it. Every backtest session is saved next to your live trades."
-          points={['Candlestick replay with simulated fills', 'Saved backtest sessions', 'Playbook of your rules per setup']}
+          body="Step through price bar by bar and place simulated orders to test a setup before you risk money on it. Replay is in early access on the Prop plan, and full historical replay is on the way."
+          points={['Candlestick replay with simulated fills', 'Playbook of your rules per setup', 'Early access on the Prop plan']}
           visual={<ReplayCandles />}
         />
       </div>

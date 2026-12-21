@@ -86,7 +86,8 @@ export const PLANS: Record<PlanId, PlanDef> = {
       'Prop firm drawdown and daily loss locks',
       'What-if: your results without mistakes',
       'AI coach for patterns and psychology',
-      'Unlimited accounts, replay and backtesting',
+      'Unlimited trading accounts',
+      'Early access to chart replay',
     ],
   },
 };
@@ -105,7 +106,7 @@ export const FEATURE_LABELS: Record<Feature, string> = {
   propFirm: 'Prop firm rule tracking',
   whatIf: 'What-if analysis',
   aiCoach: 'AI coach',
-  backtesting: 'Replay and backtesting',
+  backtesting: 'Chart replay (early access)',
 };
 
 /** Stripe statuses that still give access to the paid plan. past_due keeps access while Stripe retries the card. */
