@@ -286,7 +286,7 @@ export default function Header() {
             <MenuItems className="absolute bottom-full left-0 z-[100] mb-1.5 w-full overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--surface-raised)] p-1 shadow-xl focus:outline-none">
               <p className="truncate px-2.5 pb-1.5 pt-1.5 text-xs text-[var(--fg-subtle)]">{user?.email}</p>
               <MenuItem>
-                <Link href="/profile" className={menuItem}><User className="h-4 w-4" strokeWidth={1.75} />Profile</Link>
+                <Link href="/settings?tab=profile" className={menuItem}><User className="h-4 w-4" strokeWidth={1.75} />Profile</Link>
               </MenuItem>
               <MenuItem>
                 <Link href="/settings" className={menuItem}><Settings className="h-4 w-4" strokeWidth={1.75} />Settings</Link>

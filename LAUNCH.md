@@ -81,7 +81,7 @@ Paid plans list the AI coach and broker sync as features. Don't take live paymen
    - Generate `DB_ENCRYPTION_KEY` and `CRON_SECRET` with `openssl rand -hex 32`.
    - Don't change `DB_ENCRYPTION_KEY` after launch, or saved broker passwords can't be read.
 3. **Settings → Domains**: add your domain.
-4. `vercel.json` schedules the weekly digest for Mondays at 08:00 UTC. Vercel sends `CRON_SECRET` automatically. Users who turn off "Weekly performance report" in Settings don't get it.
+4. `vercel.json` schedules the weekly digest for Mondays at 08:00 UTC. Vercel sends `CRON_SECRET` automatically. Users who turn off "Weekly report" in Settings don't get it.
 
 ## 5. Legal and business
 

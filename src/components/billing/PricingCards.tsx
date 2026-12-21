@@ -21,7 +21,6 @@ function formatPrice(n: number): string {
 }
 
 export function IntervalToggle({ value, onChange }: { value: BillingInterval; onChange: (v: BillingInterval) => void }) {
-  const best = Math.max(yearlySavings(PLANS.pro), yearlySavings(PLANS.prop));
   return (
     <div role="radiogroup" aria-label="Billing period" className="inline-flex rounded-lg border border-[var(--card-border)] bg-[var(--surface-2)] p-1 text-[13px]">
       {(['monthly', 'yearly'] as const).map(v => (
@@ -37,7 +36,7 @@ export function IntervalToggle({ value, onChange }: { value: BillingInterval; on
               : 'text-[var(--fg-muted)] hover:text-[var(--foreground)] border border-transparent'
           }`}
         >
-          {v === 'monthly' ? 'Monthly' : `Yearly${best > 0 ? ' · 2 months free' : ''}`}
+          {v === 'monthly' ? 'Monthly' : 'Yearly'}
         </button>
       ))}
     </div>
@@ -59,10 +58,10 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
 
   return (
     <div>
-      <div className="flex justify-center mb-8">
+      <div className={rows ? 'mb-4' : 'mb-8 flex justify-center'}>
         <IntervalToggle value={interval} onChange={setInterval} />
       </div>
-      <div className={rows ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch'}>
+      <div className={rows ? 'panel divide-y divide-[var(--hairline)] overflow-hidden' : 'grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch'}>
         {ORDER.map(id => {
           const p = PLANS[id];
           const featured = id === 'prop';
@@ -111,11 +110,11 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
           return (
             <div
               key={id}
-              className={`relative rounded-xl border bg-[var(--card-bg)] ${rows ? 'p-5 grid gap-4 md:grid-cols-[200px_1fr_auto] md:gap-8 md:items-center' : 'flex flex-col p-6'} ${
-                featured ? 'border-brand-600 dark:border-brand-500 ring-1 ring-brand-600/20' : 'border-[var(--card-border)]'
-              }`}
+              className={rows
+                ? 'grid gap-4 p-5 md:grid-cols-[190px_minmax(0,1fr)] md:gap-x-8'
+                : `relative flex flex-col rounded-xl border bg-[var(--card-bg)] p-6 ${featured ? 'border-brand-600 ring-1 ring-brand-600/20 dark:border-brand-500' : 'border-[var(--card-border)]'}`}
             >
-              {featured && (
+              {featured && !rows && (
                 <span className="absolute -top-3 left-6 rounded-full bg-brand-600 px-2.5 py-0.5 text-[12px] font-medium text-white">
                   For prop firm accounts
                 </span>
@@ -128,19 +127,19 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
               <p className="mt-0.5 text-[13px] text-[var(--fg-muted)]">{p.tagline}</p>
 
               <div className={`${rows ? 'mt-3' : 'mt-6'} flex items-baseline gap-1.5`}>
-                <span className="text-4xl font-semibold tabular-nums tracking-tight text-[var(--foreground)]">{formatPrice(price)}</span>
-                <span className="text-[13px] text-[var(--fg-muted)]">/ month</span>
+                <span className={`${rows ? 'text-[28px] leading-none' : 'text-4xl'} font-semibold tabular-nums tracking-tight text-[var(--foreground)]`}>{formatPrice(price)}</span>
+                <span className="text-[13px] text-[var(--fg-muted)]">a month</span>
               </div>
               <p className={`mt-1 text-[12px] text-[var(--fg-muted)] ${rows ? '' : 'h-5'}`}>
                 {id === 'free'
                   ? 'Free forever'
                   : interval === 'yearly'
                   ? `${formatPrice(p.yearly)} billed yearly, save ${formatPrice(yearlySavings(p))}`
-                  : `Billed monthly · ${formatPrice(p.yearly)} if paid yearly`}
+                  : `${formatPrice(monthlyEquivalent(p))} a month if you pay yearly`}
               </p>
 
               </div>
-              <ul className={rows ? 'space-y-1.5 text-[13px] text-[var(--fg-muted)]' : 'mt-6 mb-8 space-y-2.5 text-[14px] text-[var(--fg-muted)] flex-1'}>
+              <ul className={rows ? 'grid content-start gap-x-6 gap-y-1.5 text-[13px] text-[var(--fg-muted)] sm:grid-cols-2' : 'mt-6 mb-8 space-y-2.5 text-[14px] text-[var(--fg-muted)] flex-1'}>
                 {p.highlights.map(h => (
                   <li key={h} className="flex items-start gap-2.5">
                     <Check className="w-4 h-4 mt-0.5 shrink-0 text-brand-600 dark:text-brand-400" strokeWidth={2} aria-hidden="true" />
@@ -148,12 +147,12 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
                   </li>
                 ))}
               </ul>
-              {rows ? <div className="md:w-48">{action}</div> : action}
+              {rows ? action && <div className="md:col-start-2 md:max-w-[220px]">{action}</div> : action}
             </div>
           );
         })}
       </div>
-      <p className="mt-6 text-center text-[13px] text-[var(--fg-muted)]">
+      <p className={`text-[13px] leading-relaxed ${rows ? 'mt-4' : 'mt-6 text-center'} text-[var(--fg-muted)]`}>
         {TRIAL_DAYS > 0 ? `Paid plans start with a ${TRIAL_DAYS}-day free trial. ` : ''}
         Cancel any time from Settings. Payments are handled by Stripe; we never see your card number.
       </p>

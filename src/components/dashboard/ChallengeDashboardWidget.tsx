@@ -113,7 +113,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
           {firm.name} <span className="font-normal text-[var(--fg-subtle)]">{tier.tierName}, {daysRemaining !== null ? `${plural(daysRemaining, 'day')} left` : `day ${daysElapsed}`}</span>
         </h2>
         <div className="flex gap-4 text-[13px] font-medium">
-          <Link href="/settings?tab=account" className="text-[var(--fg-muted)] underline-offset-4 hover:text-[var(--foreground)] hover:underline">Change rules</Link>
+          <Link href="/settings?tab=propfirm" className="text-[var(--fg-muted)] underline-offset-4 hover:text-[var(--foreground)] hover:underline">Change rules</Link>
           <Link href="/analytics?tab=propfirm" className="text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">Full report</Link>
         </div>
       </div>

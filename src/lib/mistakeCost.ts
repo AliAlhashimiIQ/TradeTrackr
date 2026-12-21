@@ -1,6 +1,6 @@
 import type { Trade } from './types';
 
-type MistakeTrade = Pick<Trade, 'profit_loss' | 'mistakes'>;
+type MistakeTrade = { profit_loss: Trade['profit_loss']; mistakes?: string[] | null };
 
 export interface MistakeLine {
   mistake: string;

@@ -35,7 +35,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
             Pick your firm and account size, and this page tracks your target, daily loss and total loss from your trades.
           </p>
         </div>
-        <Link href="/settings?tab=account" className="btn-primary h-9 shrink-0 py-0">Choose your firm</Link>
+        <Link href="/settings?tab=propfirm" className="btn-primary h-9 shrink-0 py-0">Choose your firm</Link>
       </section>
       <PropFirmSimulator {...ownOdds(trades)} />
     </div>

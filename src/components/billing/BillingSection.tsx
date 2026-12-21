@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { Panel } from '@/components/ui/Page';
 import { usePlan } from '@/hooks/usePlan';
 import { openBillingPortal } from '@/lib/billingClient';
 import { PricingCards } from './PricingCards';
@@ -37,39 +38,25 @@ export function BillingSection() {
   };
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 mb-8 border-b border-[var(--card-border)]">
-        <div>
-          <h2 className="text-xl font-semibold text-[var(--foreground)]">Plan and billing</h2>
-          <p className="text-sm text-[var(--fg-muted)] mt-1">
-            {isLoading
-              ? 'Loading your plan…'
-              : plan === 'free'
-              ? 'You are on the Free plan.'
-              : `You are on the ${planName} plan${isTrialing ? ', in your free trial' : ''}.`}
-          </p>
-          {isPastDue && (
-            <p className="mt-2 text-sm text-loss-700 dark:text-loss-400">
-              Your last payment didn&apos;t go through. Update your card to keep {planName}.
-            </p>
-          )}
-        </div>
-        {hasBillingAccount && (
-          <button type="button" onClick={manage} disabled={opening} className="btn-secondary h-10 px-4 shrink-0">
-            {opening ? 'Opening…' : 'Manage billing'}
-          </button>
+    <div className="space-y-5">
+      <Panel
+        title="Plan and billing"
+        action={hasBillingAccount && (
+          <button type="button" onClick={manage} disabled={opening} className="btn-secondary h-9 shrink-0 py-0">{opening ? 'Opening…' : 'Manage billing'}</button>
         )}
-      </div>
-
-      <TradeAllowance className="mb-8" />
-
-      <PricingCards mode="app" currentPlan={isLoading ? undefined : plan} onManage={hasBillingAccount ? manage : undefined} />
-
-      {hasBillingAccount && (
-        <p className="mt-4 text-center text-[13px] text-[var(--fg-muted)]">
-          Invoices, card details and cancellation are under Manage billing.
+      >
+        <p className="text-sm text-[var(--fg-muted)]">
+          {isLoading ? 'Loading your plan…' : `You are on the ${planName} plan${isTrialing ? ', in your free trial' : ''}.`}
+          {hasBillingAccount && ' Invoices, your card and cancelling are under Manage billing.'}
         </p>
-      )}
+        {isPastDue && (
+          <p role="alert" className="mt-2 text-sm text-[var(--loss)]">
+            Your last payment didn&apos;t go through. Update your card to keep {planName}.
+          </p>
+        )}
+      </Panel>
+      <TradeAllowance />
+      <PricingCards mode="app" currentPlan={isLoading ? undefined : plan} onManage={hasBillingAccount ? manage : undefined} />
     </div>
   );
 }

@@ -57,7 +57,7 @@ export function GettingStarted({ trades, hasPropRules }: { trades: Trade[]; hasP
         id: 'rules',
         title: 'Set your prop firm rules',
         detail: 'Pick your firm and account size to track drawdown and daily loss.',
-        href: '/settings?tab=account',
+        href: '/settings?tab=propfirm',
         cta: 'Set rules',
         done: hasPropRules,
       },
