@@ -86,6 +86,135 @@ export type Database = {
         }
         Relationships: []
       }
+      backtest_sessions: {
+        Row: {
+          active_trade: Json | null
+          created_at: string | null
+          current_balance: number
+          current_index: number
+          description: string | null
+          drawings: Json | null
+          id: string
+          indicators_config: Json | null
+          initial_balance: number
+          name: string
+          pending_orders: Json | null
+          start_date: string
+          strategy: string | null
+          symbol: string
+          timeframe: string
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          active_trade?: Json | null
+          created_at?: string | null
+          current_balance?: number
+          current_index?: number
+          description?: string | null
+          drawings?: Json | null
+          id?: string
+          indicators_config?: Json | null
+          initial_balance?: number
+          name: string
+          pending_orders?: Json | null
+          start_date: string
+          strategy?: string | null
+          symbol: string
+          timeframe: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          active_trade?: Json | null
+          created_at?: string | null
+          current_balance?: number
+          current_index?: number
+          description?: string | null
+          drawings?: Json | null
+          id?: string
+          indicators_config?: Json | null
+          initial_balance?: number
+          name?: string
+          pending_orders?: Json | null
+          start_date?: string
+          strategy?: string | null
+          symbol?: string
+          timeframe?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      backtest_trades: {
+        Row: {
+          close_reason: string | null
+          created_at: string | null
+          entry_price: number
+          entry_time: string
+          exit_price: number
+          exit_time: string
+          id: string
+          notes: string | null
+          pips: number | null
+          profit_loss: number
+          quantity: number
+          r_multiple: number | null
+          risk_amount: number | null
+          risk_percent: number | null
+          session_id: string
+          stop_loss: number | null
+          symbol: string
+          take_profit: number | null
+          type: string
+          user_id: string | null
+        }
+        Insert: {
+          close_reason?: string | null
+          created_at?: string | null
+          entry_price: number
+          entry_time: string
+          exit_price: number
+          exit_time: string
+          id?: string
+          notes?: string | null
+          pips?: number | null
+          profit_loss?: number
+          quantity?: number
+          r_multiple?: number | null
+          risk_amount?: number | null
+          risk_percent?: number | null
+          session_id: string
+          stop_loss?: number | null
+          symbol: string
+          take_profit?: number | null
+          type: string
+          user_id?: string | null
+        }
+        Update: {
+          close_reason?: string | null
+          created_at?: string | null
+          entry_price?: number
+          entry_time?: string
+          exit_price?: number
+          exit_time?: string
+          id?: string
+          notes?: string | null
+          pips?: number | null
+          profit_loss?: number
+          quantity?: number
+          r_multiple?: number | null
+          risk_amount?: number | null
+          risk_percent?: number | null
+          session_id?: string
+          stop_loss?: number | null
+          symbol?: string
+          take_profit?: number | null
+          type?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       feature_waitlist: {
         Row: {
           created_at: string

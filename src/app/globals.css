@@ -431,6 +431,12 @@
   .btn-primary:active {
     background: #00458e;
   }
+  .btn-secondary:disabled,
+  .btn-ghost:disabled,
+  .btn-danger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
   .btn-primary:disabled {
     opacity: 0.5;
     cursor: not-allowed;

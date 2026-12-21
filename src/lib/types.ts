@@ -1,3 +1,4 @@
+import type { PendingOrder, Position } from './replayEngine';
 export interface Trade {
   id: string;
   user_id: string;
@@ -138,6 +139,12 @@ export interface TradingAccount {
   updated_at: string;
 }
 
+/** Something drawn on a replay chart. Times are unix seconds. */
+export type Drawing =
+  | { id: string; type: 'horizontal'; price: number }
+  | { id: string; type: 'trendline'; p1: { time: number; price: number }; p2: { time: number; price: number } }
+  | { id: string; type: 'zone'; p1: { time: number; price: number }; p2: { time: number; price: number } };
+
 export interface BacktestingSession {
   id: string;
   user_id: string;
@@ -149,19 +156,11 @@ export interface BacktestingSession {
   initial_balance: number;
   current_balance: number;
   start_date: string;
+  /** Unix seconds up to which prices have been revealed. */
   current_index: number;
-  active_trade?: {
-    type: 'Long' | 'Short';
-    entryPrice: number;
-    qty: number;
-    sl?: number;
-    tp?: number;
-    entryTime: number; // Unix seconds
-    risk_percent?: number;
-    risk_amount?: number;
-  } | null;
-  drawings?: any[] | null;
-  pending_orders?: any[] | null;
+  active_trade?: Position | null;
+  drawings?: Drawing[] | null;
+  pending_orders?: PendingOrder[] | null;
   indicators_config?: {
     ema20: boolean;
     ema50: boolean;
@@ -175,26 +174,20 @@ export interface BacktestingSession {
 export interface BacktestTrade {
   id: string;
   session_id: string;
-  user_id: string;
+  user_id: string | null;
   symbol: string;
   type: 'Long' | 'Short';
   entry_price: number;
-  exit_price?: number;
+  exit_price: number;
   entry_time: string;
-  exit_time?: string;
+  exit_time: string;
   quantity: number;
-  profit_loss?: number;
-  pips?: number;
-  stop_loss?: number;
-  take_profit?: number;
-  notes?: string;
-  screenshot_url?: string | null;
-  is_open?: boolean;
-  risk_percent?: number;
-  risk_amount?: number;
-  r_multiple?: number;
-  close_reason?: string;
-  created_at: string;
-  updated_at: string;
+  profit_loss: number;
+  pips: number | null;
+  stop_loss: number | null;
+  take_profit: number | null;
+  r_multiple: number | null;
+  close_reason: string | null;
+  created_at: string | null;
 }
 

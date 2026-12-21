@@ -1,153 +1,101 @@
 import { supabase } from '../supabaseClient';
-import { BacktestingSession, BacktestTrade } from '../types';
+import { fetchAllRows } from '../fetchAllRows';
+import type { Json } from '../database.types';
+import type { BacktestingSession, BacktestTrade } from '../types';
+
+const json = (value: unknown) => value as Json;
+
+export type NewSession = Pick<BacktestingSession, 'name' | 'symbol' | 'timeframe' | 'strategy' | 'initial_balance' | 'start_date'>;
+
+/** The part of a session that changes while it is played. */
+export type SessionProgress = Pick<
+  BacktestingSession,
+  'current_index' | 'current_balance' | 'timeframe' | 'active_trade' | 'drawings' | 'pending_orders' | 'indicators_config'
+>;
 
 export async function getBacktestSessions(userId: string): Promise<BacktestingSession[]> {
-  try {
-    const { data, error } = await (supabase as any)
-      .from('backtest_sessions')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    return (data || []) as BacktestingSession[];
-  } catch (error) {
-    console.error('Error fetching backtest sessions:', error);
-    throw error;
-  }
+  const { data, error } = await supabase
+    .from('backtest_sessions')
+    .select('*')
+    .eq('user_id', userId)
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as unknown as BacktestingSession[];
 }
 
-export async function createBacktestSession(
-  session: Omit<BacktestingSession, 'id' | 'created_at' | 'updated_at'>
-): Promise<BacktestingSession> {
-  try {
-    const { data, error } = await (supabase as any)
-      .from('backtest_sessions')
-      .insert([session])
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data as BacktestingSession;
-  } catch (error) {
-    console.error('Error creating backtest session:', error);
-    throw error;
-  }
+export async function getBacktestSession(id: string): Promise<BacktestingSession | null> {
+  const { data, error } = await supabase.from('backtest_sessions').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data as unknown as BacktestingSession | null;
 }
 
-export async function updateSessionState(
-  id: string,
-  currentIndex: number,
-  currentBalance: number,
-  activeTrade: BacktestingSession['active_trade'],
-  drawings?: any[] | null,
-  pendingOrders?: any[] | null,
-  indicatorsConfig?: any | null
-): Promise<void> {
-  try {
-    const updateData: any = {
-      current_index: currentIndex,
-      current_balance: currentBalance,
-      active_trade: activeTrade,
-      updated_at: new Date().toISOString()
-    };
+export async function createBacktestSession(userId: string, session: NewSession): Promise<BacktestingSession> {
+  const { data, error } = await supabase
+    .from('backtest_sessions')
+    .insert({
+      ...session,
+      user_id: userId,
+      current_balance: session.initial_balance,
+      current_index: Math.floor(new Date(session.start_date).getTime() / 1000),
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return data as unknown as BacktestingSession;
+}
 
-    if (drawings !== undefined) {
-      updateData.drawings = drawings;
-    }
-    if (pendingOrders !== undefined) {
-      updateData.pending_orders = pendingOrders;
-    }
-    if (indicatorsConfig !== undefined) {
-      updateData.indicators_config = indicatorsConfig;
-    }
-
-    const { error } = await (supabase as any)
-      .from('backtest_sessions')
-      .update(updateData)
-      .eq('id', id);
-
-    if (error) throw error;
-  } catch (error) {
-    console.error('Error updating backtest session state:', error);
-    throw error;
-  }
+export async function saveSessionProgress(id: string, progress: SessionProgress): Promise<void> {
+  const { error } = await supabase
+    .from('backtest_sessions')
+    .update({
+      ...progress,
+      active_trade: json(progress.active_trade ?? null),
+      drawings: json(progress.drawings ?? []),
+      pending_orders: json(progress.pending_orders ?? []),
+      indicators_config: json(progress.indicators_config ?? null),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id);
+  if (error) throw error;
 }
 
 export async function deleteBacktestSession(id: string): Promise<void> {
-  try {
-    const { error } = await (supabase as any)
-      .from('backtest_sessions')
-      .delete()
-      .eq('id', id);
-
-    if (error) throw error;
-  } catch (error) {
-    console.error('Error deleting backtest session:', error);
-    throw error;
-  }
+  const { error } = await supabase.from('backtest_sessions').delete().eq('id', id);
+  if (error) throw error;
 }
 
 export async function getBacktestTrades(sessionId: string): Promise<BacktestTrade[]> {
-  try {
-    const { data, error } = await (supabase as any)
+  const rows = await fetchAllRows((from, to) =>
+    supabase
       .from('backtest_trades')
       .select('*')
       .eq('session_id', sessionId)
-      .order('entry_time', { ascending: true });
+      .order('exit_time', { ascending: true })
+      .order('id')
+      .range(from, to)
+  );
+  return rows as BacktestTrade[];
+}
 
-    if (error) throw error;
-    return (data || []) as BacktestTrade[];
-  } catch (error) {
-    console.error('Error fetching backtest trades:', error);
-    throw error;
-  }
+/** How many trades each session has. */
+export async function countBacktestTrades(userId: string): Promise<Map<string, number>> {
+  const rows = await fetchAllRows((from, to) =>
+    supabase.from('backtest_trades').select('id, session_id').eq('user_id', userId).order('id').range(from, to)
+  );
+  const counts = new Map<string, number>();
+  for (const row of rows) counts.set(row.session_id, (counts.get(row.session_id) ?? 0) + 1);
+  return counts;
 }
 
 export async function addBacktestTrade(
-  trade: Omit<BacktestTrade, 'id' | 'user_id' | 'created_at' | 'updated_at'>
+  trade: Omit<BacktestTrade, 'id' | 'created_at'>
 ): Promise<BacktestTrade> {
-  try {
-    const { data, error } = await (supabase as any)
-      .from('backtest_trades')
-      .insert([trade])
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data as BacktestTrade;
-  } catch (error) {
-    console.error('Error adding backtest trade:', error);
-    throw error;
-  }
+  const { data, error } = await supabase.from('backtest_trades').insert(trade).select().single();
+  if (error) throw error;
+  return data as BacktestTrade;
 }
 
 export async function deleteBacktestTrade(id: string): Promise<void> {
-  try {
-    const { error } = await (supabase as any)
-      .from('backtest_trades')
-      .delete()
-      .eq('id', id);
-
-    if (error) throw error;
-  } catch (error) {
-    console.error('Error deleting backtest trade:', error);
-    throw error;
-  }
-}
-
-export async function getBacktestSession(id: string): Promise<BacktestingSession> {
-  try {
-    const { data, error } = await (supabase as any)
-      .from('backtest_sessions')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    if (error) throw error;
-    return data as BacktestingSession;
-  } catch (error) {
-    console.error('Error fetching backtest session:', error);
-    throw error;
-  }
+  const { error } = await supabase.from('backtest_trades').delete().eq('id', id);
+  if (error) throw error;
 }
