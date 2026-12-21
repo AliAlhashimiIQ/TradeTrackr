@@ -1,4 +1,5 @@
 import { Trade } from './types';
+import { localDay } from './format';
 import { useMemo } from 'react';
 
 /**
@@ -216,10 +217,9 @@ export function calculateMaxDrawdown(
 ): { amount: number; percentage: number } {
   if (!trades.length) return { amount: 0, percentage: 0 };
   
-  // Sort trades by date if not already sorted
-  const sortedTrades = [...trades].sort((a, b) => 
-    new Date(a.entry_time).getTime() - new Date(b.entry_time).getTime()
-  );
+  // A result lands when the trade closes, the same order the equity curve uses
+  const closedAt = (t: Trade) => new Date(t.exit_time || t.entry_time).getTime();
+  const sortedTrades = [...trades].sort((a, b) => closedAt(a) - closedAt(b));
   
   let cumulativePnL = 0;
   let peak = 0;
@@ -336,7 +336,7 @@ function groupTradesByDay(trades: Trade[]): { date: string; pnL: number }[] {
   const dailyPnL: Record<string, number> = {};
   
   trades.forEach(trade => {
-    const date = new Date(trade.entry_time).toISOString().split('T')[0];
+    const date = localDay(trade.entry_time);
     dailyPnL[date] = (dailyPnL[date] || 0) + trade.profit_loss;
   });
   
@@ -385,16 +385,18 @@ export function calculateEquityCurve(
 
   // Group all changes by date
   const dailyPnL: Record<string, number> = {};
+  const dailyChanges: Record<string, number[]> = {};
+  const addChange = (date: string, amount: number) => {
+    dailyPnL[date] = (dailyPnL[date] || 0) + amount;
+    (dailyChanges[date] ||= []).push(amount);
+  };
 
   // Add trades P&L
-  sortedTrades.forEach(trade => {
-    const date = new Date(trade.exit_time).toISOString().split('T')[0];
-    dailyPnL[date] = (dailyPnL[date] || 0) + trade.profit_loss;
-  });
+  sortedTrades.forEach(trade => addChange(localDay(trade.exit_time), trade.profit_loss));
 
   // Add adjustments (deposits, withdrawals, fees)
   adjustments.forEach(adj => {
-    const date = new Date(adj.date).toISOString().split('T')[0];
+    const date = localDay(adj.date);
     let netAmount = adj.amount;
     if (adj.type === 'withdrawal') {
       netAmount = -Math.abs(adj.amount);
@@ -403,7 +405,7 @@ export function calculateEquityCurve(
     } else if (adj.type === 'deposit') {
       netAmount = Math.abs(adj.amount);
     }
-    dailyPnL[date] = (dailyPnL[date] || 0) + netAmount;
+    addChange(date, netAmount);
   });
 
   // Get sorted unique dates
@@ -418,16 +420,20 @@ export function calculateEquityCurve(
 
   uniqueDates.forEach(dateString => {
     const dailyChange = dailyPnL[dateString];
-    cumulativePnL += dailyChange;
+    // The lowest point reached during the day, so the curve agrees with calculateMaxDrawdown
+    let drawdown = 0;
+    let drawdownPercent = 0;
+    dailyChanges[dateString].forEach(change => {
+      cumulativePnL += change;
+      if (cumulativePnL > peak) peak = cumulativePnL;
+      const below = peak - cumulativePnL;
+      if (below > drawdown) {
+        drawdown = below;
+        const peakEquity = initialCapital + peak;
+        drawdownPercent = peakEquity > 0 ? (below / peakEquity) * 100 : 0;
+      }
+    });
     const equity = initialCapital + cumulativePnL;
-
-    if (cumulativePnL > peak) {
-      peak = cumulativePnL;
-    }
-
-    const drawdown = peak - cumulativePnL;
-    const peakEquity = initialCapital + peak;
-    const drawdownPercent = (peakEquity > 0) ? (drawdown / peakEquity * 100) : 0;
 
     equityCurve.push({
       date: dateString,
@@ -474,7 +480,7 @@ export function generateMonthlyPerformanceData(trades: Trade[]): MonthlyPerforma
   trades.forEach(trade => {
     const date = new Date(trade.entry_time);
     const monthYear = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-    const day = date.toISOString().split('T')[0];
+    const day = localDay(date);
     
     if (!monthlyData[monthYear]) {
       monthlyData[monthYear] = {
@@ -688,7 +694,7 @@ export function generateStrategyPerformanceData(trades: Trade[]): StrategyPerfor
   
   // Group trades by strategy
   trades.forEach(trade => {
-    const strategy = trade.strategy || 'No Strategy';
+    const strategy = trade.strategy || 'No setup';
     
     if (!strategyMap[strategy]) {
       strategyMap[strategy] = [];
@@ -820,11 +826,11 @@ export function generateTimeOfDayPerformanceData(trades: Trade[]): TimeOfDayPerf
   
   // Define time slots (4-hour blocks)
   const timeSlots = [
-    { name: 'Pre-Market (4am-9:30am)', start: 4, end: 9.5 },
-    { name: 'Morning (9:30am-12pm)', start: 9.5, end: 12 },
-    { name: 'Afternoon (12pm-4pm)', start: 12, end: 16 },
-    { name: 'Evening (4pm-8pm)', start: 16, end: 20 },
-    { name: 'Night (8pm-4am)', start: 20, end: 28 } // 28 means 4am next day
+    { name: 'Pre-market, 4:00 to 9:30', start: 4, end: 9.5 },
+    { name: 'Morning, 9:30 to 12:00', start: 9.5, end: 12 },
+    { name: 'Afternoon, 12:00 to 16:00', start: 12, end: 16 },
+    { name: 'Evening, 16:00 to 20:00', start: 16, end: 20 },
+    { name: 'Night, 20:00 to 4:00', start: 20, end: 4 } // runs past midnight
   ];
   
   const timeSlotMap: Record<string, Trade[]> = {};
@@ -878,8 +884,7 @@ export function generateTimeOfDayPerformanceData(trades: Trade[]): TimeOfDayPerf
       averageReturn,
       profitFactor
     };
-  }).filter(item => item.trades > 0)
-    .sort((a, b) => b.pnL - a.pnL); // Sort by P&L (highest first)
+  }).filter(item => item.trades > 0); // Kept in clock order
 }
 
 /**

@@ -1,229 +1,76 @@
 'use client'
 
-import React, { useState, useRef, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import React, { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { Check, ChevronsUpDown } from 'lucide-react'
 import { useAccount } from '@/hooks/useAccount'
-import { motion, AnimatePresence } from 'framer-motion'
 
+const statusColor = (status?: string) =>
+  status === 'CONNECTED' ? 'bg-[var(--gain)]' : status === 'ERROR' ? 'bg-[var(--loss)]' : 'bg-[var(--fg-subtle)]'
+
+/** Which accounts every screen shows. More than one can be on at a time. */
 export default function AccountSwitcher() {
-  const router = useRouter()
-  const { accounts, selectedAccountIds, selectedAccount, selectAccount, setSelection } = useAccount()
-  const [isOpen, setIsOpen] = useState(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
+  const { accounts, selectedAccountIds, selectAccount, setSelection } = useAccount()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
 
-  const isAll = selectedAccountIds === 'all'
-  const selectedArr = isAll ? [] : (selectedAccountIds as string[])
-  const selectedCount = selectedArr.length
+  const all = selectedAccountIds === 'all'
+  const chosen = selectedAccountIds === 'all' ? [] : selectedAccountIds
+  const single = chosen.length === 1 ? accounts.find(a => a.id === chosen[0]) : undefined
+  const label = all ? 'All accounts' : single ? single.name : `${chosen.length} accounts`
 
-  // Close dropdown on click outside
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
+    if (!open) return
+    const outside = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('mousedown', outside)
+      document.removeEventListener('keydown', escape)
     }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'CONNECTED': return 'bg-emerald-500'
-      case 'ERROR':     return 'bg-red-500'
-      default:          return 'bg-gray-500'
-    }
-  }
-
-  // Label shown in the trigger button
-  const triggerLabel = isAll
-    ? 'All Accounts'
-    : selectedCount === 1
-      ? (accounts.find(a => a.id === selectedArr[0])?.name ?? 'Account')
-      : `${selectedCount} Accounts`
-
-  // Dot color for trigger button
-  const triggerDotClass = isAll
-    ? 'bg-indigo-400'
-    : selectedCount === 1
-      ? getStatusColor(accounts.find(a => a.id === selectedArr[0])?.connection_status ?? '')
-      : 'bg-indigo-400'
-
-  const isAccountSelected = (id: string) => !isAll && selectedArr.includes(id)
+  }, [open])
 
   return (
-    <div className="relative" ref={dropdownRef}>
-      {/* Trigger Button */}
+    <div className="relative" ref={ref}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        className="w-full flex items-center justify-between gap-2 h-9 px-2.5 bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] border border-[var(--card-border)] text-[var(--foreground)] rounded-md text-[13px] font-medium select-none transition-colors duration-150"
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-label={`Accounts shown: ${label}`}
+        className="flex h-9 w-full items-center gap-2 rounded-md border border-[var(--card-border)] bg-[var(--card-bg)] px-2.5 text-[13px] font-medium text-[var(--foreground)] transition-colors duration-150 hover:bg-[var(--hover-bg)]"
       >
-        <div className="flex items-center gap-1.5">
-          <div className="relative flex h-2 w-2">
-            <span className={`relative inline-flex rounded-full h-2 w-2 ${triggerDotClass}`} />
-          </div>
-          <span className="max-w-[140px] truncate">{triggerLabel}</span>
-          {!isAll && selectedCount > 1 && (
-            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-indigo-500/10 dark:bg-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold">
-              {selectedCount}
-            </span>
-          )}
-        </div>
-        <svg
-          className={`w-3.5 h-3.5 text-slate-400 dark:text-slate-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-        </svg>
+        {single && <span className={`h-2 w-2 shrink-0 rounded-full ${statusColor(single.connection_status)}`} aria-hidden="true" />}
+        <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+        <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[var(--fg-subtle)]" strokeWidth={1.75} />
       </button>
 
-      {/* Dropdown Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
-            className="absolute bottom-full mb-2 left-0 w-72 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-white/[0.08] rounded-lg shadow-xl overflow-hidden py-1.5 z-[100]"
-          >
-            {/* Header */}
-            <div className="px-4 py-2.5 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02]">
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Show data from</p>
-              {!isAll && (
-                <button
-                  onClick={() => setSelection('all')}
-                  className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 font-semibold transition-colors"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-
-            {/* List */}
-            <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.04] scrollbar-thin">
-              {/* All Accounts Option */}
-              <button
-                onClick={() => {
-                  setSelection('all')
-                  setIsOpen(false)
-                }}
-                className={`w-full flex items-center justify-between px-4 py-2.5 text-xs text-left transition-colors ${
-                  isAll
-                    ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-bold'
-                    : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
-                    isAll
-                      ? 'bg-indigo-600 border-indigo-600 text-white'
-                      : 'border-slate-300 dark:border-white/[0.2] bg-slate-50 dark:bg-white/[0.05]'
-                  }`}>
-                    {isAll && (
-                      <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-                      </svg>
-                    )}
-                  </div>
-                  <svg className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-                    />
-                  </svg>
-                  <span className="font-semibold text-slate-800 dark:text-slate-100">All accounts</span>
-                </div>
-              </button>
-
-              {/* Individual accounts — checkboxes for multi-select */}
-              {accounts.length === 0 ? (
-                <div className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 italic text-center">
-                  No accounts connected
-                </div>
-              ) : (
-                accounts.map((acc) => {
-                  const checked = isAccountSelected(acc.id)
-                  return (
-                    <button
-                      key={acc.id}
-                      onClick={() => selectAccount(acc.id)}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs text-left transition-colors rounded-xl mx-auto ${
-                        checked
-                          ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-bold'
-                          : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      {/* Checkbox */}
-                      <div className={`w-4 h-4 rounded-md flex items-center justify-center border flex-shrink-0 transition-all ${
-                        checked
-                          ? 'bg-indigo-600 border-indigo-600 shadow-sm'
-                          : 'border-slate-300 dark:border-white/20 bg-white dark:bg-white/[0.05]'
-                      }`}>
-                        {checked && (
-                          <svg className="w-2.5 h-2.5 text-white stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                          </svg>
-                        )}
-                      </div>
-
-                      {/* Status dot */}
-                      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${getStatusColor(acc.connection_status)}`} />
-
-                      {/* Name */}
-                      <span className="truncate flex-1 font-semibold text-slate-800 dark:text-slate-100" title={acc.name}>
-                        {acc.name}
-                      </span>
-
-                      {/* Connection badge */}
-                      {acc.connection_status === 'CONNECTED' && (
-                        <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wide flex-shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-                          Live
-                        </span>
-                      )}
-                    </button>
-                  )
-                })
-              )}
-            </div>
-
-            {/* Multi-select hint */}
-            {accounts.length > 1 && (
-              <div className="px-4 py-2 border-t border-slate-100 dark:border-white/[0.04]">
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
-                  Click accounts to select one or more
-                </p>
-              </div>
-            )}
-
-            {/* Footer link */}
-            <div className={`${accounts.length > 1 ? '' : 'border-t border-slate-100 dark:border-white/[0.04] mt-1.5'} pt-1.5 px-2 pb-1`}>
-              <button
-                onClick={() => {
-                  setIsOpen(false)
-                  router.push('/accounts')
-                }}
-                className="w-full flex items-center justify-center gap-1.5 py-2 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 rounded-xl text-xs font-bold border border-indigo-200 dark:border-indigo-800/40 transition-all"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                  />
-                </svg>
-                <span>Manage accounts</span>
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div className="absolute left-0 top-full z-[100] mt-1.5 w-64 overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--surface-raised)] shadow-xl">
+          <div role="group" aria-label="Accounts shown" className="max-h-72 overflow-y-auto p-1">
+            <Option checked={all} label="All accounts" onClick={() => { setSelection('all'); setOpen(false) }} />
+            {accounts.map(acc => (
+              <Option key={acc.id} checked={chosen.includes(acc.id)} label={acc.name} dot={statusColor(acc.connection_status)} onClick={() => selectAccount(acc.id)} />
+            ))}
+          </div>
+          {accounts.length > 1 && <p className="px-3 pb-2 text-xs text-[var(--fg-subtle)]">Pick one or several.</p>}
+          <Link href="/accounts" onClick={() => setOpen(false)} className="block border-t border-[var(--hairline)] px-3 py-2.5 text-[13px] font-medium text-brand-700 hover:bg-[var(--hover-bg)] dark:text-brand-400">
+            Manage accounts
+          </Link>
+        </div>
+      )}
     </div>
+  )
+}
+
+function Option({ checked, label, dot, onClick }: { checked: boolean; label: string; dot?: string; onClick: () => void }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={checked} onClick={onClick} className="flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-left text-[13px] text-[var(--foreground)] hover:bg-[var(--hover-bg)]">
+      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked ? 'border-brand-600 bg-brand-600 text-white' : 'border-[var(--fg-subtle)]'}`} aria-hidden="true">
+        {checked && <Check className="h-3 w-3" strokeWidth={3} />}
+      </span>
+      <span className="min-w-0 flex-1 truncate" title={label}>{label}</span>
+      {dot && <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />}
+    </button>
   )
 }

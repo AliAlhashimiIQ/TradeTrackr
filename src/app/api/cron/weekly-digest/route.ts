@@ -1,3 +1,4 @@
+import { chunk, fetchAllRows } from '@/lib/fetchAllRows';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
@@ -334,27 +335,27 @@ async function runWeeklyDigest() {
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const sevenDaysAgoStr = sevenDaysAgo.toISOString();
 
-  const { data: allTrades, error: tradesError } = await supabase
-    .from('trades')
-    .select('*')
-    .or(`exit_time.gte.${sevenDaysAgoStr},and(exit_time.is.null,entry_time.gte.${sevenDaysAgoStr})`);
-
-  if (tradesError) {
-    throw new Error(tradesError.message || 'Failed to fetch trades');
-  }
+  const allTrades = await fetchAllRows((from, to) =>
+    supabase
+      .from('trades')
+      .select('*')
+      .or(`exit_time.gte.${sevenDaysAgoStr},and(exit_time.is.null,entry_time.gte.${sevenDaysAgoStr})`)
+      .order('id')
+      .range(from, to)
+  );
 
   // 3. Fetch all trade tags mapping for these trades
-  const tradeIds = allTrades?.map((t) => t.id) || [];
+  const tradeIds = allTrades.map((t) => t.id);
   const tradeTagsMap: Record<string, string[]> = {};
 
-  if (tradeIds.length > 0) {
+  for (const ids of chunk(tradeIds)) {
     const { data: tradeTagsData, error: tagsErr } = await supabase
       .from('trade_tags')
       .select(`
         trade_id,
         tags:tag_id (name)
       `)
-      .in('trade_id', tradeIds);
+      .in('trade_id', ids);
 
     if (!tagsErr && tradeTagsData) {
       tradeTagsData.forEach((row: any) => {
@@ -570,10 +571,9 @@ Write in a supportive, professional, and coach-like tone. Return only a JSON obj
     } else {
       // Re-engage email if user has no trades
       // Query all trades to calculate streak
-      const { data: userAllTrades } = await supabase
-        .from('trades')
-        .select('*')
-        .eq('user_id', userId);
+      const userAllTrades = await fetchAllRows((from, to) =>
+        supabase.from('trades').select('*').eq('user_id', userId).order('id').range(from, to)
+      );
 
       const currentStreak = calculateUserStreak(userAllTrades || [], frozenDates);
 

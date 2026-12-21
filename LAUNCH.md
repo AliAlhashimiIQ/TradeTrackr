@@ -11,8 +11,9 @@ The steps to take TradeTrackr from this repository to taking payments. Do them i
    3. `supabase/add_backtesting_schema.sql`
    4. `supabase/migrations/20261221_billing_and_plan_limits.sql` (plan limits, and stops users changing their own plan)
    5. `supabase/migrations/20261222_feature_waitlist.sql`
+   6. `supabase/migrations/20261223_app_tables.sql` (setups, journal and starting balances; without it, saving a journal entry or a trade with a setup fails)
 
-   Both migration files are safe to run twice.
+   The three migration files are safe to run twice. **Already have a live database? Run file 6 there too.**
 3. **Authentication → URL Configuration**:
    - Set **Site URL** to `https://yourdomain.com`.
    - Add `https://yourdomain.com/**` to **Redirect URLs**.

@@ -1,3 +1,4 @@
+import { chunk, fetchAllRows } from '@/lib/fetchAllRows';
 import { NextRequest, NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { authenticateRequest, checkRateLimit, rateLimitExceeded } from '@/lib/apiAuth';
@@ -17,6 +18,7 @@ const USER_TABLES = [
   'strategies',
   'trading_accounts',
   'feature_waitlist',
+  'daily_journals',
 ];
 
 /** Every file path under a folder, walking sub-folders. */
@@ -92,10 +94,11 @@ export async function DELETE(req: NextRequest) {
   }
 
   // 3. Rows. Most tables cascade from auth.users, but delete explicitly in case one doesn't.
-  const { data: trades } = await admin.from('trades').select('id').eq('user_id', user.id);
-  const tradeIds = (trades ?? []).map((t: { id: string }) => t.id);
-  for (let i = 0; i < tradeIds.length; i += 500) {
-    await admin.from('trade_tags').delete().in('trade_id', tradeIds.slice(i, i + 500));
+  const trades = await fetchAllRows<{ id: string }>((from, to) =>
+    admin.from('trades').select('id').eq('user_id', user.id).order('id').range(from, to)
+  );
+  for (const ids of chunk(trades.map((t) => t.id))) {
+    await admin.from('trade_tags').delete().in('trade_id', ids);
   }
   for (const table of USER_TABLES) {
     await admin.from(table).delete().eq('user_id', user.id);

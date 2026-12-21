@@ -2,6 +2,8 @@ import { supabase } from '../supabaseClient';
 import { Trade, TradeMetrics, OpenPosition, ChartData, TradeNote, TradingAccount } from '../types';
 import { sanitizeTradeInput } from '../sanitize';
 import { withCache, cache, TTL } from '../cache';
+import { chunk, fetchAllRows } from '../fetchAllRows';
+import { tradeKey } from '../tradeKey';
 
 const lastBulkOperations: number[] = [];
 
@@ -39,18 +41,22 @@ export interface BulkImportResult {
 export async function attachTagsToTrades(trades: Trade[]): Promise<Trade[]> {
   if (!trades.length) return trades;
 
-  const tradeIds = trades.map((trade) => trade.id);
-  const { data, error } = await supabase
-    .from('trade_tags')
-    .select(`
+  const results = await Promise.all(
+    chunk(trades.map((trade) => trade.id)).map((ids) =>
+      supabase
+        .from('trade_tags')
+        .select(`
       trade_id,
       tags:tag_id (name)
     `)
-    .in('trade_id', tradeIds);
+        .in('trade_id', ids)
+    )
+  );
 
-  if (error || !data) {
+  if (results.some((r) => r.error || !r.data)) {
     return trades.map((trade) => ({ ...trade, tags: trade.tags || [] }));
   }
+  const data = results.flatMap((r) => r.data ?? []);
 
   const tagsByTradeId: Record<string, string[]> = {};
   data.forEach((row: any) => {
@@ -92,12 +98,15 @@ interface GetAllTradesOptions {
   accountIds?: string[];
 }
 
+/** Every matching trade, newest first. Throws when loading fails, so callers can tell "none" from "could not load". */
 export async function getAllTrades(userId?: string, options?: GetAllTradesOptions): Promise<Trade[]> {
-  try {
+  const trades = await fetchAllRows<Trade>((from, to) => {
     let query = supabase
       .from('trades')
       .select('*')
-      .order('entry_time', { ascending: false });
+      .order('entry_time', { ascending: false })
+      .order('id')
+      .range(from, to);
 
     if (userId) {
       query = query.eq('user_id', userId);
@@ -117,15 +126,9 @@ export async function getAllTrades(userId?: string, options?: GetAllTradesOption
       query = query.eq('account_id', options.accountId);
     }
 
-    const { data, error } = await query;
-
-    if (error) throw error;
-    
-    const trades = (data as Trade[]) || [];
-    return await attachTagsToTrades(trades);
-  } catch (error) {
-    return [];
-  }
+    return query as unknown as PromiseLike<{ data: Trade[] | null; error: unknown }>;
+  });
+  return attachTagsToTrades(trades);
 }
 
 export interface PagedTradesResult {
@@ -237,10 +240,14 @@ async function _getFilteredTradeMetrics(opts: Omit<PagedTradesOptions, 'page' | 
   } = opts;
 
   try {
+    return await fetchAllRows<Trade>((from, to) => {
     let query = supabase
       .from('trades')
-      .select('profit_loss, entry_time')
-      .eq('user_id', userId);
+      .select('profit_loss, entry_time, mistakes')
+      .eq('user_id', userId)
+      .order('entry_time', { ascending: false })
+      .order('id')
+      .range(from, to);
 
     if (accountIds && accountIds.length > 0) {
       query = query.in('account_id', accountIds);
@@ -267,10 +274,8 @@ async function _getFilteredTradeMetrics(opts: Omit<PagedTradesOptions, 'page' | 
       query = query.or(`symbol.ilike.%${search}%,notes.ilike.%${search}%`);
     }
 
-    const { data, error } = await query;
-    if (error) throw error;
-    
-    return (data as Trade[]) || [];
+    return query as unknown as PromiseLike<{ data: Trade[] | null; error: unknown }>;
+    });
   } catch (err) {
     console.error('getFilteredTradeMetrics error:', err);
     return [];
@@ -776,22 +781,10 @@ export async function deleteTag(tagId: string): Promise<boolean> {
 }
 
 export async function getExistingTradeKeys(userId: string): Promise<Set<string>> {
-  try {
-    const { data, error } = await supabase
-      .from('trades')
-      .select('symbol, entry_time, lots')
-      .eq('user_id', userId);
-
-    if (error) throw error;
-
-    const keys = new Set<string>();
-    (data || []).forEach((t: any) => {
-      keys.add(`${t.symbol}|${t.entry_time}|${t.lots ?? 0}`);
-    });
-    return keys;
-  } catch {
-    return new Set();
-  }
+  const rows = await fetchAllRows((from, to) =>
+    supabase.from('trades').select('symbol, entry_time, lots').eq('user_id', userId).order('id').range(from, to)
+  );
+  return new Set(rows.map(tradeKey));
 }
 
 export async function bulkInsertTrades(
@@ -818,7 +811,7 @@ export async function bulkInsertTrades(
     const existingKeys = await getExistingTradeKeys(userId);
 
     const toInsert = parsedTrades.filter((t) => {
-      if (existingKeys.has(t._key)) {
+      if (existingKeys.has(tradeKey(t))) {
         skipped++;
         return false;
       }

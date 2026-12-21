@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_journals: {
+        Row: {
+          chart_url: string | null
+          confidence_rating: number | null
+          created_at: string
+          daily_goal: string | null
+          date: string
+          discipline_grade: string | null
+          economic_notes: string | null
+          id: string
+          key_levels: string | null
+          market_bias: string | null
+          post_market_reflection: string | null
+          rules_checklist: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chart_url?: string | null
+          confidence_rating?: number | null
+          created_at?: string
+          daily_goal?: string | null
+          date: string
+          discipline_grade?: string | null
+          economic_notes?: string | null
+          id?: string
+          key_levels?: string | null
+          market_bias?: string | null
+          post_market_reflection?: string | null
+          rules_checklist?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          chart_url?: string | null
+          confidence_rating?: number | null
+          created_at?: string
+          daily_goal?: string | null
+          date?: string
+          discipline_grade?: string | null
+          economic_notes?: string | null
+          id?: string
+          key_levels?: string | null
+          market_bias?: string | null
+          post_market_reflection?: string | null
+          rules_checklist?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       economic_calendar_cache: {
         Row: {
           cached_at: string | null
@@ -443,6 +494,7 @@ export type Database = {
           connection_type: string | null
           created_at: string | null
           id: string
+          initial_balance: number | null
           last_sync: string | null
           name: string
           password: string | null
@@ -459,6 +511,7 @@ export type Database = {
           connection_type?: string | null
           created_at?: string | null
           id?: string
+          initial_balance?: number | null
           last_sync?: string | null
           name: string
           password?: string | null
@@ -475,6 +528,7 @@ export type Database = {
           connection_type?: string | null
           created_at?: string | null
           id?: string
+          initial_balance?: number | null
           last_sync?: string | null
           name?: string
           password?: string | null

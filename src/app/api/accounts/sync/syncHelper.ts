@@ -1,3 +1,5 @@
+import { fetchAllRows } from '@/lib/fetchAllRows';
+import { tradeKey } from '@/lib/tradeKey';
 import { createClient } from '@supabase/supabase-js';
 import axios from 'axios';
 import { decryptPassword } from '@/lib/crypto';
@@ -148,21 +150,13 @@ export async function performAccountSync(account: any, userId: string) {
     }
 
     // Check existing trades and insert
-    const { data: existingTrades, error: fetchErr } = await supabase
-      .from('trades')
-      .select('symbol, entry_time, lots')
-      .eq('user_id', userId);
-
-    if (fetchErr) throw fetchErr;
-
-    const existingKeys = new Set<string>();
-    (existingTrades || []).forEach((t: any) => {
-      existingKeys.add(`${t.symbol}|${t.entry_time}|${t.lots ?? 0}`);
-    });
+    const existingTrades = await fetchAllRows((from, to) =>
+      supabase.from('trades').select('symbol, entry_time, lots').eq('user_id', userId).order('id').range(from, to)
+    );
+    const existingKeys = new Set<string>(existingTrades.map(tradeKey));
 
     const newTrades = tradesToInsert.filter((t) => {
-      const key = `${t.symbol}|${t.entry_time}|${t.lots ?? 0}`;
-      if (existingKeys.has(key)) {
+      if (existingKeys.has(tradeKey(t))) {
         skipped++;
         return false;
       }

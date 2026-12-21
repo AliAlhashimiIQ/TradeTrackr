@@ -1,1313 +1,488 @@
 'use client';
 
-import Link from 'next/link'
-import { usePlan } from '@/hooks/usePlan'
-import { PlanGate } from '@/components/billing/PlanGate'
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/useAuth';
+import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTrades } from '@/hooks/useTrades';
-import { useAccount } from '@/hooks/useAccount';
-
-// ─── 6.5 Dynamic (code-split) imports for heavy chart components ──────────────
-// Each chart is a separate JS chunk — only loaded when the analytics tab is opened.
-const EquityCurve = dynamic(() => import('@/components/charts/EquityCurve'), { ssr: false });
-const WinLossDistribution = dynamic(() => import('@/components/charts/WinLossDistribution'), { ssr: false });
-const MonthlyPerformance = dynamic(() => import('@/components/charts/MonthlyPerformance'), { ssr: false });
-const DrawdownChart = dynamic(() => import('@/components/charts/DrawdownChart'), { ssr: false });
-const SymbolPerformance = dynamic(() => import('@/components/charts/SymbolPerformance'), { ssr: false });
-const TradeTypePerformance = dynamic(() => import('@/components/charts/TradeTypePerformance'), { ssr: false });
-const TimeOfDayPerformance = dynamic(() => import('@/components/charts/TimeOfDayPerformance'), { ssr: false });
-const PerformanceHeatmap = dynamic(() => import('@/components/charts/PerformanceHeatmap'), { ssr: false });
-const StrategyPerformance = dynamic(() => import('@/components/charts/StrategyPerformance'), { ssr: false });
-const MistakesCostChart = dynamic(() => import('@/components/charts/MistakesCostChart'), { ssr: false });
-
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Download, SlidersHorizontal, X } from 'lucide-react';
 import AdvancedFilters, { FilterOptions } from '@/components/analytics/AdvancedFilters';
 import ExportData from '@/components/analytics/ExportData';
-import { getAllTrades } from '@/lib/tradingApi';
-import { Trade } from '@/lib/types';
-import { isForexPair, formatPips } from '@/lib/forexUtils';
+import PropFirmAnalyticsTab from '@/components/analytics/PropFirmAnalyticsTab';
+import { PlanGate } from '@/components/billing/PlanGate';
+import BreakdownTable from '@/components/charts/BreakdownTable';
+import AIInsights from '@/components/dashboard/AIInsights';
+import DateRangeSelector from '@/components/dashboard/DateRangeSelector';
+import MistakeReceipt from '@/components/dashboard/MistakeReceipt';
+import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
+import EmptyState from '@/components/ui/EmptyState';
+import { EmptyNote, LoadError, PageHeader, PageShell, PageTabs, Panel, Stat, StatStrip } from '@/components/ui/Page';
+import { AnalyticsSkeleton } from '@/components/ui/SkeletonLoader';
+import { useAccount } from '@/hooks/useAccount';
+import { useAuth } from '@/hooks/useAuth';
+import { usePlan } from '@/hooks/usePlan';
+import { useTrades } from '@/hooks/useTrades';
+import { buildFindings } from '@/lib/findings';
+import { formatPips, isForexPair } from '@/lib/forexUtils';
+import { localDay, money, moneyTone, percent, plural, pnl, ratio } from '@/lib/format';
+import { calculateMistakeCost } from '@/lib/mistakeCost';
+import { ChallengeStatus, computeChallengeStatus, PROP_FIRMS } from '@/lib/propFirms';
+import { supabase } from '@/lib/supabaseClient';
 import {
-  PerformanceMetrics,
-  TimeSeriesPerformance,
-  TradeDistribution,
-  MonthlyPerformance as MonthlyPerformanceType,
-  StrategyPerformance as StrategyPerformanceType,
-  SymbolPerformance as SymbolPerformanceType,
-  TradeTypePerformance as TradeTypePerformanceType,
-  TimeOfDayPerformance as TimeOfDayPerformanceType,
-  HeatmapData,
   calculatePerformanceMetrics,
+  calculateWinRate,
   generateEquityCurveData,
-  generatePnLDistributionData,
   generateMonthlyPerformanceData,
+  generatePerformanceHeatmapData,
+  generatePnLDistributionData,
   generateStrategyPerformanceData,
   generateSymbolPerformanceData,
-  generateTradeTypePerformanceData,
   generateTimeOfDayPerformanceData,
-  generatePerformanceHeatmapData,
+  generateTradeTypePerformanceData,
 } from '@/lib/tradeMetrics';
-import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
-import AIInsights from '@/components/dashboard/AIInsights';
-import { AnalyticsSkeleton } from '@/components/ui/SkeletonLoader';
-import EmptyState from '@/components/ui/EmptyState';
-import PropFirmAnalyticsTab from '@/components/analytics/PropFirmAnalyticsTab';
-import { PROP_FIRMS, computeChallengeStatus, ChallengeStatus } from '@/lib/propFirms';
-import { supabase } from '@/lib/supabaseClient';
+import type { Trade } from '@/lib/types';
 
-// Time period options for filtering
+// Each chart is its own chunk, loaded when a tab needs it.
+const chartLoading = () => <div className="h-[240px]" aria-busy="true" />;
+const EquityCurve = dynamic(() => import('@/components/charts/EquityCurve'), { ssr: false, loading: chartLoading });
+const ResultDistribution = dynamic(() => import('@/components/charts/ResultDistribution'), { ssr: false, loading: chartLoading });
+const MonthlyPerformance = dynamic(() => import('@/components/charts/MonthlyPerformance'), { ssr: false, loading: chartLoading });
+const DrawdownChart = dynamic(() => import('@/components/charts/DrawdownChart'), { ssr: false, loading: chartLoading });
+const PerformanceHeatmap = dynamic(() => import('@/components/charts/PerformanceHeatmap'), { ssr: false, loading: chartLoading });
+
 type TimePeriod = '7d' | '30d' | '90d' | '1y' | 'all';
+type Tab = 'overview' | 'breakdown' | 'mistakes' | 'propfirm';
+
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'breakdown', label: 'Breakdown' },
+  { value: 'mistakes', label: 'Mistakes' },
+  { value: 'propfirm', label: 'Prop firm' },
+];
+
+const PERIOD_LABELS: Record<TimePeriod, string> = {
+  '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', '1y': 'Last 12 months', all: 'All time',
+};
+
+// Helper function to filter trades by time period
+const filterTradesByTimePeriod = (trades: Trade[], period: TimePeriod): Trade[] => {
+  if (period === 'all') return trades;
+
+  const now = new Date();
+  let cutoffDate: Date;
+
+  switch (period) {
+    case '7d':
+      cutoffDate = new Date(now.setDate(now.getDate() - 7));
+      break;
+    case '30d':
+      cutoffDate = new Date(now.setDate(now.getDate() - 30));
+      break;
+    case '90d':
+      cutoffDate = new Date(now.setDate(now.getDate() - 90));
+      break;
+    case '1y':
+      cutoffDate = new Date(now.setFullYear(now.getFullYear() - 1));
+      break;
+    default:
+      return trades;
+  }
+
+  return trades.filter(trade => new Date(trade.entry_time) >= cutoffDate);
+};
+
+// Helper function to apply advanced filters
+const applyAdvancedFilters = (trades: Trade[], filters: FilterOptions): Trade[] => {
+  return trades.filter(trade => {
+    // Filter by symbols
+    if (filters.symbols.length > 0 && !filters.symbols.includes(trade.symbol)) {
+      return false;
+    }
+
+    // Filter by strategies
+    if (filters.strategies.length > 0 && (!trade.strategy || !filters.strategies.includes(trade.strategy))) {
+      return false;
+    }
+
+    // Filter by trade types
+    if (filters.tradeTypes.length > 0 && !filters.tradeTypes.includes(trade.type)) {
+      return false;
+    }
+
+    // Filter by date range
+    if (filters.dateRange.start) {
+      if (localDay(trade.entry_time) < filters.dateRange.start) return false;
+    }
+
+    if (filters.dateRange.end) {
+      if (localDay(trade.entry_time) > filters.dateRange.end) return false;
+    }
+
+    // Filter by profit range
+    if (filters.profitRange.min !== null && trade.profit_loss < filters.profitRange.min) {
+      return false;
+    }
+
+    if (filters.profitRange.max !== null && trade.profit_loss > filters.profitRange.max) {
+      return false;
+    }
+
+    // Filter by tags
+    if (filters.tags.length > 0) {
+      if (!trade.tags || !trade.tags.some(tag => filters.tags.includes(tag))) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+};
+
+/** One removable chip per kind of filter that is switched on. */
+function activeFilterChips(filters: FilterOptions): { label: string; without: FilterOptions }[] {
+  const { symbols, strategies, tradeTypes, tags, dateRange, profitRange } = filters;
+  const list = (items: string[]) => (items.length > 2 ? `${items.slice(0, 2).join(', ')} and ${items.length - 2} more` : items.join(', '));
+  return [
+    symbols.length > 0 && { label: list(symbols), without: { ...filters, symbols: [] } },
+    strategies.length > 0 && { label: list(strategies), without: { ...filters, strategies: [] } },
+    tradeTypes.length > 0 && { label: `${tradeTypes.join(' and ')} only`, without: { ...filters, tradeTypes: [] } },
+    tags.length > 0 && { label: `Tagged ${list(tags)}`, without: { ...filters, tags: [] } },
+    (dateRange.start || dateRange.end) && {
+      label: dateRange.start && dateRange.end ? `${dateRange.start} to ${dateRange.end}` : dateRange.start ? `From ${dateRange.start}` : `Until ${dateRange.end}`,
+      without: { ...filters, dateRange: { start: null, end: null } },
+    },
+    (profitRange.min !== null || profitRange.max !== null) && {
+      label: profitRange.min !== null && profitRange.max !== null
+        ? `P&L ${money(profitRange.min, { decimals: 0 })} to ${money(profitRange.max, { decimals: 0 })}`
+        : profitRange.min !== null ? `P&L from ${money(profitRange.min, { decimals: 0 })}` : `P&L up to ${money(profitRange.max, { decimals: 0 })}`,
+      without: { ...filters, profitRange: { min: null, max: null } },
+    },
+  ].filter(Boolean) as { label: string; without: FilterOptions }[];
+}
 
 export default function AnalyticsPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const { selectedAccountIds } = useAccount();
-  const { trades: cachedTrades, initialCapital = 10000, isLoading: tradesLoading } = useTrades('all', selectedAccountIds);
-  const [loading, setLoading] = useState(true);
-  const [isCalculating, setIsCalculating] = useState(false);
+  const { trades: allTrades, initialCapital, isLoading, error: loadError, mutate: reload } = useTrades('all', selectedAccountIds);
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('30d');
-  const [showFilters, setShowFilters] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'breakdown' | 'mistakes' | 'propfirm'>('overview');
-  const { can } = usePlan();
-  const canAdvancedStats = can('advancedStats');
-  const [challengeStatus, setChallengeStatus] = useState<ChallengeStatus | null>(null);
-  const [excludedMistakes, setExcludedMistakes] = useState<string[]>([]);
-  
-  // New states for advanced filters and export
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const [showExportModal, setShowExportModal] = useState(false);
-  const [allTrades, setAllTrades] = useState<Trade[]>([]);
-  const [filteredTrades, setFilteredTrades] = useState<Trade[]>([]);
+  const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [activeFilters, setActiveFilters] = useState<FilterOptions | null>(null);
-  
-  // Performance data states
-  const [metrics, setMetrics] = useState<PerformanceMetrics | null>(null);
-  const [equityCurveData, setEquityCurveData] = useState<TimeSeriesPerformance[]>([]);
-  const [distributionData, setDistributionData] = useState<TradeDistribution[]>([]);
-  const [monthlyData, setMonthlyData] = useState<MonthlyPerformanceType[]>([]);
-  const [strategyData, setStrategyData] = useState<StrategyPerformanceType[]>([]);
-  const [symbolData, setSymbolData] = useState<SymbolPerformanceType[]>([]);
-  const [tradeTypeData, setTradeTypeData] = useState<TradeTypePerformanceType[]>([]);
-  const [timeOfDayData, setTimeOfDayData] = useState<TimeOfDayPerformanceType[]>([]);
-  const [heatmapData, setHeatmapData] = useState<HeatmapData[]>([]);
-  const [totalPips, setTotalPips] = useState(0);
-  const panelClass = 'rounded-2xl border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[var(--surface-1)] shadow-sm text-slate-900 dark:text-white';
-  const subPanelClass = 'rounded-xl border border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white';
-  
-  // Auth check and redirect
+  const [showFilters, setShowFilters] = useState(false);
+  const [showExport, setShowExport] = useState(false);
+  const [challengeStatus, setChallengeStatus] = useState<ChallengeStatus | null>(null);
+
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login');
-    }
+    if (!authLoading && !user) router.push('/login');
   }, [user, authLoading, router]);
-  
-  // Fetch trades and calculate metrics from shared SWR hook
-  useEffect(() => {
-    if (tradesLoading || !user) return;
-    
-    const processTrades = async () => {
-      setLoading(true);
-      try {
-        setAllTrades(cachedTrades);
-        
-        // Apply time period filter
-        const filtered = filterTradesByTimePeriod(cachedTrades, timePeriod);
-        setFilteredTrades(filtered);
 
-        // Load challenge status
-        const { data: profileData } = await supabase.from('profiles').select('settings').eq('id', user.id).single();
-        const s = (profileData?.settings as any) || {};
-        if (s.propFirmId && s.propFirmTier) {
-          const firm = PROP_FIRMS.find((f: any) => f.id === s.propFirmId);
-          const tier = firm?.tiers.find((t: any) => t.tierName === s.propFirmTier);
-          if (firm && tier) {
-            const startBalance = Number(s.challengeStartBalance) || tier.accountSize;
-            const startDate = s.challengeStartDate || new Date().toISOString().slice(0, 10);
-            const challengeTrades = cachedTrades.filter((t: any) => t.entry_time >= startDate);
-            const totalPnL = challengeTrades.reduce((sum: number, t: any) => sum + t.profit_loss, 0);
-            const currentBalance = startBalance + totalPnL;
-            const todayStr = new Date().toISOString().slice(0, 10);
-            const todayPnL = challengeTrades.filter((t: any) => t.entry_time.startsWith(todayStr)).reduce((sum: number, t: any) => sum + t.profit_loss, 0);
-            setChallengeStatus(computeChallengeStatus(firm, tier, startDate, startBalance, currentBalance, todayPnL));
-          }
-        }
-      } catch (error) {
-        console.error('Error processing analytics trades:', error);
-      } finally {
-        setLoading(false);
-      }
+  // Links such as /analytics?tab=mistakes open that tab, and switching tabs keeps the address in step.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('tab');
+    if (TABS.some(t => t.value === wanted)) setActiveTab(wanted as Tab);
+  }, []);
+  const openTab = (tab: Tab) => {
+    setActiveTab(tab);
+    window.history.replaceState(null, '', tab === 'overview' ? '/analytics' : `/analytics?tab=${tab}`);
+  };
+
+  // Nothing in the last 30 days but older trades exist: show those instead of an empty page.
+  useEffect(() => {
+    if (!isLoading && allTrades.length > 0 && filterTradesByTimePeriod(allTrades, '30d').length === 0) setTimePeriod('all');
+  }, [isLoading, allTrades]);
+
+  useEffect(() => {
+    if (!user?.id || isLoading) return;
+    let active = true;
+    const loadChallenge = async () => {
+      const { data } = await supabase.from('profiles').select('settings').eq('id', user.id).single();
+      const s = (data?.settings || {}) as { propFirmId?: string; propFirmTier?: string; challengeStartBalance?: number | string; challengeStartDate?: string };
+      const firm = PROP_FIRMS.find(f => f.id === s.propFirmId);
+      const tier = firm?.tiers.find(t => t.tierName === s.propFirmTier);
+      if (!active) return;
+      if (!firm || !tier) { setChallengeStatus(null); return; }
+      const today = localDay(Date.now());
+      const startBalance = Number(s.challengeStartBalance) || tier.accountSize;
+      const startDate = s.challengeStartDate || today;
+      const inChallenge = allTrades.filter((t: Trade) => localDay(t.entry_time) >= startDate);
+      const sum = (list: Trade[]) => list.reduce((total, t) => total + t.profit_loss, 0);
+      setChallengeStatus(computeChallengeStatus(firm, tier, startDate, startBalance, startBalance + sum(inChallenge), sum(inChallenge.filter(t => localDay(t.entry_time) === today))));
     };
+    loadChallenge().catch(error => console.error('Could not load challenge rules:', error));
+    return () => { active = false; };
+  }, [user?.id, allTrades, isLoading]);
 
-    processTrades();
-  }, [user?.id, cachedTrades, tradesLoading]);
-  
-  // ── 6.3 Calculate chart metrics for filtered trades ────────────────
-  useEffect(() => {
-    if (!filteredTrades || !filteredTrades.length) {
-      setMetrics(null);
-      setEquityCurveData([]);
-      setDistributionData([]);
-      setMonthlyData([]);
-      setStrategyData([]);
-      setSymbolData([]);
-      setTradeTypeData([]);
-      setTimeOfDayData([]);
-      setHeatmapData([]);
-      setTotalPips(0);
-      setIsCalculating(false);
-      return;
-    }
+  const trades = useMemo(() => {
+    const inPeriod = filterTradesByTimePeriod(allTrades, timePeriod);
+    return activeFilters ? applyAdvancedFilters(inPeriod, activeFilters) : inPeriod;
+  }, [allTrades, timePeriod, activeFilters]);
 
-    setIsCalculating(true);
-    try {
-      const metricsRes = calculatePerformanceMetrics(filteredTrades);
-      const equityRes = generateEquityCurveData(filteredTrades);
-      const distRes = generatePnLDistributionData(filteredTrades, 10);
-      const monthRes = generateMonthlyPerformanceData(filteredTrades);
-      const stratRes = generateStrategyPerformanceData(filteredTrades);
-      const symRes = generateSymbolPerformanceData(filteredTrades);
-      const typeRes = generateTradeTypePerformanceData(filteredTrades);
-      const timeRes = generateTimeOfDayPerformanceData(filteredTrades);
-      const heatRes = generatePerformanceHeatmapData(filteredTrades);
-      const pipsRes = filteredTrades.reduce((s, t) => s + (t.pips || 0), 0);
+  const data = useMemo(() => ({
+    metrics: trades.length ? calculatePerformanceMetrics(trades, initialCapital) : null,
+    equity: generateEquityCurveData(trades, initialCapital),
+    distribution: generatePnLDistributionData(trades, 10),
+    months: generateMonthlyPerformanceData(trades),
+    setups: generateStrategyPerformanceData(trades),
+    symbols: generateSymbolPerformanceData(trades),
+    sides: generateTradeTypePerformanceData(trades),
+    sessions: generateTimeOfDayPerformanceData(trades),
+    heatmap: generatePerformanceHeatmapData(trades),
+    cost: calculateMistakeCost(trades),
+  }), [trades, initialCapital]);
 
-      setMetrics(metricsRes || null);
-      setEquityCurveData(equityRes || []);
-      setDistributionData(distRes || []);
-      setMonthlyData(monthRes || []);
-      setStrategyData(stratRes || []);
-      setSymbolData(symRes || []);
-      setTradeTypeData(typeRes || []);
-      setTimeOfDayData(timeRes || []);
-      setHeatmapData(heatRes || []);
-      setTotalPips(pipsRes || 0);
-    } catch (calcErr) {
-      console.error('Analytics calculation error:', calcErr);
-    } finally {
-      setIsCalculating(false);
-    }
-  }, [filteredTrades]);
-  
-  // Apply time period filter
-  useEffect(() => {
-    if (allTrades.length > 0) {
-      let filtered = filterTradesByTimePeriod(allTrades, timePeriod);
-      
-      // Auto-fallback to 'all' time if 30d produces 0 trades but user has trades in account history
-      if (filtered.length === 0 && timePeriod === '30d') {
-        setTimePeriod('all');
-        filtered = allTrades;
-      }
-
-      // Apply advanced filters if any
-      if (activeFilters) {
-        filtered = applyAdvancedFilters(filtered, activeFilters);
-      }
-      
-      setFilteredTrades(filtered);
-    }
-  }, [timePeriod, allTrades, activeFilters]);
-  
-  // Helper function to filter trades by time period
-  const filterTradesByTimePeriod = (trades: Trade[], period: TimePeriod): Trade[] => {
-    if (period === 'all') return trades;
-    
-    const now = new Date();
-    let cutoffDate: Date;
-    
-    switch (period) {
-      case '7d':
-        cutoffDate = new Date(now.setDate(now.getDate() - 7));
-        break;
-      case '30d':
-        cutoffDate = new Date(now.setDate(now.getDate() - 30));
-        break;
-      case '90d':
-        cutoffDate = new Date(now.setDate(now.getDate() - 90));
-        break;
-      case '1y':
-        cutoffDate = new Date(now.setFullYear(now.getFullYear() - 1));
-        break;
-      default:
-        return trades;
-    }
-    
-    return trades.filter(trade => new Date(trade.entry_time) >= cutoffDate);
-  };
-  
-  // Helper function to apply advanced filters
-  const applyAdvancedFilters = (trades: Trade[], filters: FilterOptions): Trade[] => {
-    return trades.filter(trade => {
-      // Filter by symbols
-      if (filters.symbols.length > 0 && !filters.symbols.includes(trade.symbol)) {
-        return false;
-      }
-      
-      // Filter by strategies
-      if (filters.strategies.length > 0 && (!trade.strategy || !filters.strategies.includes(trade.strategy))) {
-        return false;
-      }
-      
-      // Filter by trade types
-      if (filters.tradeTypes.length > 0 && !filters.tradeTypes.includes(trade.type)) {
-        return false;
-      }
-      
-      // Filter by date range
-      if (filters.dateRange.start) {
-        const startDate = new Date(filters.dateRange.start);
-        const tradeDate = new Date(trade.entry_time);
-        if (tradeDate < startDate) {
-          return false;
-        }
-      }
-      
-      if (filters.dateRange.end) {
-        const endDate = new Date(filters.dateRange.end);
-        const tradeDate = new Date(trade.entry_time);
-        if (tradeDate > endDate) {
-          return false;
-        }
-      }
-      
-      // Filter by profit range
-      if (filters.profitRange.min !== null && trade.profit_loss < filters.profitRange.min) {
-        return false;
-      }
-      
-      if (filters.profitRange.max !== null && trade.profit_loss > filters.profitRange.max) {
-        return false;
-      }
-      
-      // Filter by tags
-      if (filters.tags.length > 0) {
-        if (!trade.tags || !trade.tags.some(tag => filters.tags.includes(tag))) {
-          return false;
-        }
-      }
-      
-      return true;
-    });
-  };
-  
-  // Handle applying advanced filters
-  const handleApplyFilters = (filters: FilterOptions) => {
-    setActiveFilters(filters);
-  };
-  
-  // Format currency
-  const formatCurrency = (amount: number) => {
-    return `$${Math.abs(amount).toLocaleString('en-US', {
-      maximumFractionDigits: 0
-    })}`;
-  };
-
-  const bestStrategy = strategyData.length > 0 ? strategyData[0] : null;
-  const largestLeak = filteredTrades.length > 0
-    ? filteredTrades
-        .filter((trade) => (trade.mistakes || []).length > 0 && trade.profit_loss < 0)
-        .sort((a, b) => a.profit_loss - b.profit_loss)[0]
-    : null;
-  const equityChartData = equityCurveData.map((point) => ({
-    date: point.date,
-    value: point.equity
-  }));
-
-  const allMistakesList = useMemo(() => {
-    return [...new Set(filteredTrades.flatMap(t => t.mistakes || []))];
-  }, [filteredTrades]);
-
-  const simulatedTrades = useMemo(() => {
-    if (excludedMistakes.length === 0) return filteredTrades;
-    return filteredTrades.filter(t => !(t.mistakes || []).some(m => excludedMistakes.includes(m)));
-  }, [filteredTrades, excludedMistakes]);
-
-  const simulatedMetrics = useMemo(() => {
-    const actualPnL = filteredTrades.reduce((sum, t) => sum + t.profit_loss, 0);
-    const simPnL = simulatedTrades.reduce((sum, t) => sum + t.profit_loss, 0);
-    const recoveryProfit = simPnL - actualPnL;
-
-    const wins = simulatedTrades.filter(t => t.profit_loss > 0).length;
-    const simWinRate = simulatedTrades.length ? (wins / simulatedTrades.length) * 100 : 0;
-
-    const grossProfit = simulatedTrades.filter(t => t.profit_loss > 0).reduce((sum, t) => sum + t.profit_loss, 0);
-    const grossLoss = Math.abs(simulatedTrades.filter(t => t.profit_loss < 0).reduce((sum, t) => sum + t.profit_loss, 0));
-    const simProfitFactor = grossLoss > 0 ? (grossProfit / grossLoss) : grossProfit > 0 ? 99 : 0;
-
-    const actualWins = filteredTrades.filter(t => t.profit_loss > 0).length;
-    const actualWinRate = filteredTrades.length ? (actualWins / filteredTrades.length) * 100 : 0;
-    const actualGrossProfit = filteredTrades.filter(t => t.profit_loss > 0).reduce((sum, t) => sum + t.profit_loss, 0);
-    const actualGrossLoss = Math.abs(filteredTrades.filter(t => t.profit_loss < 0).reduce((sum, t) => sum + t.profit_loss, 0));
-    const actualProfitFactor = actualGrossLoss > 0 ? (actualGrossProfit / actualGrossLoss) : actualGrossProfit > 0 ? 99 : 0;
-
-    return {
-      actualPnL,
-      simPnL,
-      recoveryProfit,
-      actualWinRate,
-      simWinRate,
-      actualProfitFactor,
-      simProfitFactor,
-      simTradesCount: simulatedTrades.length
-    };
-  }, [filteredTrades, simulatedTrades, excludedMistakes]);
-
-  const simulatedEquityCurve = useMemo(() => {
-    if (excludedMistakes.length === 0) return [];
-    
-    // Sort trades chronologically
-    const chronTrades = [...simulatedTrades].sort((a, b) => new Date(a.entry_time).getTime() - new Date(b.entry_time).getTime());
-    
-    let balance = initialCapital;
-    const curve = [{ date: 'Start', value: balance }];
-    
-    chronTrades.forEach(trade => {
-      balance += trade.profit_loss;
-      curve.push({
-        date: trade.entry_time.split('T')[0],
-        value: balance
-      });
-    });
-    
-    return curve;
-  }, [simulatedTrades, initialCapital, excludedMistakes]);
-  
-  if (authLoading || loading || isCalculating) {
-    return (
-      <AuthenticatedLayout>
-        <AnalyticsSkeleton />
-      </AuthenticatedLayout>
-    );
+  if (authLoading || isLoading) {
+    return <AuthenticatedLayout><AnalyticsSkeleton /></AuthenticatedLayout>;
   }
-  
-  if (!user) {
-    return null; // Prevents flash before redirect
+  if (loadError) {
+    return <AuthenticatedLayout><PageShell><PageHeader title="Analytics" /><LoadError what="your trades" onRetry={() => reload()} /></PageShell></AuthenticatedLayout>;
   }
-  
+  if (!user) return null;
+
+  const chips = activeFilters ? activeFilterChips(activeFilters) : [];
+
   return (
     <AuthenticatedLayout>
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Dashboard Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div>
-            <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">Analytics</h1>
-            <p className="text-sm text-[var(--fg-muted)] mt-1">Where your edge is, where you leak money, and what to fix next.</p>
-          </div>
-          
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Date Range Selector */}
-            <div className="relative">
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center px-4 py-2.5 bg-slate-50 dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-[var(--card-border)] text-slate-700 dark:text-slate-300 rounded-xl text-sm transition-all duration-150"
-              >
-                <svg className="w-4 h-4 mr-2 text-indigo-500 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>{timePeriod === 'all' ? 'All Time' : `Last ${timePeriod}`}</span>
-                <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              
-              {showFilters && (
-                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--card-border)] rounded-xl shadow-lg z-20 overflow-hidden backdrop-blur-md">
-                  {(['7d', '30d', '90d', '1y', 'all'] as TimePeriod[]).map((period) => (
-                    <button
-                      key={period}
-                      onClick={() => {
-                        setTimePeriod(period);
-                        setShowFilters(false);
-                      }}
-                      className="block w-full text-left px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05] transition-colors duration-150"
-                    >
-                      {period === 'all' ? 'All Time' : `Last ${period}`}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            
-            {/* Filters Button */}
-            <button 
-              onClick={() => setShowAdvancedFilters(true)}
-              className="flex items-center px-4 py-2.5 bg-slate-50 dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-[var(--card-border)] text-slate-700 dark:text-slate-300 rounded-xl text-sm transition-all duration-150"
-            >
-              <svg className="w-4 h-4 mr-2 text-indigo-500 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-              </svg>
-              <span>Advanced filters</span>
-              {activeFilters && (
-                <span className="ml-2 bg-indigo-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                  {Object.values(activeFilters).flat().filter(Boolean).length}
-                </span>
-              )}
-            </button>
-            
-            {/* Export Button */}
-            <button 
-              onClick={() => setShowExportModal(true)}
-              className="flex items-center px-4 py-2.5 bg-[var(--card-bg)] text-[var(--foreground)] border border-[var(--card-border)] hover:bg-[var(--surface-3)] rounded-xl text-sm font-semibold transition-colors duration-150"
-            >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              <span>Export data</span>
-            </button>
-          </div>
-        </div>
-        
-        {/* Active Filters Display */}
-        {activeFilters && (
-          <div className={`mb-6 ${panelClass} p-3 flex flex-wrap items-center gap-2`}>
-            <span className="text-sm text-slate-400 mr-2">Active Filters:</span>
-            
-            {activeFilters.symbols.length > 0 && (
-              <div className="bg-blue-600/20 text-blue-400 text-xs px-2 py-1 rounded-md flex items-center">
-                <span>Symbols: {activeFilters.symbols.length}</span>
-                <button 
-                  onClick={() => {
-                    setActiveFilters({
-                      ...activeFilters,
-                      symbols: []
-                    });
-                  }}
-                  className="ml-2 text-blue-400 hover:text-blue-300"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            )}
-            
-            {activeFilters.strategies.length > 0 && (
-              <div className="bg-purple-600/20 text-purple-400 text-xs px-2 py-1 rounded-md flex items-center">
-                <span>Strategies: {activeFilters.strategies.length}</span>
-                <button 
-                  onClick={() => {
-                    setActiveFilters({
-                      ...activeFilters,
-                      strategies: []
-                    });
-                  }}
-                  className="ml-2 text-purple-400 hover:text-purple-300"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            )}
-            
-            {activeFilters.tradeTypes.length > 0 && (
-              <div className="bg-green-600/20 text-green-400 text-xs px-2 py-1 rounded-md flex items-center">
-                <span>Types: {activeFilters.tradeTypes.join(', ')}</span>
-                <button 
-                  onClick={() => {
-                    setActiveFilters({
-                      ...activeFilters,
-                      tradeTypes: []
-                    });
-                  }}
-                  className="ml-2 text-green-400 hover:text-green-300"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            )}
-            
-            {(activeFilters.dateRange.start || activeFilters.dateRange.end) && (
-              <div className="bg-amber-600/20 text-amber-400 text-xs px-2 py-1 rounded-md flex items-center">
-                <span>Date range</span>
-                <button 
-                  onClick={() => {
-                    setActiveFilters({
-                      ...activeFilters,
-                      dateRange: { start: null, end: null }
-                    });
-                  }}
-                  className="ml-2 text-amber-400 hover:text-amber-300"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            )}
-            
-            {activeFilters.tags.length > 0 && (
-              <div className="bg-indigo-600/20 text-indigo-400 text-xs px-2 py-1 rounded-md flex items-center">
-                <span>Tags: {activeFilters.tags.length}</span>
-                <button 
-                  onClick={() => {
-                    setActiveFilters({
-                      ...activeFilters,
-                      tags: []
-                    });
-                  }}
-                  className="ml-2 text-indigo-400 hover:text-indigo-300"
-                >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            )}
-            
-            <button 
-              onClick={() => setActiveFilters(null)}
-              className="text-xs text-slate-400 hover:text-[var(--foreground)] ml-auto"
-            >
-              Clear all
-            </button>
-          </div>
-        )}
-
-        {/* Analytics Brief */}
-        <div className={`${panelClass} p-5 mb-8`}>
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Analytics brief</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                {loading
-                  ? 'Preparing your latest performance brief...'
-                  : `Analyzing ${filteredTrades.length} trades for ${timePeriod === 'all' ? 'all time' : `last ${timePeriod}`}.`}
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
-              <div className={`${subPanelClass} px-4 py-3 min-w-[180px]`}>
-                <div className="text-[13px] font-medium text-[var(--fg-muted)]">Edge</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">
-                  {bestStrategy ? `${bestStrategy.strategy} (${bestStrategy.winRate.toFixed(0)}% WR)` : 'No strategy edge yet'}
-                </div>
-              </div>
-              <div className={`${subPanelClass} px-4 py-3 min-w-[180px]`}>
-                <div className="text-[13px] font-medium text-[var(--fg-muted)]">Main leak</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">
-                  {largestLeak?.mistakes?.[0] || 'No logged mistake leak yet'}
-                </div>
-              </div>
-              <div className={`${subPanelClass} px-4 py-3 min-w-[180px]`}>
-                <div className="text-[13px] font-medium text-[var(--fg-muted)]">Focus this week</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">
-                  {metrics ? `Protect DD below ${Math.max(6, Math.round(metrics.maxDrawdownPercent || 0))}%` : 'Add more trades for focus'}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {/* Tab Navigation */}
-        <div className="flex p-1.5 bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--card-border)] rounded-2xl mb-8 w-fit max-w-full overflow-x-auto shadow-sm gap-1.5" role="tablist">
-          <button
-            role="tab"
-            aria-selected={activeTab === 'overview'}
-            onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2 text-sm font-bold rounded-xl transition-all duration-150 flex items-center gap-2 ${
-              activeTab === 'overview'
-                ? 'bg-white dark:bg-[var(--surface-3)] text-[var(--foreground)] shadow-sm border border-slate-200 dark:border-[var(--card-border)]'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-[var(--surface-3)]'
-            }`}
-          >
-            <svg className={`w-4 h-4 ${activeTab === 'overview' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-            Overview
-          </button>
-          <button
-            role="tab"
-            aria-selected={activeTab === 'breakdown'}
-            onClick={() => setActiveTab('breakdown')}
-            className={`px-4 py-2 text-sm font-bold rounded-xl transition-all duration-150 flex items-center gap-2 ${
-              activeTab === 'breakdown'
-                ? 'bg-white dark:bg-[var(--surface-3)] text-[var(--foreground)] shadow-sm border border-slate-200 dark:border-[var(--card-border)]'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-[var(--surface-3)]'
-            }`}
-          >
-            <svg className={`w-4 h-4 ${activeTab === 'breakdown' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            Detailed breakdown
-          </button>
-          <button
-            role="tab"
-            aria-selected={activeTab === 'mistakes'}
-            onClick={() => setActiveTab('mistakes')}
-            className={`px-4 py-2 text-sm font-bold rounded-xl transition-all duration-150 flex items-center gap-2 ${
-              activeTab === 'mistakes'
-                ? 'bg-white dark:bg-rose-600 text-rose-600 dark:text-white shadow-sm border border-slate-200 dark:border-transparent'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-[var(--surface-3)]'
-            }`}
-          >
-            <svg className={`w-4 h-4 ${activeTab === 'mistakes' ? 'text-rose-600 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            Cost of mistakes
-          </button>
-          <button
-            role="tab"
-            aria-selected={activeTab === 'propfirm'}
-            onClick={() => setActiveTab('propfirm')}
-            className={`px-4 py-2 text-sm font-bold rounded-xl transition-all duration-150 flex items-center gap-1.5 ${
-              activeTab === 'propfirm'
-                ? 'bg-white dark:bg-[var(--surface-3)] text-[var(--foreground)] shadow-sm border border-slate-200 dark:border-[var(--card-border)]'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-[var(--surface-3)]'
-            }`}
-          >
-            <svg className={`w-4 h-4 ${activeTab === 'propfirm' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34M12 2a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
-            </svg>
-            Prop firm
-            {challengeStatus && !challengeStatus.isViolated && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
-            )}
-            {challengeStatus?.isViolated && (
-              <span className="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900"></span>
-            )}
-          </button>
-        </div>
-        
-        {activeTab === 'overview' && (
-          <div role="tabpanel">
-            {filteredTrades.length === 0 && !loading ? (
-              <EmptyState variant="analytics" />
-            ) : (
+      <PageShell>
+        <PageHeader
+          title="Analytics"
+          description={`Where you make money, where you lose it and what to fix first. ${plural(trades.length, 'trade')}, ${PERIOD_LABELS[timePeriod].toLowerCase()}.`}
+          actions={
             <>
-            {/* Key Metrics Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-              {/* Win Rate Card */}
-              <div className="card p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-medium text-[var(--fg-subtle)]">Win rate</span>
-                  </div>
-                  
-                  <div className="flex items-baseline space-x-2">
-                    <div className="text-[28px] leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
-                      {loading ? '-' : `${metrics?.winRate.toFixed(0)}%`}
-                    </div>
-                    
-                    {!loading && metrics && metrics.winRate > 50 ? (
-                      <div className="text-emerald-600 dark:text-emerald-400 text-xs font-bold flex items-center bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                        <svg className="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                        </svg>
-                        <span>Above 50%</span>
-                      </div>
-                    ) : !loading && metrics ? (
-                      <div className="text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-md">
-                        <span>Below 50%</span>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-
-                {/* Win rate bar */}
-                <div className="mt-4 pt-3 border-t border-[var(--hairline)] space-y-2">
-                  <div className="h-1.5 w-full rounded-full bg-[var(--surface-2)] overflow-hidden" aria-hidden="true">
-                    <div className="h-full bg-[var(--foreground)] opacity-70" style={{ width: `${Math.min(100, Math.max(0, metrics?.winRate ?? 0))}%` }} />
-                  </div>
-                  <div className="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 font-semibold tracking-wide px-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 block" />
-                      <span>{metrics?.winningTrades} won</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-rose-500 block" />
-                      <span>{metrics ? metrics.totalTrades - metrics.winningTrades : 0} lost</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              {/* R Distribution (Avg R:R) Card */}
-              <div className="card p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-medium text-[var(--fg-subtle)]">Avg R:R</span>
-                  </div>
-                  
-                  <div className="flex items-baseline space-x-1.5">
-                    <div className="text-[28px] leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
-                      {loading ? '-' : `${metrics?.riskRewardRatio.toFixed(2)}`}
-                    </div>
-                    <div className="text-slate-400 text-lg font-bold">R</div>
-                  </div>
-                </div>
-                
-                {/* Ratio Win vs Loss progress bar */}
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.05] space-y-2">
-                  <div className="flex justify-between text-xs font-medium text-[var(--fg-subtle)]">
-                    <span>Avg win</span>
-                    <span>Avg loss</span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-[var(--surface-3)] overflow-hidden flex">
-                    <div
-                      style={{
-                        width: `${(metrics?.averageWin || 0) + Math.abs(metrics?.averageLoss || 0) > 0 ? ((metrics?.averageWin || 0) / ((metrics?.averageWin || 0) + Math.abs(metrics?.averageLoss || 0))) * 100 : 50}%`,
-                        background: 'linear-gradient(90deg, #15b472, #41ce8a)'
-                      }}
-                      className="h-full"
-                    />
-                    <div
-                      style={{
-                        width: `${(metrics?.averageWin || 0) + Math.abs(metrics?.averageLoss || 0) > 0 ? (Math.abs(metrics?.averageLoss || 0) / ((metrics?.averageWin || 0) + Math.abs(metrics?.averageLoss || 0))) * 100 : 50}%`,
-                        background: 'linear-gradient(90deg, #f77172, #eb4750)'
-                      }}
-                      className="h-full"
-                    />
-                  </div>
-                  <div className="flex justify-between text-xs font-semibold font-mono">
-                    <span className="text-emerald-600 dark:text-emerald-400">{formatCurrency(metrics?.averageWin || 0)}</span>
-                    <span className="text-rose-600 dark:text-rose-400">-{formatCurrency(Math.abs(metrics?.averageLoss || 0))}</span>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Strategy Usage Card */}
-              <div className="card p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-medium text-[var(--fg-subtle)]">Strategy usage</span>
-                  </div>
-                  
-                  <div className="text-[28px] leading-none font-semibold tabular-nums tracking-tight text-slate-900 dark:text-white">
-                    {loading ? '-' : strategyData.length}
-                  </div>
-                </div>
-                
-                {/* Win rate progress bar for top strategy */}
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.05] space-y-2">
-                  {strategyData.length > 0 ? (
-                    <>
-                      <div className="flex justify-between text-xs font-medium text-[var(--fg-subtle)]">
-                        <span className="truncate max-w-[70%]">{strategyData[0].strategy} win rate</span>
-                        <span>{strategyData[0].winRate.toFixed(0)}%</span>
-                      </div>
-                      <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-[var(--surface-3)] overflow-hidden flex">
-                        <div 
-                          style={{ width: `${strategyData[0].winRate}%` }} 
-                          className="h-full bg-indigo-500" 
-                        />
-                      </div>
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-slate-500 dark:text-slate-400">Top strategy</span>
-                        <span className="text-[var(--foreground)] font-semibold tabular-nums">{formatCurrency(strategyData[0].pnL)} P&L</span>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-xs text-slate-400 py-3 text-center">No strategies tagged yet</div>
-                  )}
-                </div>
-              </div>
-
-              {/* Total Pips Card */}
-              <div className="card p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-medium text-[var(--fg-subtle)]">Total pips</span>
-                  </div>
-                  
-                  <div className="flex items-baseline space-x-1.5">
-                    <div className={`text-[28px] leading-none font-semibold tabular-nums tracking-tight ${totalPips >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                      {loading ? '-' : formatPips(totalPips)}
-                    </div>
-                    <div className="text-slate-400 text-lg font-bold">PIPS</div>
-                  </div>
-                </div>
-                
-                {/* Forex vs Other ratio bar */}
-                {(() => {
-                  const forexCount = filteredTrades.filter(t => isForexPair(t.symbol)).length;
-                  const nonForexCount = filteredTrades.length - forexCount;
-                  const pct = filteredTrades.length > 0 ? (forexCount / filteredTrades.length) * 100 : 50;
-                  return (
-                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.05] space-y-2">
-                      <div className="flex justify-between text-xs font-medium text-[var(--fg-subtle)]">
-                        <span>Forex ({forexCount})</span>
-                        <span>Other ({nonForexCount})</span>
-                      </div>
-                      <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-[var(--surface-3)] overflow-hidden flex">
-                        <div style={{ width: `${pct}%` }} className="h-full bg-indigo-500" />
-                        <div style={{ width: `${100 - pct}%` }} className="h-full bg-blue-500" />
-                      </div>
-                      <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400 font-bold font-mono">
-                        <span>{filteredTrades.length > 0 ? `${pct.toFixed(0)}%` : '--'}</span>
-                        <span>{filteredTrades.length > 0 ? `${(100 - pct).toFixed(0)}%` : '--'}</span>
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-            </div>
-
-            {/* Advanced Stats Strip */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-              {[
-                { label: 'Sharpe ratio', value: loading ? '-' : (metrics?.sharpeRatio?.toFixed(2) ?? '—'), desc: 'Return per unit of total risk', color: 'text-[var(--foreground)]', pro: true },
-                { label: 'Sortino ratio', value: loading ? '-' : (metrics?.sortinoRatio?.toFixed(2) ?? '—'), desc: 'Return per unit of downside risk', color: 'text-[var(--foreground)]', pro: true },
-                { label: 'Expected value', value: loading ? '-' : formatCurrency(metrics?.expectedValue ?? 0), desc: 'Per trade on average', color: (metrics?.expectedValue ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' },
-                { label: 'Largest win', value: loading ? '-' : formatCurrency(metrics?.largestWin ?? 0), desc: `Largest loss: ${loading ? '-' : formatCurrency(Math.abs(metrics?.largestLoss ?? 0))}`, color: 'text-emerald-600 dark:text-emerald-400' },
-              ].map((s, i) => (
-                <div key={i} className={`${subPanelClass} p-4`}>
-                  <div className="text-[13px] font-medium text-[var(--fg-muted)]">{s.label}</div>
-                  {'pro' in s && s.pro && !canAdvancedStats ? (
-                    <>
-                      <div className="text-2xl font-semibold tracking-tight mt-1 text-[var(--fg-subtle)]" aria-hidden="true">•••</div>
-                      <Link href="/settings?tab=billing" className="text-xs font-medium text-brand-700 dark:text-brand-400 hover:underline mt-0.5 inline-block">Included in Pro</Link>
-                    </>
-                  ) : (
-                    <>
-                      <div className={`text-2xl font-semibold tabular-nums tracking-tight mt-1 ${s.color}`}>{s.value}</div>
-                      <div className="text-xs text-[var(--fg-subtle)] mt-0.5">{s.desc}</div>
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
-            
-            {/* Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-              <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Equity curve</h2>
-                  <div className="flex items-center space-x-2">
-                    <div className="flex items-center text-xs">
-                      <div className="w-2.5 h-2.5 rounded-full bg-blue-500 mr-1.5"></div>
-                      <span className="text-slate-500 dark:text-slate-400">P&L</span>
-                    </div>
-                    <div className="flex items-center text-xs">
-                      <div className="w-2.5 h-2.5 rounded-full bg-rose-500/30 mr-1.5"></div>
-                      <span className="text-slate-500 dark:text-slate-400">Drawdown</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                  <EquityCurve data={equityChartData} loading={loading} />
-                </div>
-              </div>
-              <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Trade distribution</h2>
-                  <div className="flex items-center space-x-3 text-xs text-slate-500 dark:text-slate-400">
-                    <div className="flex items-center">
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></div>
-                      <span>Profit</span>
-                    </div>
-                    <div className="flex items-center">
-                      <div className="w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5"></div>
-                      <span>Loss</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                  <WinLossDistribution data={distributionData} loading={loading} />
-                </div>
-              </div>
-              <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Monthly performance</h2>
-                  <div className="bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-xl shadow-sm">
-                    {!loading && monthlyData.length > 0 ? `${monthlyData.length} ${monthlyData.length === 1 ? 'month' : 'months'}` : 'No data'}
-                  </div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                  <MonthlyPerformance data={monthlyData} loading={loading} />
-                </div>
-              </div>
-              <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Drawdown analysis</h2>
-                  <div className="bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-xl shadow-sm">
-                    {!loading && metrics ? `Max: ${metrics.maxDrawdownPercent.toFixed(1)}%` : 'No data'}
-                  </div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                  <DrawdownChart data={equityCurveData} loading={loading} />
-                </div>
-              </div>
-              
-              {/* Cost of Mistakes - Now in Overview because it's CRITICAL */}
-              <div className={`${panelClass} p-5 min-h-[400px] flex flex-col`}>
-                <div className="flex justify-between items-center mb-4">
-                  <div>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Cost of mistakes</h2>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Total P&L lost to specific bad habits</p>
-                  </div>
-                  <div className="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[12px] font-medium px-2 py-1 rounded border border-rose-200 dark:border-rose-500/20">
-                    Critical insights
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <MistakesCostChart trades={filteredTrades} />
-                </div>
-              </div>
-            </div>
-            
-            {/* Key Insights */}
-            <PlanGate feature="aiCoach" variant="compact">
-              <AIInsights trades={filteredTrades} isLoading={loading} />
-            </PlanGate>
+              <DateRangeSelector selectedRange={timePeriod} onChange={setTimePeriod} />
+              <button type="button" onClick={() => setShowFilters(true)} className="btn-secondary h-9 px-3 py-0">
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />Filters
+              </button>
+              <button type="button" onClick={() => setShowExport(true)} className="btn-secondary h-9 px-3 py-0">
+                <Download className="h-4 w-4" strokeWidth={1.75} />Export
+              </button>
             </>
-            )}
+          }
+        />
+
+        <PageTabs label="Analytics sections" options={TABS} value={activeTab} onChange={openTab} />
+
+        {chips.length > 0 && activeTab !== 'propfirm' && (
+          <div className="flex flex-wrap items-center gap-2">
+            {chips.map(chip => (
+              <button key={chip.label} type="button" className="chip" onClick={() => setActiveFilters(activeFilterChips(chip.without).length ? chip.without : null)} aria-label={`Remove filter: ${chip.label}`}>
+                {chip.label}<X className="h-3.5 w-3.5" />
+              </button>
+            ))}
+            <button type="button" onClick={() => setActiveFilters(null)} className="px-2 text-[13px] font-medium text-[var(--fg-muted)] hover:text-[var(--foreground)]">Clear filters</button>
           </div>
         )}
-        
-        {activeTab === 'breakdown' && (
+
+        {activeTab === 'propfirm' ? (
+          <PlanGate feature="propFirm"><PropFirmAnalyticsTab trades={allTrades} challengeStatus={challengeStatus} /></PlanGate>
+        ) : trades.length === 0 ? (
+          allTrades.length === 0
+            ? <EmptyState variant="analytics" />
+            : <Panel><EmptyNote>No trades match this period and these filters. Pick a longer period or clear the filters.</EmptyNote></Panel>
+        ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              {/* Strategy Performance */}
-              <div className={`${panelClass} p-5`}>
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Strategy performance</h2>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Analysis of your trading strategies</p>
-                  </div>
-                  <div className="bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-xl shadow-sm">
-                    {!loading && strategyData.length > 0 ? `${strategyData.length} ${strategyData.length === 1 ? 'strategy' : 'strategies'}` : 'No data'}
-                  </div>
-                </div>
-                <StrategyPerformance data={strategyData} loading={loading} />
-              </div>
-              
-              {/* Symbol Performance */}
-              <div className={`${panelClass} p-5`}>
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Symbol performance</h2>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Breakdown by trading symbols</p>
-                  </div>
-                  <div className="bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-xl shadow-sm">
-                    {!loading && symbolData.length > 0 ? `${symbolData.length} ${symbolData.length === 1 ? 'symbol' : 'symbols'}` : 'No data'}
-                  </div>
-                </div>
-                <SymbolPerformance data={symbolData} loading={loading} />
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-              {/* Trade Type Performance */}
-              <div className={`${panelClass} p-5`}>
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Long vs Short</h2>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Directional bias analysis</p>
-                  </div>
-                </div>
-                <TradeTypePerformance data={tradeTypeData} loading={loading} />
-              </div>
-              
-              {/* Time of Day Performance */}
-              <div className={`col-span-1 lg:col-span-2 ${panelClass} p-5`}>
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Time of Day Analysis</h2>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Performance across different trading sessions</p>
-                  </div>
-                </div>
-                <TimeOfDayPerformance data={timeOfDayData} loading={loading} />
-              </div>
-            </div>
-            
-            {/* Performance Heatmap */}
-            <div className={`${panelClass} p-5 mb-8`}>
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Performance heatmap</h2>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Trading performance by day and time</p>
-                </div>
-                <div className="flex space-x-2">
-                  <div className="flex items-center text-xs">
-                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></div>
-                    <span className="text-slate-500 dark:text-slate-400">Profit</span>
-                  </div>
-                  <div className="flex items-center text-xs">
-                    <div className="w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5"></div>
-                    <span className="text-slate-500 dark:text-slate-400">Loss</span>
-                  </div>
-                </div>
-              </div>
-              <PerformanceHeatmap data={heatmapData} loading={loading} />
-            </div>
-            
-            {/* Performance Summary */}
-            <div className={`${panelClass} p-6 mb-6`}>
-              <div className="flex items-start">
-                <div className="flex-shrink-0 p-3 bg-blue-500/15 rounded-xl mr-4 text-blue-600 dark:text-blue-400">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-slate-900 dark:text-slate-100 text-base font-bold mb-2">Performance insights</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
-                      Based on your trading data, consider focusing on your top-performing strategies and symbols.
-                      Your best trading occurs during market hours, especially in the morning session.
-                    </p>
-                    <div className="bg-rose-50 dark:bg-rose-500/5 rounded-xl p-3.5 border border-rose-200 dark:border-rose-500/15 shadow-sm">
-                      <p className="text-loss-600 dark:text-loss-400 text-[13px] font-semibold mb-1">Top mistake to fix</p>
-                      <p className="text-slate-600 dark:text-slate-300 text-xs italic leading-relaxed">
-                        {filteredTrades.some(t => t.mistakes?.length) 
-                          ? "The cost of mistakes chart above shows what your top mistake took from you. Fix that one first."
-                          : "Tag mistakes on your trades and this section will show what each one costs you."}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {activeTab === 'overview' && <Overview trades={trades} data={data} initialCapital={initialCapital} onOpenMistakes={() => openTab('mistakes')} />}
+            {activeTab === 'breakdown' && <Breakdown data={data} />}
+            {activeTab === 'mistakes' && <Mistakes trades={trades} data={data} initialCapital={initialCapital} period={PERIOD_LABELS[timePeriod]} />}
           </>
         )}
+      </PageShell>
 
-        {activeTab === 'mistakes' && (
-          <>
-            {/* Summary bar */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              {[
-                { label: 'Trades with mistakes', value: filteredTrades.filter(t => t.mistakes?.length).length.toString(), color: 'text-rose-600 dark:text-rose-400' },
-                { label: 'Clean trades', value: filteredTrades.filter(t => !t.mistakes?.length).length.toString(), color: 'text-emerald-600 dark:text-emerald-400' },
-                { label: 'Discipline score', value: filteredTrades.length ? `${Math.round((filteredTrades.filter(t => !t.mistakes?.length).length / filteredTrades.length) * 100)}%` : '—', color: 'text-[var(--foreground)]' },
-                { label: 'Mistake types', value: [...new Set(filteredTrades.flatMap(t => t.mistakes || []))].length.toString(), color: 'text-[var(--foreground)]' },
-              ].map((s, i) => (
-                <div key={i} className={`${subPanelClass} p-4`}>
-                  <div className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">{s.label}</div>
-                  <div className={`text-3xl font-semibold tabular-nums tracking-tight ${s.color}`}>{s.value}</div>
-                </div>
-              ))}
-            </div>
-
-            {/* What-If Mistakes Simulator Panel */}
-            <PlanGate feature="whatIf" className="mb-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-              {/* Left Panel: Checklist of Mistakes */}
-              <div className={`${panelClass} p-5 border-blue-500/10 flex flex-col`}>
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h2 className="text-slate-900 dark:text-white font-semibold text-sm sm:text-base">What-If Mistake Excluder</h2>
-                    <p className="text-slate-500 dark:text-gray-400 text-xs mt-0.5">Toggle mistakes to exclude them from the curve</p>
-                  </div>
-                  {excludedMistakes.length > 0 && (
-                    <button 
-                      onClick={() => setExcludedMistakes([])}
-                      className="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 font-bold"
-                    >
-                      Reset all
-                    </button>
-                  )}
-                </div>
-                
-                {allMistakesList.length === 0 ? (
-                  <div className="flex-1 flex items-center justify-center py-8 text-center text-xs text-slate-400 dark:text-gray-500">
-                    No mistakes logged in current date range.
-                  </div>
-                ) : (
-                  <div className="space-y-2 flex-1 overflow-y-auto max-h-[300px] pr-1">
-                    {allMistakesList.map(mistake => {
-                      const isChecked = excludedMistakes.includes(mistake);
-                      const mTrades = filteredTrades.filter(t => t.mistakes?.includes(mistake));
-                      const totalPnL = mTrades.reduce((s, t) => s + t.profit_loss, 0);
-
-                      return (
-                        <label 
-                          key={mistake} 
-                          className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-200 cursor-pointer ${
-                            isChecked 
-                              ? 'bg-indigo-50 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-500/30' 
-                              : 'bg-slate-50 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.06] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() => {
-                                if (isChecked) {
-                                  setExcludedMistakes(prev => prev.filter(m => m !== mistake));
-                                } else {
-                                  setExcludedMistakes(prev => [...prev, mistake]);
-                                }
-                              }}
-                              className="rounded border-slate-300 dark:border-gray-700 bg-slate-100 dark:bg-gray-900 text-indigo-600 focus:ring-indigo-500/50 w-4 h-4"
-                            />
-                            <span className="text-xs font-semibold text-slate-800 dark:text-gray-200">{mistake}</span>
-                          </div>
-                          <div className="text-right">
-                            <span className="text-[11px] text-slate-500 dark:text-gray-400 block">{mTrades.length} trades</span>
-                            <span className={`text-xs font-bold ${totalPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                              {totalPnL >= 0 ? '+' : '-'}${Math.abs(totalPnL).toFixed(0)}
-                            </span>
-                          </div>
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Middle Panel: Recalculated Stats */}
-              <div className={`${panelClass} p-5 border-emerald-500/10 flex flex-col justify-between`}>
-                <div>
-                  <h2 className="text-slate-900 dark:text-white font-semibold mb-3 text-sm sm:text-base">Simulated recovery impact</h2>
-                  {excludedMistakes.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-slate-400 dark:text-gray-500">
-                      Select one or more mistakes to calculate simulated metrics.
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {/* Big recovery card */}
-                      {(() => {
-                        const recPnL = simulatedMetrics?.recoveryProfit ?? 0;
-                        const isPositive = recPnL >= 0;
-                        return (
-                          <div className={`border rounded-2xl p-4 text-center ${
-                            isPositive 
-                              ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-400' 
-                              : 'bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-500/25 text-rose-700 dark:text-rose-400'
-                          }`}>
-                            <span className="text-[12px] font-medium block mb-1">
-                              {isPositive ? 'Simulated Recovery Profit' : 'Simulated Net Loss Impact'}
-                            </span>
-                            <span className="text-3xl font-black">
-                              {isPositive ? '+' : '-'}${Math.abs(recPnL).toFixed(0)}
-                            </span>
-                            <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-2 leading-relaxed">
-                              {isPositive 
-                                ? 'By avoiding the selected mistakes, you would have avoided those losses entirely!' 
-                                : 'Avoiding these mistake trades would have also removed profitable trades.'}
-                            </p>
-                          </div>
-                        );
-                      })()}
-
-                      {/* Stat grid */}
-                      <div className="grid grid-cols-2 gap-3 pt-2">
-                        <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.04] p-3 rounded-xl text-center">
-                          <span className="text-[12px] text-slate-500 dark:text-gray-400 font-medium block mb-1">Win rate</span>
-                          <div className="text-sm font-bold text-slate-900 dark:text-white">
-                            {simulatedMetrics?.simWinRate.toFixed(1)}%
-                          </div>
-                          <span className="text-[11px] text-slate-400 dark:text-gray-500">
-                            was {simulatedMetrics?.actualWinRate.toFixed(1)}%
-                          </span>
-                        </div>
-                        <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.04] p-3 rounded-xl text-center">
-                          <span className="text-[12px] text-slate-500 dark:text-gray-400 font-medium block mb-1">Profit factor</span>
-                          <div className="text-sm font-bold text-slate-900 dark:text-white">
-                            {simulatedMetrics?.simProfitFactor.toFixed(2)}
-                          </div>
-                          <span className="text-[11px] text-slate-400 dark:text-gray-500">
-                            was {simulatedMetrics?.actualProfitFactor.toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                
-                {excludedMistakes.length > 0 && (
-                  <p className="text-[11px] text-slate-400 dark:text-gray-400 mt-3 text-center border-t border-slate-100 dark:border-white/[0.04] pt-2">
-                    Simulating {simulatedMetrics?.simTradesCount} trades out of {filteredTrades.length}
-                  </p>
-                )}
-              </div>
-
-              {/* Right Panel: Simulated Equity Curve Comparison */}
-              <div className={`${panelClass} p-5 border-blue-500/10 min-h-[300px] flex flex-col`}>
-                <h2 className="text-slate-900 dark:text-white font-semibold mb-3 text-sm sm:text-base">Simulated equity curve</h2>
-                <div className="flex-1 min-h-[220px]">
-                  <EquityCurve 
-                    data={equityChartData} 
-                    simulatedData={excludedMistakes.length > 0 ? simulatedEquityCurve : []} 
-                    initialCapital={initialCapital} 
-                  />
-                </div>
-              </div>
-            </div>
-            </PlanGate>
-
-            {/* Cost of Mistakes Chart */}
-            <div className={`${panelClass} p-5 mb-6 border-red-500/15`}>
-              <div className="flex justify-between items-center mb-4">
-                <div>
-                  <h2 className="text-slate-900 dark:text-white font-semibold">Dollar Cost of Each Mistake</h2>
-                  <p className="text-slate-500 dark:text-gray-400 text-xs mt-0.5">Total P&L impact when this mistake was present</p>
-                </div>
-                <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[12px] font-medium px-2 py-1 rounded border border-red-200 dark:border-red-500/10">Mistake tracker</div>
-              </div>
-              <MistakesCostChart trades={filteredTrades} />
-            </div>
-
-            {/* Per-Mistake Table */}
-            <div className={`${panelClass} overflow-hidden mb-8`}>
-              <div className="grid grid-cols-5 gap-4 px-5 py-3 text-[12px] font-medium text-slate-500 dark:text-gray-400 border-b border-slate-200 dark:border-white/[0.04] bg-slate-50 dark:bg-black/20">
-                <div className="col-span-2">Mistake</div>
-                <div>Occurrences</div>
-                <div>Total P&L Impact</div>
-                <div>Win rate</div>
-              </div>
-              {(() => {
-                const allMistakes = [...new Set(filteredTrades.flatMap(t => t.mistakes || []))];
-                if (!allMistakes.length) return (
-                  <div className="px-5 py-12 text-center text-slate-500">No mistakes logged yet. Tag mistakes in your trades to see them here.</div>
-                );
-                return allMistakes.map(mistake => {
-                  const mTrades = filteredTrades.filter(t => t.mistakes?.includes(mistake));
-                  const totalPnL = mTrades.reduce((s, t) => s + t.profit_loss, 0);
-                  const winRate = mTrades.length ? (mTrades.filter(t => t.profit_loss > 0).length / mTrades.length * 100) : 0;
-                  return (
-                    <div key={mistake} className="grid grid-cols-5 gap-4 px-5 py-3.5 border-b border-slate-200 dark:border-white/[0.03] items-center hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors duration-150">
-                      <div className="col-span-2">
-                        <span className="px-2 py-1 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg text-xs font-semibold border border-red-200 dark:border-red-900/40">{mistake}</span>
-                      </div>
-                      <div className="text-sm text-slate-700 dark:text-gray-300">{mTrades.length}</div>
-                      <div className={`text-sm font-bold ${totalPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                        {totalPnL >= 0 ? '+' : ''}${Math.abs(totalPnL).toFixed(0)}
-                      </div>
-                      <div className={`text-sm font-bold ${winRate >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                        {winRate.toFixed(0)}%
-                      </div>
-                    </div>
-                  );
-                });
-              })()}
-            </div>
-          </>
-        )}
-
-        <AdvancedFilters
-          isOpen={showAdvancedFilters}
-          onClose={() => setShowAdvancedFilters(false)}
-          onApplyFilters={handleApplyFilters}
-          trades={allTrades}
-        />
-        
-        {/* Prop Firm Tab */}
-        {activeTab === 'propfirm' && (
-          <PlanGate feature="propFirm">
-            <PropFirmAnalyticsTab trades={allTrades} challengeStatus={challengeStatus} />
-          </PlanGate>
-        )}
-
-        {/* Export Data Modal */}
-        <ExportData
-          isOpen={showExportModal}
-          onClose={() => setShowExportModal(false)}
-          trades={filteredTrades}
-          metrics={metrics}
-          equityCurveData={equityCurveData}
-          distributionData={distributionData}
-          monthlyData={monthlyData}
-          strategyData={strategyData}
-          symbolData={symbolData}
-          tradeTypeData={tradeTypeData}
-          heatmapData={heatmapData}
-        />
-      </div>
+      <AdvancedFilters isOpen={showFilters} onClose={() => setShowFilters(false)} onApplyFilters={f => setActiveFilters(activeFilterChips(f).length ? f : null)} trades={allTrades} />
+      <ExportData
+        isOpen={showExport}
+        onClose={() => setShowExport(false)}
+        trades={trades}
+        metrics={data.metrics}
+        equityCurveData={data.equity}
+        distributionData={data.distribution}
+        monthlyData={data.months}
+        strategyData={data.setups}
+        symbolData={data.symbols}
+        tradeTypeData={data.sides}
+        heatmapData={data.heatmap}
+      />
     </AuthenticatedLayout>
   );
-} 
+}
+
+interface AnalyticsData {
+  metrics: ReturnType<typeof calculatePerformanceMetrics> | null;
+  equity: ReturnType<typeof generateEquityCurveData>;
+  months: ReturnType<typeof generateMonthlyPerformanceData>;
+  setups: ReturnType<typeof generateStrategyPerformanceData>;
+  symbols: ReturnType<typeof generateSymbolPerformanceData>;
+  sides: ReturnType<typeof generateTradeTypePerformanceData>;
+  sessions: ReturnType<typeof generateTimeOfDayPerformanceData>;
+  heatmap: ReturnType<typeof generatePerformanceHeatmapData>;
+  cost: ReturnType<typeof calculateMistakeCost>;
+}
+
+const mistakeRows = (trades: Trade[], cost: AnalyticsData['cost']) => cost.lines.map(line => ({
+  name: line.mistake,
+  trades: line.trades,
+  winRate: calculateWinRate(trades.filter(t => t.mistakes?.some(m => m.trim() === line.mistake))),
+  pnL: line.net,
+}));
+
+const toPoints = (equity: AnalyticsData['equity']) => equity.map(p => ({ date: p.date, value: p.equity }));
+
+function Overview({ trades, data, initialCapital, onOpenMistakes }: { trades: Trade[]; data: AnalyticsData; initialCapital: number; onOpenMistakes: () => void }) {
+  const { can } = usePlan();
+  const advanced = can('advancedStats');
+  const findings = useMemo(() => buildFindings(trades), [trades]);
+  const m = data.metrics;
+  if (!m) return null;
+  const forex = trades.filter(t => isForexPair(t.symbol));
+  const pips = forex.reduce((sum, t) => sum + (t.pips || 0), 0);
+  const proOnly = <Link href="/settings?tab=billing" className="text-base font-medium tracking-normal text-brand-700 hover:underline dark:text-brand-400">See in Pro</Link>;
+
+  return (
+    <>
+      <section aria-label="What stands out" className="panel overflow-hidden">
+        <dl className="stat-grid grid md:grid-cols-3">
+          {findings.map(f => (
+            <div key={f.label} className="px-5 py-4">
+              <dt className="text-[13px] text-[var(--fg-subtle)]">{f.label}</dt>
+              <dd className="mt-1 text-lg font-semibold tracking-[-0.01em] text-[var(--foreground)]">{f.name}</dd>
+              <dd className="mt-0.5 text-[13px] leading-relaxed tabular-nums text-[var(--fg-muted)]">{f.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <Panel title="Account balance" description="After each day with a closed trade. The dashed line is where you started.">
+        <EquityCurve data={toPoints(data.equity)} initialCapital={initialCapital} height={320} />
+      </Panel>
+
+      <StatStrip label="Key figures" columns={4}>
+        <Stat label="Net P&L" value={pnl(m.totalPnL)} tone={moneyTone(m.totalPnL)} hint={forex.length ? `${formatPips(pips)} pips on ${plural(forex.length, 'forex trade')}` : `${plural(m.totalTrades, 'trade')}`} />
+        <Stat label="Win rate" value={percent(m.winRate)} hint={`${m.winningTrades} won, ${m.losingTrades} lost${m.breakEvenTrades ? `, ${m.breakEvenTrades} flat` : ''}`} />
+        <Stat label="Profit factor" value={ratio(m.profitFactor)} hint="Won for every $1 lost" />
+        <Stat label="Average trade" value={pnl(m.expectedValue)} tone={moneyTone(m.expectedValue)} hint="What one trade is worth to you" />
+        <Stat label="Average win / loss" value={<>{money(m.averageWin, { decimals: 0 })} <span className="font-normal text-[var(--fg-subtle)]">/</span> {money(m.averageLoss, { decimals: 0 })}</>} hint={`${ratio(m.riskRewardRatio)}R reward for risk`} />
+        <Stat label="Biggest win / loss" value={<>{money(m.largestWin, { decimals: 0 })} <span className="font-normal text-[var(--fg-subtle)]">/</span> {money(Math.abs(m.largestLoss), { decimals: 0 })}</>} hint="Single trade" />
+        <Stat label="Sharpe ratio" value={advanced ? ratio(m.sharpeRatio) : proOnly} hint="Return for all swings" />
+        <Stat label="Sortino ratio" value={advanced ? ratio(m.sortinoRatio) : proOnly} hint="Return for downside swings only" />
+      </StatStrip>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel title="Drawdown" description={`Deepest point was ${percent(m.maxDrawdownPercent)}, or ${money(m.maxDrawdown)}, below the peak.`}>
+          <DrawdownChart data={data.equity} />
+        </Panel>
+        <Panel title="Month by month" description="Net P&L per calendar month.">
+          <MonthlyPerformance data={data.months} />
+        </Panel>
+        <Panel title="Size of your results" description="How many trades ended in each range.">
+          <ResultDistribution results={trades.map(t => t.profit_loss)} />
+        </Panel>
+        <Panel title="Mistakes" description="Net result of the trades tagged with each one." flush action={<button type="button" onClick={onOpenMistakes} className="text-[13px] font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">See the cost</button>}>
+          <BreakdownTable rows={mistakeRows(trades, data.cost)} nameLabel="Mistake" empty="No mistakes tagged in this period. Tag them on a trade to see what each one costs." limit={5} />
+        </Panel>
+      </div>
+
+      <PlanGate feature="aiCoach" variant="compact">
+        <AIInsights trades={trades} />
+      </PlanGate>
+    </>
+  );
+}
+
+function Breakdown({ data }: { data: AnalyticsData }) {
+  return (
+    <>
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <Panel title="Setups" flush>
+          <BreakdownTable rows={data.setups.map(({ strategy, ...row }) => ({ ...row, name: strategy }))} nameLabel="Setup" empty="Add a setup to your trades to compare them." />
+        </Panel>
+        <Panel title="Symbols" flush>
+          <BreakdownTable rows={data.symbols.map(({ symbol, ...row }) => ({ ...row, name: symbol }))} nameLabel="Symbol" empty="No symbols yet." />
+        </Panel>
+        <Panel title="Time of day" description="By entry time, in your time zone." flush>
+          <BreakdownTable rows={data.sessions.map(({ timeSlot, ...row }) => ({ ...row, name: timeSlot }))} nameLabel="Session" empty="No trades yet." />
+        </Panel>
+        <Panel title="Long and short" description="Whether you are better at one side." flush>
+          <BreakdownTable rows={data.sides.filter(s => s.trades > 0).map(({ type, ...row }) => ({ ...row, name: type }))} nameLabel="Side" empty="No trades yet." />
+        </Panel>
+      </div>
+      <Panel title="Day and hour" description="Net P&L by weekday and entry hour. Stronger colour means a bigger result.">
+        <PerformanceHeatmap data={data.heatmap} />
+      </Panel>
+    </>
+  );
+}
+
+function Mistakes({ trades, data, initialCapital, period }: { trades: Trade[]; data: AnalyticsData; initialCapital: number; period: string }) {
+  const { cost } = data;
+  // Mistakes left in. Everything starts taken out, so the page opens on the full answer.
+  const [kept, setKept] = useState<string[]>([]);
+  const removed = cost.lines.map(l => l.mistake).filter(name => !kept.includes(name));
+
+  const simulated = useMemo(
+    () => trades.filter(t => !(t.mistakes || []).some(m => m.trim() && !kept.includes(m.trim()))),
+    [trades, kept],
+  );
+  const after = useMemo(() => calculatePerformanceMetrics(simulated, initialCapital), [simulated, initialCapital]);
+  const simulatedPoints = useMemo(() => toPoints(generateEquityCurveData(simulated, initialCapital)), [simulated, initialCapital]);
+  const before = data.metrics;
+
+  if (cost.lines.length === 0 || !before) {
+    return (
+      <Panel>
+        <EmptyNote>No mistakes tagged in this period. Open a trade, tag what went wrong, and this page shows what it cost you.</EmptyNote>
+      </Panel>
+    );
+  }
+
+  const averageClean = cost.cleanTrades ? cost.cleanNet / cost.cleanTrades : null;
+  const averageMistake = cost.mistakeNet / cost.mistakeTrades;
+
+  return (
+    <>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="order-2 min-w-0 space-y-5 xl:order-1">
+        <PlanGate feature="whatIf">
+          <Panel title="What if you had not done it?" description="Pick mistakes to take out. The dashed line is your account without those trades.">
+            <div className="mb-5 flex flex-wrap gap-1.5" role="group" aria-label="Mistakes to take out">
+              {cost.lines.map(line => {
+                const out = removed.includes(line.mistake);
+                return (
+                  <button key={line.mistake} type="button" aria-pressed={out} className={`chip ${out ? 'chip-on' : ''}`} onClick={() => setKept(list => (out ? [...list, line.mistake] : list.filter(m => m !== line.mistake)))}>
+                    {line.mistake}<span className={`tabular-nums ${moneyTone(line.net)}`}>{pnl(line.net, 0)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <dl className="mb-5 grid grid-cols-3 gap-4">
+              <Change label="Net P&L" from={pnl(before.totalPnL, 0)} to={pnl(after.totalPnL, 0)} tone={moneyTone(after.totalPnL)} changed={removed.length > 0} />
+              <Change label="Win rate" from={percent(before.winRate)} to={percent(after.winRate)} changed={removed.length > 0} />
+              <Change label="Profit factor" from={ratio(before.profitFactor)} to={ratio(after.profitFactor)} changed={removed.length > 0} />
+            </dl>
+            <EquityCurve data={toPoints(data.equity)} simulatedData={removed.length > 0 ? simulatedPoints : []} initialCapital={initialCapital} height={280} />
+          </Panel>
+        </PlanGate>
+          <Panel title="Every mistake" flush>
+            <BreakdownTable rows={mistakeRows(trades, cost)} nameLabel="Mistake" empty="" />
+          </Panel>
+        </div>
+        <div className="order-1 min-w-0 space-y-5 xl:order-2">
+          <MistakeReceipt cost={cost} period={period} maxLines={8} />
+      <StatStrip label="Clean trades against mistakes" columns={2}>
+        <Stat label="Average clean trade" value={pnl(averageClean)} tone={moneyTone(averageClean)} hint={plural(cost.cleanTrades, 'trade')} />
+        <Stat label="Average with a mistake" value={pnl(averageMistake)} tone={moneyTone(averageMistake)} hint={plural(cost.mistakeTrades, 'trade')} />
+        <Stat label="Clean trades" value={percent((cost.cleanTrades / trades.length) * 100, 0)} hint="Followed every rule" />
+        <Stat label="Most common" value={<span className="block whitespace-normal text-base leading-snug">{[...cost.lines].sort((a, b) => b.trades - a.trades)[0].mistake}</span>} hint={plural(Math.max(...cost.lines.map(l => l.trades)), 'trade')} />
+      </StatStrip>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Change({ label, from, to, tone = 'text-[var(--foreground)]', changed }: { label: string; from: string; to: string; tone?: string; changed: boolean }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[13px] text-[var(--fg-subtle)]">{label}</dt>
+      <dd className={`mt-0.5 text-xl font-semibold tabular-nums tracking-tight ${tone}`}>{to}</dd>
+      {changed && <dd className="text-xs tabular-nums text-[var(--fg-subtle)]">was {from}</dd>}
+    </div>
+  );
+}

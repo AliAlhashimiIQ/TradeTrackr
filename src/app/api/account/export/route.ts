@@ -14,6 +14,7 @@ const USER_TABLES = [
   'backtest_sessions',
   'backtest_trades',
   'feature_waitlist',
+  'daily_journals',
 ] as const;
 
 /** Columns never included in an export. */
