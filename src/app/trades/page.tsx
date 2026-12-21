@@ -1,5 +1,6 @@
 'use client'
 
+import { PlanGate } from '@/components/billing/PlanGate'
 import { useEffect, useState, useMemo, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
@@ -1427,7 +1428,9 @@ const DEFAULT_VISIBLE_COLUMNS = {
         </div>
       )}
 
-      <TradeAIChatBox selectedTrades={selectedTradesForAI.length > 0 ? selectedTradesForAI : filteredTrades} />
+      <PlanGate feature="aiCoach" variant="compact" className="mt-6">
+        <TradeAIChatBox selectedTrades={selectedTradesForAI.length > 0 ? selectedTradesForAI : filteredTrades} />
+      </PlanGate>
     </>
   )
 }

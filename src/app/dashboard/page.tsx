@@ -1,5 +1,6 @@
 'use client'
 
+import { usePlan } from '@/hooks/usePlan'
 import React, { useEffect, useMemo, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
@@ -238,6 +239,8 @@ export default function Dashboard() {
   const { accounts, selectedAccountIds } = useAccount()
   const [dateRange, setDateRange] = useState<DateRange>('30d')
   const [challengeStatus, setChallengeStatus] = useState<ChallengeStatus | null>(null)
+  const { can } = usePlan()
+  const canUsePropFirm = can('propFirm')
   const { streak: journalStreak } = useStreak()
   const { streakFreezes, frozenDates } = useSettings()
   const [isDemoLoading, setIsDemoLoading] = useState(false)
@@ -420,7 +423,7 @@ export default function Dashboard() {
               ctaLabel="Log your first trade" ctaHref="/trades/new"
               onManualLogClick={() => router.push('/trades/new')}
               onLoadDemoClick={handleLoadDemoTrades} isDemoLoading={isDemoLoading} />
-            {challengeStatus && <ChallengeDashboardWidget status={challengeStatus} trades={trades} />}
+            {challengeStatus && canUsePropFirm && <ChallengeDashboardWidget status={challengeStatus} trades={trades} />}
           </div>
         ) : (
           <>
@@ -494,7 +497,7 @@ export default function Dashboard() {
               </section>
             </div>
 
-            {challengeStatus && <ChallengeDashboardWidget status={challengeStatus} trades={trades} />}
+            {challengeStatus && canUsePropFirm && <ChallengeDashboardWidget status={challengeStatus} trades={trades} />}
 
             {/* ─── Discipline strip ─── */}
             <ErrorBoundary>

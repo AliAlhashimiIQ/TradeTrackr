@@ -1,5 +1,6 @@
 'use client';
 
+import { BillingSection } from '@/components/billing/BillingSection';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
@@ -7,7 +8,7 @@ import { supabase } from '@/lib/supabaseClient';
 import { motion, AnimatePresence } from 'framer-motion';
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
 import { useTheme } from 'next-themes';
-import { Sun, Moon, Monitor, Check, ShieldCheck, Zap, Crown } from 'lucide-react';
+import { Sun, Moon, Monitor, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PROP_FIRMS } from '@/lib/propFirms';
 import PropFirmLogo from '@/components/ui/PropFirmLogo';
@@ -24,10 +25,6 @@ function SettingsContent() {
     (searchParams?.get('tab') as any) || 'general'
   );
   const [isSaving, setIsSaving] = useState(false);
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const [subscriptionTier, setSubscriptionTier] = useState<string>('free');
-  const [subscriptionStatus, setSubscriptionStatus] = useState<string>('active');
-  const [billingInterval, setBillingInterval] = useState<'monthly' | 'yearly'>('monthly');
 
   // General settings state
   const [currency, setCurrency] = useState('USD');
@@ -58,13 +55,10 @@ function SettingsContent() {
         try {
           const { data, error } = await supabase
             .from('profiles')
-            .select('settings, subscription_tier, subscription_status')
+            .select('settings')
             .eq('id', user.id)
             .single();
 
-          const profileData = data as any;
-          if (profileData?.subscription_tier) setSubscriptionTier(profileData.subscription_tier);
-          if (profileData?.subscription_status) setSubscriptionStatus(profileData.subscription_status);
 
           const settings = (data?.settings as any) || {};
           
@@ -206,36 +200,6 @@ function SettingsContent() {
       setSelectedFirmId('');
       setSelectedTierName('');
       toast.success('Prop firm challenge cleared.');
-    }
-  };
-
-  const handleCheckout = async (priceId: string, tier: string) => {
-    try {
-      setIsCheckingOut(true);
-      const { data: { session } } = await supabase.auth.getSession();
-
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-      };
-
-      if (session?.access_token) {
-        headers['Authorization'] = `Bearer ${session.access_token}`;
-      }
-
-      const res = await fetch('/api/billing/checkout', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ priceId, tier }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to initialize checkout');
-      if (data.url) {
-        window.location.href = data.url;
-      }
-    } catch (error: any) {
-      toast.error(error.message || 'Checkout failed');
-    } finally {
-      setIsCheckingOut(false);
     }
   };
 
@@ -493,261 +457,7 @@ function SettingsContent() {
                 transition={{ duration: 0.25 }}
                 className="card p-6 sm:p-8"
               >
-                {/* Background Ambient Glow */}
-
-                {/* Section Header & Live Status */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-200/80 dark:border-white/[0.06]">
-                  <div>
-                    <h2 className="text-xl font-semibold text-[var(--foreground)]">Plan and billing</h2>
-                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                      Start free. Upgrade when the journal starts saving you more than it costs.
-                    </p>
-                  </div>
-                  
-                  {/* Status Badge */}
-                  <div className="flex items-center gap-2.5 self-start md:self-auto bg-slate-100 dark:bg-white/[0.04] px-3.5 py-2 rounded-md border border-[var(--card-border)]">
-                    <span className="relative flex h-2 w-2">
-                      <span className="hidden absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                      Your plan: <span className="font-semibold capitalize text-[var(--foreground)]">{subscriptionTier === 'institutional' ? 'Prop' : subscriptionTier}</span>
-                    </span>
-                  </div>
-                </div>
-
-                {/* Billing Cycle Switcher (Monthly vs Yearly) */}
-                <div className="flex justify-center mb-8">
-                  <div className="inline-flex items-center p-1 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
-                    <button
-                      type="button"
-                      onClick={() => setBillingInterval('monthly')}
-                      className={`px-5 py-2 text-xs font-bold rounded-xl transition-all ${
-                        billingInterval === 'monthly'
-                          ? 'bg-white dark:bg-white/10 text-slate-900 dark:text-white shadow-sm border border-slate-200/60 dark:border-white/10'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      Monthly
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBillingInterval('yearly')}
-                      className={`px-5 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 ${
-                        billingInterval === 'yearly'
-                          ? 'bg-white dark:bg-white/10 text-slate-900 dark:text-white shadow-sm border border-slate-200/60 dark:border-white/10'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <span>Yearly</span>
-                      <span className="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                        Save 20%
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 3 Tier Cards Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-                  
-                  {/* 1. Free Sandbox Tier */}
-                  <div className={`relative rounded-[var(--radius-surface)] p-6 border flex flex-col justify-between transition-all duration-300 ${
-                    subscriptionTier === 'free'
-                      ? 'border-slate-300 dark:border-white/20 bg-white dark:bg-white/[0.03] shadow-md'
-                      : 'border-slate-200 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.01]'
-                  }`}>
-                    <div>
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <h3 className="text-base font-semibold text-[var(--foreground)]">Free</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">To try the journal</p>
-                        </div>
-                        {subscriptionTier === 'free' && (
-                          <span className="text-[11px] bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-mono font-bold px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-white/15">
-                            Active
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="my-6">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-4xl font-semibold tabular-nums text-[var(--foreground)] tracking-tight">$0</span>
-                          <span className="text-sm text-[var(--fg-subtle)]">/ month</span>
-                        </div>
-                      </div>
-
-                      <div className="w-full h-px bg-slate-200 dark:bg-white/[0.06] mb-6" />
-
-                      <ul className="space-y-3 text-sm text-[var(--fg-muted)] mb-8">
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span><strong className="font-semibold">25</strong> manual trades a month</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span>P&L calendar and core stats</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span><strong className="font-semibold">1</strong> trading account</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={subscriptionTier === 'free'}
-                      className="btn-secondary w-full h-11 opacity-60 cursor-not-allowed"
-                    >
-                      {subscriptionTier === 'free' ? 'Your current plan' : 'Free plan'}
-                    </button>
-                  </div>
-
-                  {/* 2. Pro Trader (FEATURED / PROP READY) */}
-                  <div className={`relative rounded-[var(--radius-surface)] p-6 border-[1.5px] flex flex-col justify-between transition-all duration-300 ${
-                    subscriptionTier === 'pro'
-                      ? 'border-brand-500 bg-brand-500/[0.03]'
-                      : 'border-brand-500 bg-[var(--card-bg)] shadow-md'
-                  }`}>
-                    <div>
-                      <p className="text-xs font-medium text-brand-700 dark:text-brand-300 mb-3">Best for most traders</p>
-
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <h3 className="text-base font-semibold text-[var(--foreground)]">Pro</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">For traders who review every day</p>
-                        </div>
-                        {subscriptionTier === 'pro' && (
-                          <span className="text-[11px] bg-indigo-600 text-white font-mono font-bold px-2.5 py-0.5 rounded-full shadow-sm">
-                            Active
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="my-6">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-4xl font-semibold tabular-nums text-[var(--foreground)] tracking-tight">
-                            ${billingInterval === 'yearly' ? '8' : '10'}
-                          </span>
-                          <span className="text-sm text-[var(--fg-subtle)]">/ month</span>
-                        </div>
-                        {billingInterval === 'yearly' && (
-                          <p className="text-xs text-[var(--fg-muted)] mt-1">$96 billed yearly, you save $24</p>
-                        )}
-                      </div>
-
-                      <div className="w-full h-px bg-slate-200 dark:bg-white/[0.06] mb-6" />
-
-                      <ul className="space-y-3 text-sm text-[var(--fg-muted)] mb-8">
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span><strong className="font-semibold">Unlimited</strong> trades</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span>MT4, MT5 and CSV import</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span>Sharpe, Sortino and drawdown stats</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span>Up to <strong className="font-semibold">3</strong> trading accounts</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleCheckout('price_pro_monthly', 'pro')}
-                      disabled={isCheckingOut || subscriptionTier === 'pro'}
-                      className="btn-primary w-full h-11 disabled:opacity-50"
-                    >
-                      {isCheckingOut ? 'Opening checkout…' : subscriptionTier === 'pro' ? 'Your current plan' : 'Upgrade to Pro'}
-                    </button>
-                  </div>
-
-                  {/* 3. Institutional Tier */}
-                  <div className={`relative rounded-[var(--radius-surface)] p-6 border flex flex-col justify-between transition-all duration-300 ${
-                    subscriptionTier === 'institutional'
-                      ? 'border-slate-800 dark:border-white/30 bg-white dark:bg-white/[0.04] shadow-xl'
-                      : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/[0.15]'
-                  }`}>
-                    <div>
-                      <p className="text-xs font-medium text-[var(--fg-subtle)] mb-3">For funded and challenge accounts</p>
-
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <h3 className="text-base font-semibold text-[var(--foreground)]">Prop</h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Everything you need to pass and stay funded</p>
-                        </div>
-                        {subscriptionTier === 'institutional' && (
-                          <span className="text-[11px] bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono font-bold px-2.5 py-0.5 rounded-full shadow">
-                            Active
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="my-6">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-4xl font-semibold tabular-nums text-[var(--foreground)] tracking-tight">
-                            ${billingInterval === 'yearly' ? '24' : '30'}
-                          </span>
-                          <span className="text-sm text-[var(--fg-subtle)]">/ month</span>
-                        </div>
-                        {billingInterval === 'yearly' && (
-                          <p className="text-xs text-[var(--fg-muted)] mt-1">$288 billed yearly, you save $72</p>
-                        )}
-                      </div>
-
-                      <div className="w-full h-px bg-slate-200 dark:bg-white/[0.06] mb-6" />
-
-                      <ul className="space-y-3 text-sm text-[var(--fg-muted)] mb-8">
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span>Prop firm drawdown and daily loss locks</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span>What-if: your results without mistakes</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span>AI coach for patterns and psychology</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Check className="w-4 h-4 mt-0.5 text-brand-600 dark:text-brand-400 shrink-0" strokeWidth={2} />
-                          <span>Unlimited accounts and replay</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleCheckout('price_institutional_monthly', 'institutional')}
-                      disabled={isCheckingOut || subscriptionTier === 'institutional'}
-                      className="btn-secondary w-full h-11 disabled:opacity-50"
-                    >
-                      {isCheckingOut ? 'Opening checkout…' : subscriptionTier === 'institutional' ? 'Your current plan' : 'Upgrade to Prop'}
-                    </button>
-                  </div>
-
-                </div>
-
-                {/* Trust & Guarantee Footer */}
-                <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-3">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Secure checkout</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span>Powered by <strong className="font-semibold text-slate-700 dark:text-slate-300">Stripe</strong></span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span>Cancel or change plan any time</span>
-                  </div>
-                </div>
+                <BillingSection />
               </motion.div>
             )}
 

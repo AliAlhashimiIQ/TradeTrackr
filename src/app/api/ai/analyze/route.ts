@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, checkRateLimit, rateLimitExceeded } from '@/lib/apiAuth';
+import { requireFeature } from '@/lib/planServer';
 
 /**
  * POST /api/ai/analyze
@@ -14,6 +15,9 @@ export async function POST(req: NextRequest) {
   // 2. Rate limit (10 requests/minute per user)
   const { allowed, resetIn } = checkRateLimit(auth.user!.id, 10, 60_000);
   if (!allowed) return rateLimitExceeded(resetIn);
+
+  const planBlock = await requireFeature(auth.user!.id, 'aiCoach');
+  if (planBlock) return planBlock;
 
   // 3. Parse body
   let body: { prompt: string; max_tokens?: number };

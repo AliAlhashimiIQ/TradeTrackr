@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, checkRateLimit, rateLimitExceeded } from '@/lib/apiAuth';
+import { requireFeature } from '@/lib/planServer';
 
 export async function POST(req: NextRequest) {
   // 1. Authenticate
@@ -9,6 +10,9 @@ export async function POST(req: NextRequest) {
   // 2. Rate limit (15 chat messages/minute per user)
   const { allowed, resetIn } = checkRateLimit(auth.user!.id, 15, 60_000);
   if (!allowed) return rateLimitExceeded(resetIn);
+
+  const planBlock = await requireFeature(auth.user!.id, 'aiCoach');
+  if (planBlock) return planBlock;
 
   // 3. Parse and validate body
   let body: { trades: any[]; question: string };

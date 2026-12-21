@@ -1,5 +1,6 @@
 'use client';
 
+import { PlanGate } from '@/components/billing/PlanGate'
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
@@ -935,7 +936,9 @@ export default function AnalyticsPage() {
             </div>
             
             {/* Key Insights */}
-            <AIInsights trades={filteredTrades} isLoading={loading} />
+            <PlanGate feature="aiCoach" variant="compact">
+              <AIInsights trades={filteredTrades} isLoading={loading} />
+            </PlanGate>
             </>
             )}
           </div>
@@ -1066,6 +1069,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* What-If Mistakes Simulator Panel */}
+            <PlanGate feature="whatIf" className="mb-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
               {/* Left Panel: Checklist of Mistakes */}
               <div className={`${panelClass} p-5 border-blue-500/10 flex flex-col`}>
@@ -1211,6 +1215,7 @@ export default function AnalyticsPage() {
                 </div>
               </div>
             </div>
+            </PlanGate>
 
             {/* Cost of Mistakes Chart */}
             <div className={`${panelClass} p-5 mb-6 border-red-500/15`}>
@@ -1270,7 +1275,9 @@ export default function AnalyticsPage() {
         
         {/* Prop Firm Tab */}
         {activeTab === 'propfirm' && (
-          <PropFirmAnalyticsTab trades={allTrades} challengeStatus={challengeStatus} />
+          <PlanGate feature="propFirm">
+            <PropFirmAnalyticsTab trades={allTrades} challengeStatus={challengeStatus} />
+          </PlanGate>
         )}
 
         {/* Export Data Modal */}
