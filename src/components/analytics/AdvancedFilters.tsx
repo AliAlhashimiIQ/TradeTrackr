@@ -114,7 +114,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Symbols */}
           <div>
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Symbols</label>
+            <label className="block text-xs font-medium text-slate-400 dark:text-gray-500 mb-2">Symbols</label>
             <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 rounded-2xl p-4 max-h-40 overflow-y-auto">
               {availableSymbols.length > 0 ? (
                 availableSymbols.map((symbol) => (
@@ -142,7 +142,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           {/* Strategies */}
           <div>
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Strategies</label>
+            <label className="block text-xs font-medium text-slate-400 dark:text-gray-500 mb-2">Strategies</label>
             <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 rounded-2xl p-4 max-h-40 overflow-y-auto">
               {availableStrategies.length > 0 ? (
                 availableStrategies.map((strategy) => (
@@ -170,7 +170,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           {/* Trade Types */}
           <div>
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Trade types</label>
+            <label className="block text-xs font-medium text-slate-400 dark:text-gray-500 mb-2">Trade types</label>
             <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col gap-2">
               <label className="flex items-center hover:bg-slate-100 dark:hover:bg-[#252a38]/50 p-1.5 rounded-xl cursor-pointer transition-colors text-slate-800 dark:text-gray-300">
                 <input
@@ -207,7 +207,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           {/* Date Range */}
           <div>
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Date range</label>
+            <label className="block text-xs font-medium text-slate-400 dark:text-gray-500 mb-2">Date range</label>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] text-slate-500 dark:text-gray-400 mb-1">Start date</label>
@@ -232,7 +232,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           {/* Profit Range */}
           <div>
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Profit range</label>
+            <label className="block text-xs font-medium text-slate-400 dark:text-gray-500 mb-2">Profit range</label>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] text-slate-500 dark:text-gray-400 mb-1">Min Profit ($)</label>
@@ -259,7 +259,7 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
 
           {/* Tags */}
           <div className="md:col-span-2">
-            <label className="block text-xs font-bold text-slate-400 dark:text-gray-500 uppercase tracking-widest mb-2">Tags</label>
+            <label className="block text-xs font-medium text-slate-400 dark:text-gray-500 mb-2">Tags</label>
             <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 rounded-2xl p-4">
               <div className="flex flex-wrap gap-2">
                 {availableTags.length > 0 ? (
@@ -298,14 +298,14 @@ const AdvancedFilters: React.FC<AdvancedFiltersProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="px-5 py-2.5 text-slate-500 hover:text-slate-900 dark:text-gray-400 dark:hover:text-white text-xs font-bold uppercase tracking-wider transition-colors"
+            className="px-5 py-2.5 text-slate-500 hover:text-slate-900 dark:text-gray-400 dark:hover:text-white text-xs font-medium transition-colors"
           >
             Reset
           </button>
           <button
             type="button"
             onClick={handleApplyFilters}
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-lg"
+            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition-colors shadow-lg"
           >
             Apply filters
           </button>

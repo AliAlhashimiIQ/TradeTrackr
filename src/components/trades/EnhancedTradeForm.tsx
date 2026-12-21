@@ -1,5 +1,6 @@
 'use client'
 
+import { isPlanLimitError } from '@/lib/billingClient'
 import React, { useState, useEffect, useMemo } from 'react';
 import { Trade } from '@/lib/types';
 import { uploadTradeScreenshot, supabase } from '@/lib/supabaseClient';
@@ -421,7 +422,11 @@ const EnhancedTradeForm: React.FC<EnhancedTradeFormProps> = ({
       toast.success(isEditing ? 'Trade updated!' : 'Trade logged!');
     } catch (err) {
       console.error('Submit error:', err);
-      toast.error('Failed to save. Try again.');
+      if (isPlanLimitError(err)) {
+        toast.error((err as { message: string }).message, { duration: 7000 });
+      } else {
+        toast.error('Failed to save. Try again.');
+      }
     } finally {
       setIsSubmitting(false);
     }

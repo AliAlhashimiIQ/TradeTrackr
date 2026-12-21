@@ -647,7 +647,7 @@ export default function PlaybookPage() {
                       <div className="overflow-x-auto max-h-[340px]">
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
-                            <tr className="border-b border-slate-100 dark:border-white/[0.04] text-slate-400 font-bold uppercase tracking-wider bg-slate-50/80 dark:bg-white/[0.02]">
+                            <tr className="border-b border-slate-100 dark:border-white/[0.04] text-slate-400 font-medium bg-slate-50/80 dark:bg-white/[0.02]">
                               <th className="py-3.5 px-4">Date</th>
                               <th className="py-3.5 px-4">Asset</th>
                               <th className="py-3.5 px-4 text-center">Type</th>
@@ -675,7 +675,7 @@ export default function PlaybookPage() {
                                     {trade.symbol}
                                   </td>
                                   <td className="py-3 px-4 text-center">
-                                    <span className={`px-2 py-0.5 rounded-md font-mono font-bold text-[11px] uppercase ${
+                                    <span className={`px-2 py-0.5 rounded-md font-mono font-medium text-[12px] ${
                                       isLong ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
                                     }`}>
                                       {trade.type}
@@ -748,7 +748,7 @@ export default function PlaybookPage() {
             
             <form onSubmit={handleCreateStrategy} className="space-y-4">
               <div>
-                <label className="block text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-medium text-slate-400 dark:text-slate-500 mb-1.5">
                   Strategy name
                 </label>
                 <input
@@ -762,7 +762,7 @@ export default function PlaybookPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-medium text-slate-400 dark:text-slate-500 mb-1.5">
                   Accent color
                 </label>
                 <div className="flex gap-2.5">

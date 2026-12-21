@@ -147,7 +147,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
           { label: 'Worst Day', value: worstDay ? fmt(worstDay.pnl) : '—', sub: worstDay ? new Date(worstDay.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '', color: 'text-red-400' },
         ].map(card => (
           <div key={card.label} className={panelClass}>
-            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">{card.label}</p>
+            <p className="text-[12px] font-medium text-gray-500 mb-1">{card.label}</p>
             <p className={`text-xl font-black ${card.color}`}>{card.value}</p>
             <p className="text-[11px] text-gray-600 mt-0.5">{card.sub}</p>
           </div>
@@ -168,7 +168,7 @@ export default function PropFirmAnalyticsTab({ trades, challengeStatus }: Props)
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-[11px] text-gray-500 uppercase tracking-wider border-b border-white/[0.05]">
+                <tr className="text-[12px] text-gray-500 border-b border-white/[0.05]">
                   <th className="text-left pb-2 font-semibold">Date</th>
                   <th className="text-center pb-2 font-semibold">Trades</th>
                   <th className="text-center pb-2 font-semibold">Win rate</th>

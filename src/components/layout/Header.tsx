@@ -1,5 +1,6 @@
 'use client'
 
+import { PlanBadge } from '@/components/billing/PlanBadge'
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -262,6 +263,8 @@ export default function Header() {
             </button>
           )}
 
+          {user && <PlanBadge />}
+
           <div>
             <p className="px-2.5 mb-1 text-[11px] font-medium text-[var(--fg-subtle)]">Account</p>
             {user && <AccountSwitcher />}
@@ -367,6 +370,11 @@ export default function Header() {
               </nav>
 
               <div className="p-3 border-t border-[var(--card-border)] space-y-3">
+                {user && (
+                  <div onClick={() => setMobileMenuOpen(false)}>
+                    <PlanBadge />
+                  </div>
+                )}
                 <div className="px-1">
                   <p className="mb-1 text-[11px] font-medium text-[var(--fg-subtle)]">Account</p>
                   <AccountSwitcher />

@@ -58,7 +58,7 @@ export default function ConfirmModal({
               <Dialog.Panel className="w-full max-w-sm transform overflow-hidden rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-white/[0.08] p-6 text-left align-middle shadow-xl dark:shadow-[0_0_50px_rgba(99,102,241,0.15)] transition-all">
                 <Dialog.Title
                   as="h3"
-                  className="text-base font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2.5 mb-2"
+                  className="text-base font-medium text-slate-800 dark:text-white flex items-center gap-2.5 mb-2"
                 >
                   {isDanger && (
                     <div className="w-6 h-6 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 dark:text-red-400 flex items-center justify-center shadow-[0_0_12px_rgba(239,68,68,0.1)]">

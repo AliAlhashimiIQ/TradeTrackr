@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
 import { useAuth } from '@/hooks/useAuth';
 import toast from 'react-hot-toast';
+import { supabase } from '@/lib/supabaseClient';
 import { Target, AlertOctagon, Activity, CheckCircle2 } from 'lucide-react';
 
 interface Candle {
@@ -171,15 +172,19 @@ export default function BacktestingPage() {
     toast('Simulation Reset Successful.');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
-    setSubmitted(false);
-    
-    setTimeout(() => {
-      setSubmitted(true);
-      toast.success("Added to waitlist successfully.");
-    }, 800);
+    if (!email || !user) return;
+    const { error } = await supabase
+      .from('feature_waitlist')
+      .upsert({ user_id: user.id, feature: 'replay', email: email.trim() }, { onConflict: 'user_id,feature' });
+    if (error) {
+      console.error('Waitlist signup failed', { code: error.code, message: error.message });
+      toast.error('Could not save your email. Please try again.');
+      return;
+    }
+    setSubmitted(true);
+    toast.success('You are on the list. We will email you when full replay opens.');
   };
 
   return (
@@ -340,7 +345,7 @@ export default function BacktestingPage() {
 
               {submitted ? (
                 <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl p-4 text-center">
-                  <p className="font-bold text-xs">Priority registered successfully.</p>
+                  <p className="font-medium text-sm">You are on the list. We will email you when it opens.</p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-3">

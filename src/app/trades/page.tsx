@@ -1,5 +1,6 @@
 'use client'
 
+import { PlanGate } from '@/components/billing/PlanGate'
 import { useEffect, useState, useMemo, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
@@ -1266,7 +1267,7 @@ const DEFAULT_VISIBLE_COLUMNS = {
                 <button
                   type="button"
                   onClick={() => setScreenshotEditTab('upload')}
-                  className={`flex-1 pb-3 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  className={`flex-1 pb-3 text-xs font-medium transition-colors ${
                     screenshotEditTab === 'upload'
                       ? 'text-indigo-400 border-b-2 border-indigo-500'
                       : 'text-gray-500 hover:text-gray-300'
@@ -1277,7 +1278,7 @@ const DEFAULT_VISIBLE_COLUMNS = {
                 <button
                   type="button"
                   onClick={() => setScreenshotEditTab('embed')}
-                  className={`flex-1 pb-3 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  className={`flex-1 pb-3 text-xs font-medium transition-colors ${
                     screenshotEditTab === 'embed'
                       ? 'text-indigo-400 border-b-2 border-indigo-500'
                       : 'text-gray-500 hover:text-gray-300'
@@ -1427,7 +1428,9 @@ const DEFAULT_VISIBLE_COLUMNS = {
         </div>
       )}
 
-      <TradeAIChatBox selectedTrades={selectedTradesForAI.length > 0 ? selectedTradesForAI : filteredTrades} />
+      <PlanGate feature="aiCoach" variant="compact" className="mt-6">
+        <TradeAIChatBox selectedTrades={selectedTradesForAI.length > 0 ? selectedTradesForAI : filteredTrades} />
+      </PlanGate>
     </>
   )
 }

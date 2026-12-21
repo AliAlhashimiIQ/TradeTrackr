@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, checkRateLimit, rateLimitExceeded } from '@/lib/apiAuth';
+import { checkAccountQuota } from '@/lib/planServer';
 import { encryptPassword } from '@/lib/crypto';
 
 export async function POST(request: NextRequest) {
@@ -11,6 +12,9 @@ export async function POST(request: NextRequest) {
   
   const userId = auth.user!.id;
   const supabase = auth.supabase!;
+
+  const quotaBlock = await checkAccountQuota(userId);
+  if (quotaBlock) return quotaBlock;
 
   try {
     const body = await request.json();

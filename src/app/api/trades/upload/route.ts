@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, checkRateLimit, rateLimitExceeded } from '@/lib/apiAuth';
+import { checkTradeQuota } from '@/lib/planServer';
 import { createClient } from '@supabase/supabase-js';
 
 // Allowed MIME types for video uploads
@@ -23,6 +24,9 @@ export async function POST(request: NextRequest) {
   if (!limit.allowed) {
     return rateLimitExceeded(limit.resetIn);
   }
+
+  const quotaBlock = await checkTradeQuota(userId);
+  if (quotaBlock) return quotaBlock;
 
   try {
     // 2. Parse the multipart form data

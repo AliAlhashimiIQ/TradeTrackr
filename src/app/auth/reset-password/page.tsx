@@ -30,7 +30,7 @@ export default function ResetPassword() {
 
     // Validate password strength
     if (!validatePassword(newPassword)) {
-      setError('Use at least 8 characters, including an uppercase letter, a lowercase letter and a number.');
+      setError('Use at least 8 characters, including an letter, a lowercase letter and a number.');
       setLoading(false);
       return;
     }

@@ -229,7 +229,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                 className="popover-container absolute right-0 top-full mt-2 z-30 rounded-2xl border bg-white dark:bg-[var(--surface-raised)] border-slate-200 dark:border-white/[0.08] shadow-2xl p-0.5 w-[220px] text-left"
               >
                 <div className="px-3 py-2.5 border-b border-slate-100 dark:border-white/[0.06]">
-                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.12em]">Show columns</div>
+                  <div className="text-[12px] font-medium text-slate-500 dark:text-slate-400 tracking-[0.12em]">Show columns</div>
                 </div>
                 <div className="p-1.5 max-h-[380px] overflow-y-auto scrollbar-thin scrollbar-thumb-white/[0.08]">
                   {[
@@ -266,7 +266,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                     ]},
                   ].map(group => (
                     <div key={group.section}>
-                      <div className="px-2.5 py-1.5 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.12em]">{group.section}</div>
+                      <div className="px-2.5 py-1.5 text-[12px] font-medium text-slate-400 dark:text-slate-500 tracking-[0.12em]">{group.section}</div>
                       {group.items.map(col => (
                         <button
                           key={col.key}
@@ -386,12 +386,12 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                       </div>
                       
                       {topMistakeCost.length === 0 ? (
-                        <span className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 flex items-center gap-1">
+                        <span className="text-[12px] font-mono font-medium px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                           No mistakes
                         </span>
                       ) : (
-                        <span className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/25 flex items-center gap-1">
+                        <span className="text-[12px] font-mono font-medium px-2.5 py-1 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/25 flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3 text-rose-500" />
                           Mistakes found
                         </span>
@@ -405,7 +405,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                         <div className="p-4 rounded-2xl bg-emerald-500/[0.04] border border-emerald-500/20">
                           <div className="flex items-center justify-between">
                             <div>
-                              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+                              <span className="text-[12px] font-medium text-slate-400 dark:text-slate-500 block">
                                 Lost to mistakes
                               </span>
                               <span className="text-3xl font-black font-mono text-emerald-600 dark:text-emerald-400 tracking-tight block">
@@ -425,19 +425,19 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                         <div className="grid grid-cols-3 gap-2">
                           <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.04] text-center">
                             <Target className="w-3.5 h-3.5 mx-auto mb-1 text-emerald-500" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Plan followed</span>
+                            <span className="text-[12px] font-medium text-slate-400 block">Plan followed</span>
                             <span className="text-xs font-mono font-black text-slate-900 dark:text-white">100%</span>
                           </div>
 
                           <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.04] text-center">
                             <Flame className="w-3.5 h-3.5 mx-auto mb-1 text-emerald-500" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">FOMO trades</span>
+                            <span className="text-[12px] font-medium text-slate-400 block">FOMO trades</span>
                             <span className="text-xs font-mono font-black text-slate-900 dark:text-white">0</span>
                           </div>
 
                           <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.04] text-center">
                             <ShieldCheck className="w-3.5 h-3.5 mx-auto mb-1 text-emerald-500" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Risk</span>
+                            <span className="text-[12px] font-medium text-slate-400 block">Risk</span>
                             <span className="text-xs font-mono font-black text-slate-900 dark:text-white">Optimal</span>
                           </div>
                         </div>
@@ -455,7 +455,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                       <div className="space-y-3">
                         <div className="p-3.5 rounded-2xl bg-rose-500/[0.06] border border-rose-500/20 flex items-center justify-between">
                           <div>
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+                            <span className="text-[12px] font-medium text-slate-400 dark:text-slate-500 block">
                               Lost to mistakes
                             </span>
                             <span className="text-2xl font-black font-mono text-rose-600 dark:text-rose-400">
@@ -516,7 +516,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                         </div>
                       </div>
 
-                      <span className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 flex items-center gap-1">
+                      <span className="text-[12px] font-mono font-medium px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-500 " />
                         {reviewQueue.length} open
                       </span>
@@ -567,7 +567,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                                     <span className="text-sm font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                                       {trade.symbol}
                                     </span>
-                                    <span className="text-[11px] px-2 py-0.5 rounded-md font-mono font-bold bg-slate-200/80 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 uppercase">
+                                    <span className="text-[12px] px-2 py-0.5 rounded-md font-mono font-medium bg-slate-200/80 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300">
                                       {trade.type} {trade.lots ? `${trade.lots} Lot` : ''}
                                     </span>
                                     {trade.profit_loss !== undefined && (
@@ -625,7 +625,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                               <div className="flex items-center gap-3 self-end sm:self-center shrink-0">
                                 {/* Execution Grade Badge */}
                                 <div className="text-right">
-                                  <span className="text-[11px] uppercase font-mono font-bold text-slate-400 dark:text-slate-500 block">Grade</span>
+                                  <span className="text-[12px] font-mono font-medium text-slate-400 dark:text-slate-500 block">Grade</span>
                                   <span className={`text-xs font-black font-mono px-2 py-0.5 rounded-lg border ${
                                     quality >= 70 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25' : quality >= 50 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25'
                                   }`}>
@@ -660,7 +660,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
             <div className="card rounded-2xl p-5 border border-slate-200 dark:border-white/[0.06] bg-white dark:bg-[#0d0e16]">
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3.5">
                 <div>
-                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Symbol</label>
+                  <label className="text-[12px] font-medium text-gray-500 block mb-1.5">Symbol</label>
                   <select value={symbolFilter || ''} onChange={e => onFilterChange('symbolFilter', e.target.value || null)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500/50">
                     <option value="">All symbols</option>
@@ -668,17 +668,17 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Direction</label>
+                  <label className="text-[12px] font-medium text-gray-500 block mb-1.5">Direction</label>
                   <select value={typeFilter} onChange={e => onFilterChange('typeFilter', e.target.value)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500/50">
                     <option value="All">All</option><option value="Long">Long</option><option value="Short">Short</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">
+                  <label className="text-[12px] font-medium text-gray-500 block mb-1.5">
                     Period
                     {(startDate || endDate) && (
-                      <span className="ml-1.5 text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 dark:border-indigo-500/30 uppercase tracking-wide font-bold">Custom</span>
+                      <span className="ml-1.5 text-[12px] px-1.5 py-0.5 rounded bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 dark:border-indigo-500/30 font-medium">Custom</span>
                     )}
                   </label>
                   <select value={dateFilter} onChange={e => onFilterChange('dateFilter', e.target.value)}
@@ -688,7 +688,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                 </div>
                 {/* Custom Date Range */}
                 <div>
-                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">From</label>
+                  <label className="text-[12px] font-medium text-gray-500 block mb-1.5">From</label>
                   <input
                     type="date"
                     value={startDate}
@@ -697,7 +697,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">To</label>
+                  <label className="text-[12px] font-medium text-gray-500 block mb-1.5">To</label>
                   <input
                     type="date"
                     value={endDate}
@@ -706,7 +706,7 @@ export const TradesFilters: React.FC<TradesFiltersProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Account</label>
+                  <label className="text-[12px] font-medium text-gray-500 block mb-1.5">Account</label>
                   <select value={accountFilter || ''} onChange={e => onFilterChange('accountFilter', e.target.value || null)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-lg text-gray-800 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500/50">
                     <option value="">All accounts</option>

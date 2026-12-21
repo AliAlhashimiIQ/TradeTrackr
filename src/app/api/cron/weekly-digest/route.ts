@@ -378,6 +378,8 @@ async function runWeeklyDigest() {
     const email = profile.email;
     const fullName = profile.full_name || 'Trader';
     const settings = (profile.settings as any) || {};
+    // Respect the "Weekly performance report" switch in Settings.
+    if (settings.weeklyReport === false || !email) continue;
     const frozenDates = settings.frozenDates || [];
 
     const userTrades = allTrades?.filter((t) => t.user_id === userId) || [];
@@ -615,7 +617,7 @@ Write in a supportive, professional, and coach-like tone. Return only a JSON obj
             'Authorization': `Bearer ${resendApiKey}`
           },
           body: JSON.stringify({
-            from: 'TradeTrackr <onboarding@resend.dev>',
+            from: process.env.EMAIL_FROM || 'TradeTrackr <onboarding@resend.dev>',
             to: email,
             subject: hasTrades ? 'Your Weekly Performance Digest - TradeTrackr' : 'We missed you this week! - TradeTrackr',
             html: emailHtml

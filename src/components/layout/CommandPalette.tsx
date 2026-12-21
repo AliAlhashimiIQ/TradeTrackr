@@ -377,7 +377,7 @@ export default function CommandPalette() {
           ) : (
             categoryKeys.map((catName) => (
               <div key={catName} className="space-y-1">
-                <h3 className="px-3 py-1 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">
+                <h3 className="px-3 py-1 text-[12px] font-medium text-slate-400 dark:text-slate-500 font-mono">
                   {catName}
                 </h3>
                 <div className="space-y-1">

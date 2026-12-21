@@ -57,11 +57,11 @@ export default function EditTradePage({ params }: { params: { id: string } }) {
     if (!trade) return;
     try {
       await updateTrade({ ...trade, ...updatedTrade } as Trade);
-      toast.success('Trade updated successfully!');
       router.push(`/trades/${params.id}`);
     } catch (err) {
       console.error('Failed to update trade:', err);
-      toast.error('Failed to update trade');
+      // The form shows the error toast.
+      throw err;
     }
   };
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, checkRateLimit, rateLimitExceeded } from '@/lib/apiAuth';
+import { requireFeature } from '@/lib/planServer';
 import { createClient } from '@supabase/supabase-js';
 import { performAccountSync } from './syncHelper';
 
@@ -19,6 +20,9 @@ export async function POST(request: NextRequest) {
   if (!limit.allowed) {
     return rateLimitExceeded(limit.resetIn);
   }
+
+  const planBlock = await requireFeature(userId, 'brokerSync');
+  if (planBlock) return planBlock;
 
   const metaApiToken = process.env.META_API_TOKEN?.trim();
   if (!metaApiToken) {

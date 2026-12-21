@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link'
+import { usePlan } from '@/hooks/usePlan'
+import { PlanGate } from '@/components/billing/PlanGate'
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
@@ -66,6 +69,8 @@ export default function AnalyticsPage() {
   const [timePeriod, setTimePeriod] = useState<TimePeriod>('30d');
   const [showFilters, setShowFilters] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'breakdown' | 'mistakes' | 'propfirm'>('overview');
+  const { can } = usePlan();
+  const canAdvancedStats = can('advancedStats');
   const [challengeStatus, setChallengeStatus] = useState<ChallengeStatus | null>(null);
   const [excludedMistakes, setExcludedMistakes] = useState<string[]>([]);
   
@@ -843,15 +848,24 @@ export default function AnalyticsPage() {
             {/* Advanced Stats Strip */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
               {[
-                { label: 'Sharpe ratio', value: loading ? '-' : (metrics?.sharpeRatio?.toFixed(2) ?? '—'), desc: 'Return per unit of total risk', color: 'text-[var(--foreground)]' },
-                { label: 'Sortino ratio', value: loading ? '-' : (metrics?.sortinoRatio?.toFixed(2) ?? '—'), desc: 'Return per unit of downside risk', color: 'text-[var(--foreground)]' },
+                { label: 'Sharpe ratio', value: loading ? '-' : (metrics?.sharpeRatio?.toFixed(2) ?? '—'), desc: 'Return per unit of total risk', color: 'text-[var(--foreground)]', pro: true },
+                { label: 'Sortino ratio', value: loading ? '-' : (metrics?.sortinoRatio?.toFixed(2) ?? '—'), desc: 'Return per unit of downside risk', color: 'text-[var(--foreground)]', pro: true },
                 { label: 'Expected value', value: loading ? '-' : formatCurrency(metrics?.expectedValue ?? 0), desc: 'Per trade on average', color: (metrics?.expectedValue ?? 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' },
                 { label: 'Largest win', value: loading ? '-' : formatCurrency(metrics?.largestWin ?? 0), desc: `Largest loss: ${loading ? '-' : formatCurrency(Math.abs(metrics?.largestLoss ?? 0))}`, color: 'text-emerald-600 dark:text-emerald-400' },
               ].map((s, i) => (
                 <div key={i} className={`${subPanelClass} p-4`}>
                   <div className="text-[13px] font-medium text-[var(--fg-muted)]">{s.label}</div>
-                  <div className={`text-2xl font-semibold tabular-nums tracking-tight mt-1 ${s.color}`}>{s.value}</div>
-                  <div className="text-xs text-[var(--fg-subtle)] mt-0.5">{s.desc}</div>
+                  {'pro' in s && s.pro && !canAdvancedStats ? (
+                    <>
+                      <div className="text-2xl font-semibold tracking-tight mt-1 text-[var(--fg-subtle)]" aria-hidden="true">•••</div>
+                      <Link href="/settings?tab=billing" className="text-xs font-medium text-brand-700 dark:text-brand-400 hover:underline mt-0.5 inline-block">Included in Pro</Link>
+                    </>
+                  ) : (
+                    <>
+                      <div className={`text-2xl font-semibold tabular-nums tracking-tight mt-1 ${s.color}`}>{s.value}</div>
+                      <div className="text-xs text-[var(--fg-subtle)] mt-0.5">{s.desc}</div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
@@ -924,7 +938,7 @@ export default function AnalyticsPage() {
                     <h2 className="text-slate-900 dark:text-slate-100 text-base font-bold">Cost of mistakes</h2>
                     <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Total P&L lost to specific bad habits</p>
                   </div>
-                  <div className="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold px-2 py-1 rounded border border-rose-200 dark:border-rose-500/20 uppercase tracking-wider">
+                  <div className="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[12px] font-medium px-2 py-1 rounded border border-rose-200 dark:border-rose-500/20">
                     Critical insights
                   </div>
                 </div>
@@ -935,7 +949,9 @@ export default function AnalyticsPage() {
             </div>
             
             {/* Key Insights */}
-            <AIInsights trades={filteredTrades} isLoading={loading} />
+            <PlanGate feature="aiCoach" variant="compact">
+              <AIInsights trades={filteredTrades} isLoading={loading} />
+            </PlanGate>
             </>
             )}
           </div>
@@ -1066,6 +1082,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* What-If Mistakes Simulator Panel */}
+            <PlanGate feature="whatIf" className="mb-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
               {/* Left Panel: Checklist of Mistakes */}
               <div className={`${panelClass} p-5 border-blue-500/10 flex flex-col`}>
@@ -1152,7 +1169,7 @@ export default function AnalyticsPage() {
                               ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-400' 
                               : 'bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-500/25 text-rose-700 dark:text-rose-400'
                           }`}>
-                            <span className="text-[11px] font-bold uppercase tracking-wider block mb-1">
+                            <span className="text-[12px] font-medium block mb-1">
                               {isPositive ? 'Simulated Recovery Profit' : 'Simulated Net Loss Impact'}
                             </span>
                             <span className="text-3xl font-black">
@@ -1170,7 +1187,7 @@ export default function AnalyticsPage() {
                       {/* Stat grid */}
                       <div className="grid grid-cols-2 gap-3 pt-2">
                         <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.04] p-3 rounded-xl text-center">
-                          <span className="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Win rate</span>
+                          <span className="text-[12px] text-slate-500 dark:text-gray-400 font-medium block mb-1">Win rate</span>
                           <div className="text-sm font-bold text-slate-900 dark:text-white">
                             {simulatedMetrics?.simWinRate.toFixed(1)}%
                           </div>
@@ -1179,7 +1196,7 @@ export default function AnalyticsPage() {
                           </span>
                         </div>
                         <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.04] p-3 rounded-xl text-center">
-                          <span className="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase block mb-1">Profit factor</span>
+                          <span className="text-[12px] text-slate-500 dark:text-gray-400 font-medium block mb-1">Profit factor</span>
                           <div className="text-sm font-bold text-slate-900 dark:text-white">
                             {simulatedMetrics?.simProfitFactor.toFixed(2)}
                           </div>
@@ -1211,6 +1228,7 @@ export default function AnalyticsPage() {
                 </div>
               </div>
             </div>
+            </PlanGate>
 
             {/* Cost of Mistakes Chart */}
             <div className={`${panelClass} p-5 mb-6 border-red-500/15`}>
@@ -1219,14 +1237,14 @@ export default function AnalyticsPage() {
                   <h2 className="text-slate-900 dark:text-white font-semibold">Dollar Cost of Each Mistake</h2>
                   <p className="text-slate-500 dark:text-gray-400 text-xs mt-0.5">Total P&L impact when this mistake was present</p>
                 </div>
-                <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-bold px-2 py-1 rounded border border-red-200 dark:border-red-500/10 uppercase tracking-tighter">Mistake tracker</div>
+                <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-[12px] font-medium px-2 py-1 rounded border border-red-200 dark:border-red-500/10">Mistake tracker</div>
               </div>
               <MistakesCostChart trades={filteredTrades} />
             </div>
 
             {/* Per-Mistake Table */}
             <div className={`${panelClass} overflow-hidden mb-8`}>
-              <div className="grid grid-cols-5 gap-4 px-5 py-3 text-[11px] font-bold text-slate-500 dark:text-gray-400 uppercase tracking-widest border-b border-slate-200 dark:border-white/[0.04] bg-slate-50 dark:bg-black/20">
+              <div className="grid grid-cols-5 gap-4 px-5 py-3 text-[12px] font-medium text-slate-500 dark:text-gray-400 border-b border-slate-200 dark:border-white/[0.04] bg-slate-50 dark:bg-black/20">
                 <div className="col-span-2">Mistake</div>
                 <div>Occurrences</div>
                 <div>Total P&L Impact</div>
@@ -1270,7 +1288,9 @@ export default function AnalyticsPage() {
         
         {/* Prop Firm Tab */}
         {activeTab === 'propfirm' && (
-          <PropFirmAnalyticsTab trades={allTrades} challengeStatus={challengeStatus} />
+          <PlanGate feature="propFirm">
+            <PropFirmAnalyticsTab trades={allTrades} challengeStatus={challengeStatus} />
+          </PlanGate>
         )}
 
         {/* Export Data Modal */}

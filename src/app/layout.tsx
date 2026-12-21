@@ -1,5 +1,6 @@
 import './globals.css'
 import type { Metadata } from 'next'
+import { getSiteUrl } from '@/lib/site'
 import { IBM_Plex_Sans, Schibsted_Grotesk } from 'next/font/google'
 import ClientNetworkWrapper from '@/components/common/ClientNetworkWrapper'
 import PageTransitionProvider from '@/providers/PageTransitionProvider'
@@ -25,21 +26,14 @@ const description =
   'The trading journal for funded and prop firm traders. Import from MT4/MT5, see the dollar cost of every rule you break, and stay inside your drawdown limits.'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: 'TradeTrackr: the trading journal for funded traders',
   description,
   openGraph: {
     title: 'TradeTrackr: the trading journal for funded traders',
     description,
-    url: 'https://tradetrackr.com',
+    url: '/',
     siteName: 'TradeTrackr',
-    images: [
-      {
-        url: 'https://tradetrackr.com/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'TradeTrackr Dashboard Preview',
-      },
-    ],
     locale: 'en_US',
     type: 'website',
   },
@@ -47,8 +41,6 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'TradeTrackr: the trading journal for funded traders',
     description,
-    images: ['https://tradetrackr.com/og-image.jpg'],
-    creator: '@TradeTrackr',
   },
 }
 

@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Check, Minus, ChevronDown } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import Logo, { Wordmark } from '@/components/ui/Logo'
+import Logo from '@/components/ui/Logo'
+import { SiteHeader, SiteFooter } from '@/components/marketing/SiteChrome'
+import { PricingCards } from '@/components/billing/PricingCards'
 
 // ─── Example data (clearly labelled as an example in the UI) ────────────────
 const RECEIPT_MISTAKES = [
@@ -23,23 +25,12 @@ const usd = (n: number) =>
 export default function Home() {
   const { user, loading } = useAuth()
   const router = useRouter()
-  const [mounted, setMounted] = useState(false)
 
+  // Signed-in visitors are normally redirected by the middleware; this covers the rest.
+  // The page itself always renders, so search engines and link previews see the content.
   useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  useEffect(() => {
-    if (!loading && user) {
-      router.push('/dashboard')
-    }
+    if (!loading && user) router.replace('/dashboard')
   }, [user, loading, router])
-
-  if (loading || !mounted) {
-    return <div className="min-h-screen bg-[var(--background)]" aria-busy="true" />
-  }
-
-  if (user) return null
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] overflow-x-hidden">
@@ -50,33 +41,12 @@ export default function Home() {
         <Features />
         <HowItWorks />
         <SpreadsheetComparison />
+        <PricingSection />
         <Faq />
         <FinalCta />
       </main>
       <SiteFooter />
     </div>
-  )
-}
-
-// ─── Header ──────────────────────────────────────────────────────────────────
-function SiteHeader() {
-  return (
-    <header className="sticky top-0 z-50 border-b border-[var(--card-border)] bg-[var(--surface-overlay)] backdrop-blur">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-        <Link href="/" aria-label="TradeTrackr home">
-          <Wordmark size={26} />
-        </Link>
-        <nav className="hidden md:flex items-center gap-8 text-sm text-[var(--fg-muted)]" aria-label="Site">
-          <a href="#features" className="hover:text-[var(--foreground)] transition-colors">Features</a>
-          <a href="#how-it-works" className="hover:text-[var(--foreground)] transition-colors">How it works</a>
-          <a href="#faq" className="hover:text-[var(--foreground)] transition-colors">FAQ</a>
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link href="/login" className="btn-ghost h-9 py-0 px-3">Sign in</Link>
-          <Link href="/signup" className="btn-primary h-9 py-0">Start free</Link>
-        </div>
-      </div>
-    </header>
   )
 }
 
@@ -267,8 +237,8 @@ function Features() {
         <FeatureRow
           reverse
           title="Replay the chart, not just the numbers"
-          body="Step through price bar by bar and place simulated orders to test a setup before you risk money on it. Every backtest session is saved next to your live trades."
-          points={['Candlestick replay with simulated fills', 'Saved backtest sessions', 'Playbook of your rules per setup']}
+          body="Step through price bar by bar and place simulated orders to test a setup before you risk money on it. Replay is in early access on the Prop plan, and full historical replay is on the way."
+          points={['Candlestick replay with simulated fills', 'Playbook of your rules per setup', 'Early access on the Prop plan']}
           visual={<ReplayCandles />}
         />
       </div>
@@ -504,23 +474,40 @@ function SpreadsheetComparison() {
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-[var(--card-border)]">
-              <th scope="col" className="px-5 py-4 text-sm font-medium text-[var(--fg-subtle)]"><span className="sr-only">Feature</span></th>
-              <th scope="col" className="px-4 py-4 text-sm font-medium text-[var(--fg-subtle)] text-center w-[28%]">Spreadsheet</th>
-              <th scope="col" className="px-4 py-4 text-sm font-semibold text-[var(--foreground)] text-center w-[24%]">
-                <span className="inline-flex items-center gap-1.5"><Logo size={16} /> TradeTrackr</span>
+              <th scope="col" className="px-4 sm:px-5 py-4 text-sm font-medium text-[var(--fg-subtle)]"><span className="sr-only">Feature</span></th>
+              <th scope="col" className="px-2 sm:px-4 py-4 text-[13px] sm:text-sm font-medium text-[var(--fg-subtle)] text-center w-[26%] sm:w-[28%]">Spreadsheet</th>
+              <th scope="col" className="px-2 sm:px-4 py-4 text-[13px] sm:text-sm font-semibold text-[var(--foreground)] text-center w-[28%] sm:w-[24%]">
+                <span className="inline-flex items-center gap-1.5"><span className="hidden sm:inline-flex"><Logo size={16} /></span> TradeTrackr</span>
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--card-border)]">
             {rows.map((r) => (
               <tr key={r.label}>
-                <th scope="row" className="px-5 py-4 text-[15px] font-normal text-[var(--foreground)]">{r.label}</th>
-                <td className="px-4 py-4 text-center">{cell(r.sheet)}</td>
-                <td className="px-4 py-4 text-center bg-brand-500/[0.04]">{cell(r.tt)}</td>
+                <th scope="row" className="px-4 sm:px-5 py-4 text-[14px] sm:text-[15px] font-normal text-[var(--foreground)]">{r.label}</th>
+                <td className="px-2 sm:px-4 py-4 text-center">{cell(r.sheet)}</td>
+                <td className="px-2 sm:px-4 py-4 text-center bg-brand-500/[0.04]">{cell(r.tt)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
+    </section>
+  )
+}
+
+// ─── Pricing ─────────────────────────────────────────────────────────────────
+function PricingSection() {
+  return (
+    <section id="pricing" className="scroll-mt-16 border-t border-[var(--card-border)] bg-[var(--surface-1)]">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <div className="max-w-2xl mb-12">
+          <h2 className="text-4xl font-semibold tracking-[-0.03em]">Cheaper than one revenge trade</h2>
+          <p className="mt-4 text-lg text-[var(--fg-muted)] leading-relaxed">
+            Start on Free. Move up when you want imports, unlimited trades or the prop firm tools.
+          </p>
+        </div>
+        <PricingCards mode="public" />
       </div>
     </section>
   )
@@ -580,7 +567,7 @@ function FinalCta() {
             Find your most expensive habit this week.
           </h2>
           <p className="mt-5 text-lg !text-ink-300 max-w-xl leading-relaxed">
-            Import last month&apos;s trades and see what your mistakes cost. Free to start, no credit card.
+            Import last month&apos;s trades on a 7-day free trial and see what your mistakes cost. Or start on the Free plan, no card needed.
           </p>
         </div>
         <Link href="/signup" className="btn-primary h-12 px-7 text-[15px] w-full sm:w-auto">
@@ -589,28 +576,5 @@ function FinalCta() {
         </Link>
       </div>
     </section>
-  )
-}
-
-// ─── Footer ──────────────────────────────────────────────────────────────────
-function SiteFooter() {
-  return (
-    <footer className="border-t border-[var(--card-border)]">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row gap-6 sm:items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Wordmark size={22} />
-          <span className="text-sm text-[var(--fg-subtle)]">© {new Date().getFullYear()}</span>
-        </div>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--fg-muted)]" aria-label="Footer">
-          <a href="#features" className="hover:text-[var(--foreground)]">Features</a>
-          <a href="#faq" className="hover:text-[var(--foreground)]">FAQ</a>
-          <Link href="/login" className="hover:text-[var(--foreground)]">Sign in</Link>
-          <Link href="/signup" className="hover:text-[var(--foreground)]">Create account</Link>
-        </nav>
-      </div>
-      <p className="max-w-6xl mx-auto px-5 sm:px-8 pb-10 text-xs leading-relaxed text-[var(--fg-subtle)]">
-        TradeTrackr is a journaling and analytics tool. It does not provide financial advice. Trading involves substantial risk of loss. Prop firm names are trademarks of their owners and are used only to describe compatibility.
-      </p>
-    </footer>
   )
 }

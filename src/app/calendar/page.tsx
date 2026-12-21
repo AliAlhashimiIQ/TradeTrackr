@@ -408,7 +408,7 @@ export default function CalendarPage() {
             {date.getDate()}
           </span>
           {isToday && (
-            <span className="hidden sm:inline-block text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/30">
+            <span className="hidden sm:inline-block text-[12px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/30">
               Today
             </span>
           )}
@@ -416,7 +416,7 @@ export default function CalendarPage() {
 
         {dayTrades.length > 0 ? (
           <div className="flex flex-col w-full text-right mt-0.5">
-            <span className="hidden sm:inline-block text-[11px] text-slate-400 dark:text-gray-500 font-semibold uppercase tracking-wider">
+            <span className="hidden sm:inline-block text-[12px] text-slate-400 dark:text-gray-500 font-semibold">
               {dayTrades.length} trade{dayTrades.length > 1 ? 's' : ''}
             </span>
             <span className={`text-[11px] sm:text-sm font-black tracking-tight leading-none ${isProfit ? 'text-emerald-600 dark:text-emerald-400' : isLoss ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500'}`}>
@@ -518,7 +518,7 @@ export default function CalendarPage() {
             {/* Day headers */}
             <div className="grid grid-cols-7 gap-1 sm:gap-3 mb-2 text-center">
               {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((d) => (
-                <div key={d} className="px-0.5 py-1 text-center text-[11px] sm:text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">
+                <div key={d} className="px-0.5 py-1 text-center text-[12px] sm:text-[11px] font-medium text-slate-400 dark:text-gray-500">
                   <span className="inline sm:hidden">{d[0]}</span>
                   <span className="hidden sm:inline">{d}</span>
                 </div>
@@ -794,7 +794,7 @@ export default function CalendarPage() {
                       },
                     ].map((s, i) => (
                       <div key={i} className="px-6 py-4 flex flex-col gap-1 border-r border-slate-100 dark:border-white/[0.04] last:border-r-0">
-                        <span className="text-[11px] text-slate-400 dark:text-gray-500 uppercase tracking-widest font-bold">
+                        <span className="text-[12px] text-slate-400 dark:text-gray-500 font-medium">
                           {s.label}
                         </span>
                         <span className="text-base font-bold tabular-nums" style={{ color: `var(--${s.color})` }}>
@@ -813,7 +813,7 @@ export default function CalendarPage() {
                       return (
                         <div key={trade.id} className="px-6 py-4 flex items-center justify-between hover:bg-slate-50/50 dark:hover:bg-white/[0.01] transition-colors">
                           <div className="flex items-center gap-3">
-                            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider border ${
+                            <span className={`px-2.5 py-1 rounded-lg text-[12px] font-medium border ${
                               isLong 
                                 ? 'bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/30' 
                                 : 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-900/30'
@@ -954,7 +954,7 @@ export default function CalendarPage() {
               return (
                 <div key={t.id} className="px-5 py-4 flex items-center justify-between hover:bg-slate-50/50 dark:hover:bg-white/[0.01] transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className={`px-2 py-0.5 rounded-lg text-[11px] font-black uppercase tracking-wider border ${
+                    <span className={`px-2 py-0.5 rounded-lg text-[12px] font-medium border ${
                       isLong 
                         ? 'bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/30' 
                         : 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-900/30'

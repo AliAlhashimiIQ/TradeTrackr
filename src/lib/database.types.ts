@@ -35,6 +35,27 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_waitlist: {
+        Row: {
+          created_at: string
+          email: string
+          feature: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          feature: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          feature?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       import_history: {
         Row: {
           created_at: string | null

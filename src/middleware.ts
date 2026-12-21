@@ -68,11 +68,19 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(redirectUrl)
   }
 
-  // Redirect to dashboard if logged-in user visits auth pages
-  const isAuthPath = ['/login', '/signup'].some(prefix => path.startsWith(prefix) || path === prefix)
+  // Redirect to dashboard if logged-in user visits auth pages or the landing page
+  const isAuthPath = path === '/' || ['/login', '/signup'].some(prefix => path.startsWith(prefix) || path === prefix)
   if (isAuthPath && user) {
     const redirectUrl = req.nextUrl.clone()
     redirectUrl.pathname = '/dashboard'
+    // A signed-in user who picked a paid plan on the pricing page goes on to checkout.
+    const plan = req.nextUrl.searchParams.get('plan')
+    const interval = req.nextUrl.searchParams.get('interval')
+    redirectUrl.search = ''
+    if (plan === 'pro' || plan === 'prop') {
+      redirectUrl.searchParams.set('checkout', plan)
+      if (interval === 'yearly' || interval === 'monthly') redirectUrl.searchParams.set('interval', interval)
+    }
     return NextResponse.redirect(redirectUrl)
   }
 

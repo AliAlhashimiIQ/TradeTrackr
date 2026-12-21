@@ -1,138 +1,94 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
 import { authenticateRequest } from '@/lib/apiAuth';
-import { createClient } from '@supabase/supabase-js';
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
+import { getAdminClient } from '@/lib/planServer';
+import { getStripe, lineItemFor } from '@/lib/stripe';
+import { getSiteUrl } from '@/lib/site';
+import { isBillingInterval, isPaidPlanId, resolvePlan, TRIAL_DAYS } from '@/lib/plans';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2023-10-16' as any,
-});
-
+/**
+ * Starts a Stripe Checkout session for the signed-in user.
+ * Body: { plan: 'pro' | 'prop', interval: 'monthly' | 'yearly' }
+ * The amount is decided here from src/lib/plans.ts; nothing price-related is read from the browser.
+ */
 export async function POST(req: NextRequest) {
+  const auth = await authenticateRequest(req);
+  if ('error' in auth && auth.error) return auth.error;
+  const user = auth.user!;
+
+  const stripe = getStripe();
+  const admin = getAdminClient();
+  if (!stripe || !admin) {
+    console.error('[billing/checkout] Stripe or Supabase service key is not configured');
+    return NextResponse.json({ error: 'Payments are not set up yet. Please try again later.' }, { status: 503 });
+  }
+
+  let body: { plan?: unknown; interval?: unknown; tier?: unknown };
   try {
-    let userId: string | undefined;
-    let userEmail: string | undefined;
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+  }
 
-    // 1. Try Bearer token authorization header first
-    const authHeader = req.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '');
+  // `tier: 'institutional'` is accepted from older clients and means the Prop plan.
+  const requestedPlan = body.plan ?? (body.tier === 'institutional' ? 'prop' : body.tier);
+  const interval = body.interval ?? 'monthly';
+  if (!isPaidPlanId(requestedPlan) || !isBillingInterval(interval)) {
+    return NextResponse.json({ error: 'Unknown plan' }, { status: 400 });
+  }
 
-    if (token) {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-      const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-      const supabase = createClient(supabaseUrl, supabaseServiceKey);
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (user) {
-        userId = user.id;
-        userEmail = user.email;
-      }
-    }
-
-    // 2. Fallback to Supabase auth helper cookies
-    if (!userId) {
-      const routeSupabase = createRouteHandlerClient({ cookies });
-      const { data: { session } } = await routeSupabase.auth.getSession();
-      if (session?.user) {
-        userId = session.user.id;
-        userEmail = session.user.email;
-      }
-    }
-
-    // 3. Fallback to authenticateRequest helper
-    if (!userId) {
-      const auth = await authenticateRequest(req);
-      if (!('error' in auth) && auth.user) {
-        userId = auth.user.id;
-        userEmail = auth.user.email;
-      }
-    }
-
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized. Please log in again.' }, { status: 401 });
-    }
-
-    const { priceId, tier } = await req.json();
-
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Get or create customer ID in profiles
-    const { data: profile } = await supabase
+  try {
+    const { data: profile } = await admin
       .from('profiles')
-      .select('stripe_customer_id, email')
-      .eq('id', userId)
-      .single();
+      .select('stripe_customer_id, stripe_subscription_id, subscription_tier, subscription_status, email')
+      .eq('id', user.id)
+      .maybeSingle();
 
-    let customerId = profile?.stripe_customer_id;
+    const siteUrl = getSiteUrl();
+    let customerId: string | null = profile?.stripe_customer_id ?? null;
 
     if (!customerId) {
       const customer = await stripe.customers.create({
-        email: userEmail || profile?.email,
-        metadata: {
-          userId: userId,
-        },
+        email: user.email ?? profile?.email ?? undefined,
+        metadata: { userId: user.id },
       });
       customerId = customer.id;
-
-      await supabase
-        .from('profiles')
-        .update({ stripe_customer_id: customerId })
-        .eq('id', userId);
+      await admin.from('profiles').update({ stripe_customer_id: customerId }).eq('id', user.id);
     }
 
-    const siteUrl = 
-      process.env.NEXT_PUBLIC_SITE_URL || 
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
-
-    // Build dynamic line items so no pre-existing Stripe Price ID configuration is required
-    const isInstitutional = tier === 'institutional' || priceId === 'price_institutional_monthly';
-    let lineItems: any[];
-
-    if (priceId && priceId.startsWith('price_1')) {
-      lineItems = [{ price: priceId, quantity: 1 }];
-    } else {
-      const unitAmount = isInstitutional ? 7900 : 2900;
-      const productName = isInstitutional ? 'TradeTrackr Institutional Plan' : 'TradeTrackr Pro Plan';
-
-      lineItems = [
-        {
-          price_data: {
-            currency: 'usd',
-            product_data: {
-              name: productName,
-              description: isInstitutional ? 'Unlimited access, Prop Firm Locks & AI Coach' : 'Unlimited trade logging & Advanced Analytics',
-            },
-            unit_amount: unitAmount,
-            recurring: {
-              interval: 'month',
-            },
-          },
-          quantity: 1,
-        },
-      ];
+    // Already subscribed: changing plan happens in the billing portal, so nobody pays twice.
+    const currentPlan = resolvePlan(profile?.subscription_tier, profile?.subscription_status);
+    if (currentPlan !== 'free' && profile?.stripe_subscription_id) {
+      const portal = await stripe.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: `${siteUrl}/settings?tab=billing`,
+      });
+      return NextResponse.json({ url: portal.url, portal: true });
     }
 
-    const checkoutSession = await stripe.checkout.sessions.create({
-      customer: customerId,
-      payment_method_types: ['card'],
+    // One free trial per customer.
+    const hadSubscriptionBefore = Boolean(profile?.stripe_subscription_id);
+    const subscriptionData: Stripe.Checkout.SessionCreateParams.SubscriptionData = {
+      metadata: { userId: user.id, plan: requestedPlan },
+      ...(TRIAL_DAYS > 0 && !hadSubscriptionBefore ? { trial_period_days: TRIAL_DAYS } : {}),
+    };
+
+    const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
-      line_items: lineItems,
-      success_url: `${siteUrl}/settings?billing=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/settings?billing=canceled`,
-      metadata: {
-        userId: userId,
-        tier: isInstitutional ? 'institutional' : 'pro',
-      },
+      customer: customerId,
+      client_reference_id: user.id,
+      line_items: [lineItemFor(requestedPlan, interval)],
+      subscription_data: subscriptionData,
+      allow_promotion_codes: true,
+      billing_address_collection: 'auto',
+      success_url: `${siteUrl}/settings?tab=billing&billing=success`,
+      cancel_url: `${siteUrl}/settings?tab=billing&billing=canceled`,
+      metadata: { userId: user.id, plan: requestedPlan, interval },
     });
 
-    return NextResponse.json({ url: checkoutSession.url });
-  } catch (error: any) {
-    console.error('[Stripe Checkout Error]', error);
-    return NextResponse.json(
-      { error: error.message || 'Failed to create checkout session' },
-      { status: 500 }
-    );
+    return NextResponse.json({ url: session.url });
+  } catch (error) {
+    console.error('[billing/checkout] Stripe error', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'Could not open checkout. Please try again.' }, { status: 500 });
   }
 }

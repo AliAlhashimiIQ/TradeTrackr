@@ -252,7 +252,7 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
           
           {/* Importance filter */}
           <div className="hidden sm:flex items-center space-x-2">
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-wider">Importance:</span>
+            <span className="text-xs text-gray-400 dark:text-gray-500 font-semibold">Importance:</span>
             {[3, 2, 1].map(imp => (
               <button
                 key={imp}
@@ -385,12 +385,12 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
           <table className="min-w-full divide-y divide-black/5 dark:divide-white/5">
             <thead className="bg-gray-100 dark:bg-[var(--surface-1)]">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Time</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Country</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Event</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actual</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Forecast</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Previous</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Time</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Country</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Event</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Actual</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Forecast</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500">Previous</th>
               </tr>
             </thead>
             <tbody className="bg-white/40 dark:bg-[var(--surface-1)] divide-y divide-black/5 dark:divide-white/5">
@@ -410,7 +410,7 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider mr-2 ${getImportanceClass(event.Importance)}`}>
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[12px] font-medium mr-2 ${getImportanceClass(event.Importance)}`}>
                         {['Low', 'Medium', 'High'][event.Importance - 1] || 'Unknown'}
                       </span>
                       <span className="text-sm text-gray-900 dark:text-white font-medium">{event.Event}</span>
@@ -484,7 +484,7 @@ const EconomicCalendar: React.FC<EconomicCalendarProps> = ({
                             <span className="mx-2 text-gray-400 dark:text-gray-600">•</span>
                             <span className="text-xs text-gray-500 font-mono">{formatDate(event.Date, 'time')}</span>
                           </div>
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider ${getImportanceClass(event.Importance)}`}>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-[12px] font-medium ${getImportanceClass(event.Importance)}`}>
                             {['Low', 'Medium', 'High'][event.Importance - 1] || 'Unknown'}
                           </span>
                         </div>
