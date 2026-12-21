@@ -7,9 +7,6 @@ interface AiServiceConfig {
   // API endpoint for AI services
   apiEndpoint: string;
   
-  // API key (from environment variables)
-  apiKey: string;
-  
   // Whether to use mock data in development
   useMockInDevelopment: boolean;
   
@@ -36,9 +33,6 @@ export const aiServiceConfig: AiServiceConfig = {
   // API endpoint for AI services (relative path to API route)
   apiEndpoint: '/api/ai', 
   
-  // API key from environment variables
-  apiKey: process.env.NEXT_PUBLIC_AI_API_KEY || '',
-  
   // Use mock data in development by default
   useMockInDevelopment: process.env.NODE_ENV !== 'production',
   
@@ -57,31 +51,6 @@ export const aiServiceConfig: AiServiceConfig = {
     model: 'gpt-4o',
   }
 };
-
-/**
- * Check if the API key is available
- */
-export function hasApiKey(): boolean {
-  return !!aiServiceConfig.apiKey && aiServiceConfig.apiKey.length > 0;
-}
-
-/**
- * Check if we should use mock data
- */
-export function shouldUseMockData(): boolean {
-  // In development, use mock data if configured to do so
-  if (process.env.NODE_ENV !== 'production' && aiServiceConfig.useMockInDevelopment) {
-    return true;
-  }
-  
-  // If API key is missing, use mock data
-  if (!hasApiKey()) {
-    console.warn('No AI API key provided. Using mock data instead.');
-    return true;
-  }
-  
-  return false;
-}
 
 /**
  * OpenAI-specific configuration if you want to use OpenAI's vision API

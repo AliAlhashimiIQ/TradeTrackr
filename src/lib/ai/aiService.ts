@@ -96,20 +96,11 @@ export async function generateJournalSuggestions(trade: Trade): Promise<string[]
 }
 
 /**
- * Check if mock data should be used (development mode or no API key)
+ * Journal prompts are generated locally: there is no AI route for them.
+ * The AI key stays on the server (OPENAI_API_KEY); never read a key here.
  */
 function shouldUseMockData(): boolean {
-  // In development mode, use mock data unless explicitly configured otherwise
-  if (process.env.NODE_ENV !== 'production' && !process.env.NEXT_PUBLIC_USE_REAL_AI) {
-    return true;
-  }
-  
-  // If API key is missing, use mock data
-  if (!process.env.NEXT_PUBLIC_AI_API_KEY) {
-    return true;
-  }
-  
-  return false;
+  return true;
 }
 
 // Helper to call AI analytics via server-side API route.
