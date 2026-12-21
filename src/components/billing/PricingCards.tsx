@@ -58,7 +58,7 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
 
   return (
     <div>
-      <div className={rows ? 'mb-4' : 'mb-8 flex justify-center'}>
+      <div className={rows ? 'mb-4' : 'mb-8'}>
         <IntervalToggle value={interval} onChange={setInterval} />
       </div>
       <div className={rows ? 'panel divide-y divide-[var(--hairline)] overflow-hidden' : 'grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch'}>
@@ -112,13 +112,8 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
               key={id}
               className={rows
                 ? 'grid gap-4 p-5 md:grid-cols-[190px_minmax(0,1fr)] md:gap-x-8'
-                : `relative flex flex-col rounded-xl border bg-[var(--card-bg)] p-6 ${featured ? 'border-brand-600 ring-1 ring-brand-600/20 dark:border-brand-500' : 'border-[var(--card-border)]'}`}
+                : `flex flex-col rounded-[10px] border bg-[var(--card-bg)] p-6 ${featured ? 'border-brand-600 ring-1 ring-brand-600/20 dark:border-brand-500' : 'border-[var(--card-border)]'}`}
             >
-              {featured && !rows && (
-                <span className="absolute -top-3 left-6 rounded-full bg-brand-600 px-2.5 py-0.5 text-[12px] font-medium text-white">
-                  For prop firm accounts
-                </span>
-              )}
               <div>
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="text-[15px] font-semibold text-[var(--foreground)]">{p.name}</h3>
@@ -152,7 +147,7 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
           );
         })}
       </div>
-      <p className={`text-[13px] leading-relaxed ${rows ? 'mt-4' : 'mt-6 text-center'} text-[var(--fg-muted)]`}>
+      <p className={`text-[13px] leading-relaxed ${rows ? 'mt-4' : 'mt-6'} text-[var(--fg-muted)]`}>
         {TRIAL_DAYS > 0 ? `Paid plans start with a ${TRIAL_DAYS}-day free trial. ` : ''}
         Cancel any time from Settings. Payments are handled by Stripe; we never see your card number.
       </p>

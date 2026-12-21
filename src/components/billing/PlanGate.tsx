@@ -14,7 +14,7 @@ const FEATURE_PITCH: Record<Feature, string> = {
   propFirm: 'Track your challenge against the firm’s drawdown and daily loss rules, and get warned before you breach.',
   whatIf: 'See your equity curve with the rule-breaking trades taken out, and what those habits cost you.',
   aiCoach: 'Get a plain-language read on your patterns: when you overtrade, which setups pay and which habits cost money.',
-  backtesting: 'Replay past sessions bar by bar and practise your setups without risking an account.',
+  backtesting: 'Replay past sessions one candle at a time and practise your setups without risking an account.',
 };
 
 interface PlanGateProps {
@@ -45,7 +45,7 @@ export function UpgradeCard({ feature, variant = 'card', className = '' }: Omit<
 
   if (variant === 'compact') {
     return (
-      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-3 ${className}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 panel px-4 py-3 ${className}`}>
         <p className="flex items-center gap-2 text-[13px] text-[var(--fg-muted)]">
           <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>
@@ -60,7 +60,7 @@ export function UpgradeCard({ feature, variant = 'card', className = '' }: Omit<
   }
 
   return (
-    <div className={`rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6 sm:p-8 ${className}`}>
+    <div className={`panel p-6 sm:p-8 ${className}`}>
       <div className="max-w-lg">
         <p className="flex items-center gap-2 text-[13px] font-medium text-[var(--fg-muted)]">
           <Lock className="w-3.5 h-3.5" aria-hidden="true" />

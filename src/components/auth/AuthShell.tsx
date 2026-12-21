@@ -3,10 +3,12 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react'
+import MistakeReceipt from '@/components/dashboard/MistakeReceipt'
 import { Wordmark } from '@/components/ui/Logo'
+import { EXAMPLE_RECEIPT } from '@/lib/exampleReceipt'
 
 /**
- * Two-column auth layout: the form on the left, a quiet product statement on the right.
+ * Two-column auth layout: the form on the left, an example receipt on the right.
  * Shared by sign in, sign up and password reset so the flow feels like one place.
  */
 export function AuthShell({
@@ -43,47 +45,14 @@ export function AuthShell({
 }
 
 function AuthAside({ variant }: { variant: 'default' | 'signup' }) {
-  const points =
-    variant === 'signup'
-      ? [
-          'Import MT4 / MT5 reports or CSV',
-          'See the dollar cost of each mistake',
-          'Track prop firm drawdown limits',
-          'Free plan, no credit card',
-        ]
-      : [
-          'Your P&L calendar and equity curve',
-          'Cost of mistakes, by habit',
-          'Prop firm rules and daily limits',
-        ]
   return (
-    <aside className="hidden lg:flex flex-col justify-between bg-ink-950 text-ink-100 px-14 py-12 relative overflow-hidden">
-      <div
-        className="absolute inset-0 pointer-events-none opacity-60"
-        style={{
-          backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 39px, rgba(255,255,255,0.05) 39px, rgba(255,255,255,0.05) 40px)',
-          maskImage: 'linear-gradient(to bottom, black, transparent 80%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 80%)',
-        }}
-        aria-hidden="true"
-      />
-      <div className="relative" />
-      <div className="relative max-w-md">
-        <p className="font-display text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] !text-white">
-          {variant === 'signup' ? 'Know what your mistakes cost before they cost you the account.' : 'Your journal is waiting where you left it.'}
+    <aside className="hidden flex-col items-center justify-center gap-10 bg-ink-950 px-12 py-12 dark:border-l dark:border-[var(--card-border)] lg:flex">
+      <div className="w-full max-w-[400px]">
+        <p className="mb-8 font-display text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] !text-white">
+          {variant === 'signup' ? 'Know what your mistakes cost before they cost you the account.' : 'Pick up your review where you left it.'}
         </p>
-        <ul className="mt-8 space-y-3">
-          {points.map((p) => (
-            <li key={p} className="flex items-center gap-3 text-[15px] !text-ink-300">
-              <CheckCircle2 className="w-4 h-4 text-brand-400 shrink-0" strokeWidth={2} />
-              {p}
-            </li>
-          ))}
-        </ul>
+        <MistakeReceipt cost={EXAMPLE_RECEIPT} period="last 30 days" example />
       </div>
-      <p className="relative text-xs !text-ink-500">
-        TradeTrackr is a journaling tool and does not provide financial advice.
-      </p>
     </aside>
   )
 }

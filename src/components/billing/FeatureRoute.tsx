@@ -2,6 +2,7 @@
 
 import React from 'react';
 import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
+import { PageHeader, PageShell } from '@/components/ui/Page';
 import { usePlan } from '@/hooks/usePlan';
 import { UpgradeCard } from './PlanGate';
 import type { Feature } from '@/lib/plans';
@@ -26,11 +27,10 @@ export function FeatureRoute({ feature, title, description, children }: FeatureR
   if (can(feature)) return <>{children}</>;
   return (
     <AuthenticatedLayout>
-      <div className="max-w-3xl mx-auto px-4 py-8 md:py-12">
-        <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">{title}</h1>
-        <p className="text-sm text-[var(--fg-muted)] mt-1 mb-8">{description}</p>
+      <PageShell>
+        <PageHeader title={title} description={description} />
         <UpgradeCard feature={feature} />
-      </div>
+      </PageShell>
     </AuthenticatedLayout>
   );
 }

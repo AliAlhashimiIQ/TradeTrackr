@@ -5,7 +5,7 @@ export default function ImportLayout({ children }: { children: React.ReactNode }
     <FeatureRoute
       feature="import"
       title="Import trades"
-      description="Upload an MT5 statement or a CSV file and get months of trades in at once."
+      description="Upload an MT4 or MT5 statement or a CSV file and get months of trades in at once."
     >
       {children}
     </FeatureRoute>

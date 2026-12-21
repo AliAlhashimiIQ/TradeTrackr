@@ -5,7 +5,7 @@ import { COMPANY_NAME, SUPPORT_EMAIL } from '@/lib/site'
 import { TRIAL_DAYS } from '@/lib/plans'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service · TradeTrackr',
+  title: 'Terms of Service | TradeTrackr',
   description: 'The terms for using TradeTrackr.',
   alternates: { canonical: '/terms' },
 }
@@ -41,7 +41,7 @@ export default function TermsPage() {
       </p>
       <p>
         New subscribers get a {TRIAL_DAYS}-day free trial. If you don&apos;t cancel before the trial ends, your subscription starts and your card is
-        charged. Subscriptions renew automatically until you cancel. You can cancel at any time from Settings → Billing; you keep the paid plan
+        charged. Subscriptions renew automatically until you cancel. You can cancel at any time from Settings, under Plan and billing; you keep the paid plan
         until the end of the current period. Refunds are covered by our <Link href="/refunds">refund policy</Link>.
       </p>
       <p>

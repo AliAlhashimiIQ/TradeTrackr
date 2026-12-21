@@ -52,8 +52,8 @@ export default function PropFirmSimulator({ accountSize = 100000, targetPercent 
 
         <div className="min-w-0">
           <dl className="mb-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-            <Figure label="You pass" value={`${result.passRate.toFixed(0)}%`} />
-            <Figure label="You hit the loss limit" value={`${result.failRate.toFixed(0)}%`} />
+            <Figure label="You pass" value={`${Math.round(result.passRate)}%`} />
+            <Figure label="You hit the loss limit" value={`${Math.min(Math.round(result.failRate), 100 - Math.round(result.passRate))}%`} />
             <Figure label="Typical time to pass" value={result.medianDays ? `${result.medianDays} days` : 'Not reached'} />
             <Figure label="Average trade" value={pnl(result.expectancy, 0)} tone={moneyTone(result.expectancy)} />
           </dl>

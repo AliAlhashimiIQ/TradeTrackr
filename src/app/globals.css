@@ -631,23 +631,23 @@
     box-shadow: 0 8px 20px -6px rgba(10, 13, 18, 0.3);
   }
 
-  /* ─── Shared marketing helpers ──────────────────── */
-  .eyebrow {
-    @apply text-xs font-semibold;
-    color: #005bb7; /* brand-700: passes 4.5:1 on the light page background */
+  /* ─── Public pages ──────────────────── */
+  /* The one entrance on the site: the example receipt prints from the top. */
+  .receipt-print {
+    animation: receipt-print 1100ms steps(14, end) 200ms both;
   }
-  .dark .eyebrow {
-    color: var(--primary);
+  @keyframes receipt-print {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
-
-  .ledger-rule {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 39px,
-      var(--hairline) 39px,
-      var(--hairline) 40px
-    );
+  @media (prefers-reduced-motion: reduce) {
+    .receipt-print {
+      animation: none;
+    }
   }
 }
 
@@ -835,7 +835,7 @@
 }
 
 /* Tables */
-:root:not(.dark) table th {
+:root:not(.dark) table thead th {
   background-color: var(--table-header-bg) !important;
   color: var(--fg-subtle) !important;
   border-color: var(--table-header-border) !important;

@@ -77,7 +77,7 @@ export default function ReplayResults({ name, replay }: { name: string; replay: 
       </StatStrip>
 
       {trades.length > 0 && (
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid items-start gap-5 min-[1400px]:grid-cols-[minmax(0,1fr)_380px]">
           <Panel title="Trades" flush action={<button type="button" onClick={download} className="text-[13px] font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">Download CSV</button>}>
             <div className="max-h-[420px] overflow-auto">
               <table className="ledger-table">
