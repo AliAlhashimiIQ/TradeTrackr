@@ -1233,3 +1233,12 @@
   border-color: transparent !important;
   box-shadow: none !important;
 }
+
+/* Legal pages: readable long-form text */
+.legal-prose h2 { margin-top: 2.5rem; margin-bottom: 0.75rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); }
+.legal-prose p, .legal-prose li { font-size: 15px; line-height: 1.75; color: var(--fg-muted); }
+.legal-prose p + p { margin-top: 0.9rem; }
+.legal-prose ul { margin-top: 0.75rem; padding-left: 1.25rem; list-style: disc; }
+.legal-prose li + li { margin-top: 0.4rem; }
+.legal-prose strong { color: var(--foreground); font-weight: 600; }
+.legal-prose a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }

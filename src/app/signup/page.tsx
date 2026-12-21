@@ -1,12 +1,14 @@
 'use client'
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { saveCheckoutIntent } from "@/components/billing/CheckoutIntent";
+import { PLANS, TRIAL_DAYS, isPaidPlanId } from "@/lib/plans";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { AuthShell, Field, PasswordInput, FormAlert, SubmitButton, Divider, GoogleButton } from "@/components/auth/AuthShell";
 
-export default function SignupPage() {
+function SignupForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -16,6 +18,14 @@ export default function SignupPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const router = useRouter();
   const { signUp, signInWithGoogle } = useAuth();
+  const searchParams = useSearchParams();
+  const chosenPlan = searchParams?.get('plan');
+  const paidPlan = isPaidPlanId(chosenPlan) ? PLANS[chosenPlan] : null;
+
+  // Remember the plan picked on the pricing page; checkout opens after sign-in.
+  useEffect(() => {
+    if (paidPlan) saveCheckoutIntent(paidPlan.id, searchParams?.get('interval'));
+  }, [paidPlan, searchParams]);
 
   // Password strength state
   const [passwordStrength, setPasswordStrength] = useState({
@@ -120,8 +130,10 @@ export default function SignupPage() {
   return (
     <AuthShell
       aside="signup"
-      title="Create your free account"
-      subtitle="Start with the free plan. No credit card needed."
+      title={paidPlan ? `Start your ${paidPlan.name} trial` : "Create your free account"}
+      subtitle={paidPlan
+        ? `Create your account, then add a card for your ${TRIAL_DAYS}-day free trial. You won't be charged if you cancel before it ends.`
+        : "Start with the free plan. No credit card needed."}
       footer={
         <>
           Already have an account?{' '}
@@ -196,5 +208,13 @@ export default function SignupPage() {
         </form>
       )}
     </AuthShell>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignupForm />
+    </Suspense>
   );
 }

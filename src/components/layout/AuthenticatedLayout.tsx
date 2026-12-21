@@ -1,5 +1,7 @@
 'use client'
 
+import { Suspense } from 'react'
+import { CheckoutIntent } from '@/components/billing/CheckoutIntent'
 import React, { ReactNode, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
@@ -89,6 +91,9 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
   return (
     <div className="flex-1 flex flex-col relative bg-[var(--background)]">
       <main id="main-content" className="flex-1 py-4 relative w-full overflow-x-auto">
+        <Suspense fallback={null}>
+          <CheckoutIntent />
+        </Suspense>
         {children}
       </main>
     </div>
