@@ -1,5 +1,6 @@
 'use client'
 
+import { PlanBadge } from '@/components/billing/PlanBadge'
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -261,6 +262,8 @@ export default function Header() {
               <ChevronRight className="w-3.5 h-3.5 text-[var(--fg-subtle)]" />
             </button>
           )}
+
+          {user && <PlanBadge />}
 
           <div>
             <p className="px-2.5 mb-1 text-[11px] font-medium text-[var(--fg-subtle)]">Account</p>

@@ -34,7 +34,7 @@ export default function AccountDetails({ initialBalance = 25000, trades }: Accou
       </h3>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-4">
         <div>
-          <div className="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Starting balance</div>
+          <div className="text-sm font-semibold text-gray-500 dark:text-gray-400">Starting balance</div>
           {editing ? (
             <div className="flex items-center gap-2 mt-1">
               <input
@@ -60,11 +60,11 @@ export default function AccountDetails({ initialBalance = 25000, trades }: Accou
           )}
         </div>
         <div>
-          <div className="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Current balance</div>
+          <div className="text-sm font-semibold text-gray-500 dark:text-gray-400">Current balance</div>
           <div className={`text-2xl font-bold mt-1 ${currentBalance >= Number(balanceInput) ? 'text-emerald-600 dark:text-green-400' : 'text-rose-600 dark:text-red-400'}`}>${currentBalance.toLocaleString()}</div>
         </div>
         <div>
-          <div className="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400 tracking-wider">Growth</div>
+          <div className="text-sm font-semibold text-gray-500 dark:text-gray-400">Growth</div>
           <div className={`text-2xl font-bold mt-1 ${growthPercent >= 0 ? 'text-emerald-600 dark:text-green-400' : 'text-rose-600 dark:text-red-400'}`}>{growthPercent >= 0 ? '+' : ''}{growthPercent.toFixed(2)}%</div>
         </div>
       </div>
@@ -75,7 +75,7 @@ export default function AccountDetails({ initialBalance = 25000, trades }: Accou
             <div key={idx} style={{ height: `${40 + (bal-Number(balanceInput))/Number(balanceInput)*60}px` }} className="w-2.5 rounded bg-indigo-500/70 dark:bg-blue-400/70 transition-all shrink-0 hover:bg-indigo-600 dark:hover:bg-blue-400" title={`$${bal.toLocaleString()}`}></div>
           ))}
         </div>
-        <div className="flex justify-between text-[11px] text-gray-400 dark:text-gray-500 mt-2 font-bold uppercase">
+        <div className="flex justify-between text-[12px] text-gray-400 dark:text-gray-500 mt-2 font-medium">
           <span>Start</span>
           <span>Now</span>
         </div>

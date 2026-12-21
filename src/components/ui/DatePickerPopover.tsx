@@ -209,7 +209,7 @@ export default function DatePickerPopover({ selectedDate, onChange }: DatePicker
             {/* Day Names Header */}
             <div className="grid grid-cols-7 gap-1 text-center mb-2">
               {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-                <span key={day} className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase font-mono">
+                <span key={day} className="text-[12px] font-medium text-slate-400 dark:text-slate-500 font-mono">
                   {day}
                 </span>
               ))}

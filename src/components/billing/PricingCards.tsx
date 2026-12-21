@@ -46,6 +46,8 @@ export function IntervalToggle({ value, onChange }: { value: BillingInterval; on
 
 export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps) {
   const [interval, setInterval] = useState<BillingInterval>('monthly');
+  // Inside the app the cards sit in a narrow panel, so each plan becomes one row.
+  const rows = mode === 'app';
   const [busy, setBusy] = useState<PlanId | null>(null);
 
   const choose = async (plan: PlanId) => {
@@ -60,7 +62,7 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
       <div className="flex justify-center mb-8">
         <IntervalToggle value={interval} onChange={setInterval} />
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+      <div className={rows ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch'}>
         {ORDER.map(id => {
           const p = PLANS[id];
           const featured = id === 'prop';
@@ -109,7 +111,7 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
           return (
             <div
               key={id}
-              className={`relative flex flex-col rounded-xl border bg-[var(--card-bg)] p-6 ${
+              className={`relative rounded-xl border bg-[var(--card-bg)] ${rows ? 'p-5 grid gap-4 md:grid-cols-[200px_1fr_auto] md:gap-8 md:items-center' : 'flex flex-col p-6'} ${
                 featured ? 'border-brand-600 dark:border-brand-500 ring-1 ring-brand-600/20' : 'border-[var(--card-border)]'
               }`}
             >
@@ -118,17 +120,18 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
                   For prop firm accounts
                 </span>
               )}
+              <div>
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="text-[15px] font-semibold text-[var(--foreground)]">{p.name}</h3>
                 {isCurrent && <span className="text-[12px] font-medium text-gain-700 dark:text-gain-400">Current plan</span>}
               </div>
               <p className="mt-0.5 text-[13px] text-[var(--fg-muted)]">{p.tagline}</p>
 
-              <div className="mt-6 flex items-baseline gap-1.5">
+              <div className={`${rows ? 'mt-3' : 'mt-6'} flex items-baseline gap-1.5`}>
                 <span className="text-4xl font-semibold tabular-nums tracking-tight text-[var(--foreground)]">{formatPrice(price)}</span>
                 <span className="text-[13px] text-[var(--fg-muted)]">/ month</span>
               </div>
-              <p className="mt-1 h-5 text-[12px] text-[var(--fg-muted)]">
+              <p className={`mt-1 text-[12px] text-[var(--fg-muted)] ${rows ? '' : 'h-5'}`}>
                 {id === 'free'
                   ? 'Free forever'
                   : interval === 'yearly'
@@ -136,7 +139,8 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
                   : `Billed monthly · ${formatPrice(p.yearly)} if paid yearly`}
               </p>
 
-              <ul className="mt-6 mb-8 space-y-2.5 text-[14px] text-[var(--fg-muted)] flex-1">
+              </div>
+              <ul className={rows ? 'space-y-1.5 text-[13px] text-[var(--fg-muted)]' : 'mt-6 mb-8 space-y-2.5 text-[14px] text-[var(--fg-muted)] flex-1'}>
                 {p.highlights.map(h => (
                   <li key={h} className="flex items-start gap-2.5">
                     <Check className="w-4 h-4 mt-0.5 shrink-0 text-brand-600 dark:text-brand-400" strokeWidth={2} aria-hidden="true" />
@@ -144,7 +148,7 @@ export function PricingCards({ mode, currentPlan, onManage }: PricingCardsProps)
                   </li>
                 ))}
               </ul>
-              {action}
+              {rows ? <div className="md:w-48">{action}</div> : action}
             </div>
           );
         })}

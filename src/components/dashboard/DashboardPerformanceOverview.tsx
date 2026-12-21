@@ -74,7 +74,7 @@ const DashboardPerformanceOverview: React.FC<DashboardPerformanceOverviewProps> 
       
       {/* Chart Type Selector */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center px-5 pt-5 mb-5 gap-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Equity curve</h3>
+        <h3 className="text-sm font-semibold text-slate-300">Equity curve</h3>
         
         <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-1 space-x-1">
           <button 
@@ -147,7 +147,7 @@ const DashboardPerformanceOverview: React.FC<DashboardPerformanceOverviewProps> 
             key={index}
             className="rounded-xl border border-slate-800 bg-slate-900/60 p-4"
           >
-            <div className="text-xs uppercase tracking-wider text-slate-400 mb-1.5">{metric.label}</div>
+            <div className="text-xs text-slate-400 mb-1.5">{metric.label}</div>
             <div className={`text-xl font-bold ${metric.color}`}>{metric.value}</div>
           </div>
         ))}

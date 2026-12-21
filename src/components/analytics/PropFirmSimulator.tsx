@@ -119,7 +119,7 @@ export default function PropFirmSimulator({
           <Sliders className="w-5 h-5 text-indigo-500 dark:text-indigo-400" />
           <h2 className="text-gray-900 dark:text-white font-bold text-base">Interactive challenge projection simulator</h2>
         </div>
-        <div className="text-[11px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold px-2 py-0.5 rounded border border-indigo-500/25 uppercase tracking-wide">
+        <div className="text-[12px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-medium px-2 py-0.5 rounded border border-indigo-500/25">
           Phase 1 Gating
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function PropFirmSimulator({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sliders Control Panel */}
         <div className="space-y-4 lg:col-span-1 bg-gray-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/[0.04] p-4 rounded-xl">
-          <h3 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+          <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
             <span>Trading parameters</span>
           </h3>
 
@@ -204,7 +204,7 @@ export default function PropFirmSimulator({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {/* Projected Days */}
             <div className="bg-gray-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/[0.05] p-3 rounded-xl">
-              <span className="text-[11px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
+              <span className="text-[12px] text-gray-500 font-medium block mb-1">
                 Projected Days to Pass
               </span>
               <div className="flex items-baseline gap-1">
@@ -219,7 +219,7 @@ export default function PropFirmSimulator({
 
             {/* Expected Value */}
             <div className="bg-gray-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/[0.05] p-3 rounded-xl">
-              <span className="text-[11px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
+              <span className="text-[12px] text-gray-500 font-medium block mb-1">
                 Expected Value (EV)
               </span>
               <span className={`text-2xl font-black ${stats.expectedValue >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-red-400'}`}>
@@ -232,7 +232,7 @@ export default function PropFirmSimulator({
 
             {/* Ruin Probability */}
             <div className="bg-gray-50 dark:bg-white/[0.03] border border-black/5 dark:border-white/[0.05] p-3 rounded-xl col-span-2 sm:col-span-1">
-              <span className="text-[11px] text-gray-500 font-bold uppercase tracking-wider block mb-1">
+              <span className="text-[12px] text-gray-500 font-medium block mb-1">
                 Drawdown breach risk
               </span>
               <div className="flex items-center gap-1.5">
@@ -289,7 +289,7 @@ export default function PropFirmSimulator({
             </ResponsiveContainer>
             
             {/* Legend Labels Overlaid */}
-            <div className="absolute top-3 left-4 flex gap-4 text-[11px] font-bold tracking-wider uppercase">
+            <div className="absolute top-3 left-4 flex gap-4 text-[12px] font-medium">
               <span className="text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full inline-block" /> Projected growth
               </span>

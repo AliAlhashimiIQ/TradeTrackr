@@ -600,7 +600,7 @@ export default function AccountsPage() {
                 <thead className="border-b border-white/[0.06] bg-white/[0.01]">
                   <tr>
                     {['Name', 'Number', 'Server', 'Type', 'Platform', 'Balance', 'Connection', 'Last Sync', 'Actions'].map((h) => (
-                      <th key={h} className="p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
+                      <th key={h} className="p-4 text-xs font-semibold text-gray-500">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -642,7 +642,7 @@ export default function AccountsPage() {
                         
                         {/* Type Badge */}
                         <td className="p-4">
-                          <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase ${
+                          <span className={`px-2 py-0.5 rounded-full text-[12px] font-medium border ${
                             acc.type === 'LIVE'
                               ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                               : 'bg-blue-500/10 text-blue-400 border-blue-500/20'

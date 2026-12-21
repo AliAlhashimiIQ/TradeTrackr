@@ -483,7 +483,7 @@ export default function ImportPage() {
                               />
                             </th>
                             {['Symbol', 'Type', 'Entry', 'Exit', 'Lots', 'P&L'].map((h) => (
-                              <th key={h} className="p-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">{h}</th>
+                              <th key={h} className="p-3 text-left text-xs font-medium text-gray-500">{h}</th>
                             ))}
                           </tr>
                         </thead>
@@ -640,7 +640,7 @@ export default function ImportPage() {
                 <thead className="border-b border-white/[0.06]">
                   <tr>
                     {['File', 'Source', 'Imported', 'Skipped', 'Date', ''].map((h) => (
-                      <th key={h} className="p-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">{h}</th>
+                      <th key={h} className="p-4 text-left text-xs font-medium text-gray-500">{h}</th>
                     ))}
                   </tr>
                 </thead>

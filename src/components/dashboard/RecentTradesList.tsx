@@ -82,7 +82,7 @@ export default function RecentTradesList({ trades, isLoading }: RecentTradesList
         </h3>
         <Link 
           href="/trades" 
-          className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 uppercase tracking-wider transition-colors"
+          className="text-[12px] font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition-colors"
         >
           View All
         </Link>
@@ -92,13 +92,13 @@ export default function RecentTradesList({ trades, isLoading }: RecentTradesList
         <table className="min-w-full divide-y divide-slate-100 dark:divide-white/[0.03]">
           <thead className="bg-slate-50 dark:bg-[var(--surface-1)]">
             <tr>
-              <th className="px-5 py-3 text-left text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Date/Time</th>
-              <th className="px-5 py-3 text-left text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Symbol</th>
-              <th className="px-5 py-3 text-left text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Side</th>
-              <th className="px-5 py-3 text-right text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Entry</th>
-              <th className="px-5 py-3 text-right text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Exit</th>
-              <th className="px-5 py-3 text-right text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">P/L</th>
-              <th className="px-5 py-3 text-center text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Details</th>
+              <th className="px-5 py-3 text-left text-[12px] font-medium text-gray-400 dark:text-gray-500">Date/Time</th>
+              <th className="px-5 py-3 text-left text-[12px] font-medium text-gray-400 dark:text-gray-500">Symbol</th>
+              <th className="px-5 py-3 text-left text-[12px] font-medium text-gray-400 dark:text-gray-500">Side</th>
+              <th className="px-5 py-3 text-right text-[12px] font-medium text-gray-400 dark:text-gray-500">Entry</th>
+              <th className="px-5 py-3 text-right text-[12px] font-medium text-gray-400 dark:text-gray-500">Exit</th>
+              <th className="px-5 py-3 text-right text-[12px] font-medium text-gray-400 dark:text-gray-500">P/L</th>
+              <th className="px-5 py-3 text-center text-[12px] font-medium text-gray-400 dark:text-gray-500">Details</th>
             </tr>
           </thead>
           <tbody className="bg-white dark:bg-transparent divide-y divide-slate-50 dark:divide-white/[0.02]">
@@ -142,7 +142,7 @@ export default function RecentTradesList({ trades, isLoading }: RecentTradesList
                   {/* Side */}
                   <td className="px-5 py-3 whitespace-nowrap">
                     <span 
-                      className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md inline-flex items-center"
+                      className="text-[12px] font-medium px-2 py-0.5 rounded-md inline-flex items-center"
                       style={isLong
                         ? { background: 'rgba(16,185,129,0.08)', color: '#15b472', border: '1px solid rgba(16,185,129,0.15)' }
                         : { background: 'rgba(239,68,68,0.08)', color: '#eb4750', border: '1px solid rgba(239,68,68,0.15)' }

@@ -1,5 +1,6 @@
 'use client'
 
+import { GettingStarted } from '@/components/dashboard/GettingStarted'
 import { usePlan } from '@/hooks/usePlan'
 import React, { useEffect, useMemo, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -427,6 +428,8 @@ export default function Dashboard() {
           </div>
         ) : (
           <>
+            <GettingStarted trades={allTimeTrades} hasPropRules={Boolean(challengeStatus)} />
+
             {/* ─── KPI ledger strip ─── */}
             <ErrorBoundary>
               <section aria-label="Key metrics" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 rounded-xl border border-[var(--card-border)] bg-[var(--surface-1)] overflow-hidden">

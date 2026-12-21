@@ -205,7 +205,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
         {/* Profit Progress */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Profit progress</span>
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Profit progress</span>
             <div className="flex items-baseline gap-1">
               <span className={`text-sm font-bold ${isWinning ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-red-400'}`}>
                 {fmt(pnl)}
@@ -232,7 +232,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
         {consistencyStats && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Consistency gauge</span>
+              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Consistency gauge</span>
               <div className="flex items-baseline gap-1 text-xs">
                 <span className={`font-bold ${
                   consistencyStats.isBreached 
@@ -291,7 +291,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
         <div className="grid grid-cols-2 gap-4">
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Daily DD</span>
+              <span className="text-[12px] font-semibold text-gray-500 dark:text-gray-400">Daily DD</span>
               <span className={`text-[11px] font-bold ${dailyDanger ? 'text-red-500' : 'text-gray-700 dark:text-gray-300'}`}>
                 {fmt(Math.abs(todayPnL < 0 ? todayPnL : 0))} / {fmt(maxDailyLossAmount)}
               </span>
@@ -310,7 +310,7 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total DD</span>
+              <span className="text-[12px] font-semibold text-gray-500 dark:text-gray-400">Total DD</span>
               <span className={`text-[11px] font-bold ${totalDanger ? 'text-red-500' : 'text-gray-700 dark:text-gray-300'}`}>
                 {fmt(Math.abs(pnl < 0 ? pnl : 0))} / {fmt(maxTotalLossAmount)}
               </span>
@@ -331,14 +331,14 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
         {/* Quick Numbers */}
         <div className="grid grid-cols-2 gap-4">
           <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-3 border border-black/5 dark:border-white/[0.05]">
-            <p className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Today's P&L</p>
+            <p className="text-[12px] font-medium text-gray-500 dark:text-gray-400 mb-1">Today's P&L</p>
             <p className={`text-lg font-black ${todayPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-red-400'}`}>
               {todayPnL >= 0 ? '+' : ''}{fmt(todayPnL)}
             </p>
           </div>
 
           <div className="bg-gray-50 dark:bg-white/[0.03] rounded-xl p-3 border border-black/5 dark:border-white/[0.05]">
-            <p className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+            <p className="text-[12px] font-medium text-gray-500 dark:text-gray-400 mb-1">
               {daysRemaining !== null ? 'Days Left' : 'Day'}
             </p>
             <p className={`text-lg font-black ${
@@ -378,24 +378,24 @@ export default function ChallengeDashboardWidget({ status, trades = [] }: Props)
       <div className="px-5 py-4 border-t border-black/10 dark:border-white/[0.05] flex items-center justify-between bg-gray-50 dark:bg-black/20">
         <div className="flex items-center gap-2">
           {tier.trailingDrawdown && (
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold uppercase tracking-wider">
+            <span className="text-[12px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-medium">
               Trailing DD
             </span>
           )}
           {tier.consistencyRule && (
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/10 text-indigo-600 dark:text-blue-400 border border-blue-500/20 font-bold uppercase tracking-wider">
+            <span className="text-[12px] px-2 py-0.5 rounded-full bg-blue-500/10 text-indigo-600 dark:text-blue-400 border border-blue-500/20 font-medium">
               Consistency rule
             </span>
           )}
           {tier.newsRestrictionMinutes > 0 && (
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-bold uppercase tracking-wider">
+            <span className="text-[12px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-medium">
               News ±{tier.newsRestrictionMinutes}m
             </span>
           )}
         </div>
         <Link
           href="/analytics?tab=propfirm"
-          className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors font-bold uppercase"
+          className="text-[12px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors font-medium"
         >
           Full Report →
         </Link>

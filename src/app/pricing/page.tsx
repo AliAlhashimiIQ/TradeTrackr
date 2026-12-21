@@ -74,7 +74,7 @@ export default function PricingPage() {
 
         <section className="max-w-4xl mx-auto px-5 sm:px-8 pb-20" aria-labelledby="compare">
           <h2 id="compare" className="text-2xl font-semibold tracking-tight mb-6">Compare plans</h2>
-          <div className="overflow-x-auto rounded-xl border border-[var(--card-border)]">
+          <div className="overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)]">
             <table className="w-full text-[14px]">
               <thead className="bg-[var(--surface-2)] text-left">
                 <tr>
@@ -87,7 +87,7 @@ export default function PricingPage() {
               <tbody className="divide-y divide-[var(--card-border)]">
                 {ROWS.map(r => (
                   <tr key={r.label}>
-                    <th scope="row" className="px-4 py-3 text-left font-normal text-[var(--foreground)]">{r.label}</th>
+                    <th scope="row" className="px-4 py-3 text-left font-normal text-[var(--foreground)] bg-[var(--card-bg)]">{r.label}</th>
                     <td className="px-4 py-3 text-center"><Cell value={r.free} /></td>
                     <td className="px-4 py-3 text-center"><Cell value={r.pro} /></td>
                     <td className="px-4 py-3 text-center"><Cell value={r.prop} /></td>

@@ -431,14 +431,14 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Count</div>
+              <div className="text-[12px] font-medium text-slate-400 dark:text-gray-500">Count</div>
               <div className="text-base font-bold text-slate-900 dark:text-white">{longData.trades}</div>
               <div className="text-xs text-slate-500 dark:text-gray-400">
                 {((longData.trades / totalTrades) * 100).toFixed(0)}% of total
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win rate</div>
+              <div className="text-[12px] font-medium text-slate-400 dark:text-gray-500">Win rate</div>
               <div className="text-base font-bold text-slate-900 dark:text-white flex items-center">
                 {formatPercent(longData.winRate)}
                 {betterWinRate === 'Long' && (
@@ -452,7 +452,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">P&L</div>
+              <div className="text-[12px] font-medium text-slate-400 dark:text-gray-500">P&L</div>
               <div className={`text-base font-bold ${longData.pnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                 {formatCurrency(longData.pnL)}
               </div>
@@ -477,14 +477,14 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Count</div>
+              <div className="text-[12px] font-medium text-slate-400 dark:text-gray-500">Count</div>
               <div className="text-base font-bold text-slate-900 dark:text-white">{shortData.trades}</div>
               <div className="text-[11px] text-slate-400 dark:text-gray-500">
                 {((shortData.trades / totalTrades) * 100).toFixed(0)}% of total
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">Win rate</div>
+              <div className="text-[12px] font-medium text-slate-400 dark:text-gray-500">Win rate</div>
               <div className="text-base font-bold text-slate-900 dark:text-white flex items-center">
                 {formatPercent(shortData.winRate)}
                 {betterWinRate === 'Short' && (
@@ -498,7 +498,7 @@ const TradeTypePerformance: React.FC<TradeTypePerformanceProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-bold text-slate-400 dark:text-gray-500 uppercase tracking-wider">P&L</div>
+              <div className="text-[12px] font-medium text-slate-400 dark:text-gray-500">P&L</div>
               <div className={`text-base font-bold ${shortData.pnL >= 0 ? 'text-emerald-600 dark:text-green-400' : 'text-rose-600 dark:text-red-400'}`}>
                 {formatCurrency(shortData.pnL)}
               </div>
