@@ -9,7 +9,8 @@ interface PlanState {
   plan: PlanId;
   status: string | null;
   hasBillingAccount: boolean;
-  tradesThisMonth: number;
+  /** null when the count could not be read: show no allowance rather than a wrong one. */
+  tradesThisMonth: number | null;
 }
 
 async function fetchPlan(userId: string): Promise<PlanState> {
@@ -17,7 +18,7 @@ async function fetchPlan(userId: string): Promise<PlanState> {
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
 
-  const [{ data: profile }, { count }] = await Promise.all([
+  const [{ data: profile, error: profileError }, { count, error: countError }] = await Promise.all([
     supabase
       .from('profiles')
       .select('subscription_tier, subscription_status, stripe_customer_id')
@@ -30,11 +31,14 @@ async function fetchPlan(userId: string): Promise<PlanState> {
       .gte('created_at', monthStart.toISOString()),
   ]);
 
+  // Throw so SWR keeps the last good value and retries, instead of showing a paying user as Free.
+  if (profileError) throw profileError;
+
   return {
     plan: resolvePlan(profile?.subscription_tier, profile?.subscription_status),
     status: profile?.subscription_status ?? null,
     hasBillingAccount: Boolean(profile?.stripe_customer_id),
-    tradesThisMonth: count ?? 0,
+    tradesThisMonth: countError ? null : count ?? 0,
   };
 }
 
@@ -50,6 +54,7 @@ export function usePlan() {
   const plan: PlanId = data?.plan ?? 'free';
   const def = PLANS[plan];
   const tradeLimit = def.tradesPerMonth;
+  const used = data?.tradesThisMonth ?? null;
 
   return {
     plan,
@@ -58,9 +63,9 @@ export function usePlan() {
     isTrialing: data?.status === 'trialing',
     isPastDue: data?.status === 'past_due',
     hasBillingAccount: data?.hasBillingAccount ?? false,
-    tradesThisMonth: data?.tradesThisMonth ?? 0,
+    tradesThisMonth: used ?? 0,
     tradeLimit,
-    tradesLeft: tradeLimit === null ? null : Math.max(0, tradeLimit - (data?.tradesThisMonth ?? 0)),
+    tradesLeft: tradeLimit === null || used === null ? null : Math.max(0, tradeLimit - used),
     can: (feature: Feature) => hasFeature(plan, feature),
     isLoading: Boolean(user?.id) && isLoading && !data,
     error,

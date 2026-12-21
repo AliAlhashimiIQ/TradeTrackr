@@ -1246,3 +1246,12 @@
 .legal-prose strong { color: var(--foreground); font-weight: 600; }
 .legal-prose a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
 .legal-prose ul + p { margin-top: 0.9rem; }
+
+/* Phones: iOS Safari zooms the page when a field under 16px gets focus. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

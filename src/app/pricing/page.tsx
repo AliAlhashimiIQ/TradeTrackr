@@ -75,22 +75,22 @@ export default function PricingPage() {
         <section className="max-w-4xl mx-auto px-5 sm:px-8 pb-20" aria-labelledby="compare">
           <h2 id="compare" className="text-2xl font-semibold tracking-tight mb-6">Compare plans</h2>
           <div className="overflow-x-auto rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)]">
-            <table className="w-full text-[14px]">
+            <table className="w-full text-[13px] sm:text-[14px]">
               <thead className="bg-[var(--surface-2)] text-left">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium text-[var(--fg-muted)]">Feature</th>
-                  <th scope="col" className="px-4 py-3 font-semibold w-24 text-center">Free</th>
-                  <th scope="col" className="px-4 py-3 font-semibold w-24 text-center">Pro</th>
-                  <th scope="col" className="px-4 py-3 font-semibold w-24 text-center">Prop</th>
+                  <th scope="col" className="px-3 sm:px-4 py-3 font-medium text-[var(--fg-muted)]">Feature</th>
+                  <th scope="col" className="px-1 sm:px-4 py-3 font-semibold w-[68px] sm:w-24 text-center">Free</th>
+                  <th scope="col" className="px-1 sm:px-4 py-3 font-semibold w-[68px] sm:w-24 text-center">Pro</th>
+                  <th scope="col" className="px-1 sm:px-4 py-3 font-semibold w-[68px] sm:w-24 text-center">Prop</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--card-border)]">
                 {ROWS.map(r => (
                   <tr key={r.label}>
-                    <th scope="row" className="px-4 py-3 text-left font-normal text-[var(--foreground)] bg-[var(--card-bg)]">{r.label}</th>
-                    <td className="px-4 py-3 text-center"><Cell value={r.free} /></td>
-                    <td className="px-4 py-3 text-center"><Cell value={r.pro} /></td>
-                    <td className="px-4 py-3 text-center"><Cell value={r.prop} /></td>
+                    <th scope="row" className="px-3 sm:px-4 py-3 text-left font-normal text-[var(--foreground)] bg-[var(--card-bg)]">{r.label}</th>
+                    <td className="px-1 sm:px-4 py-3 text-center"><Cell value={r.free} /></td>
+                    <td className="px-1 sm:px-4 py-3 text-center"><Cell value={r.pro} /></td>
+                    <td className="px-1 sm:px-4 py-3 text-center"><Cell value={r.prop} /></td>
                   </tr>
                 ))}
               </tbody>

@@ -1704,9 +1704,9 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                 >
 
                   {/* Card Header: Symbol, Type, P&L */}
-                  <div className="flex items-center justify-between mb-3 relative z-10">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-[var(--foreground)]">{trade.symbol}</span>
+                  <div className="flex items-center justify-between gap-2 mb-3 relative z-10">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm font-semibold text-[var(--foreground)] shrink-0">{trade.symbol}</span>
                       {(() => {
                         const sideColors = getPLColorClasses(isLong ? 1 : -1, colorblindMode);
                         return (
@@ -1723,7 +1723,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         );
                       })()}
                       {trade.account_id && accountsMap.has(trade.account_id) && (
-                        <span className="text-[12px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-semibold">
+                        <span className="text-[12px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 font-medium truncate min-w-0" title={accountsMap.get(trade.account_id)}>
                           {accountsMap.get(trade.account_id)}
                         </span>
                       )}
@@ -1732,7 +1732,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       const pnlColors = getPLColorClasses(pnlValue, colorblindMode);
                       return (
                         <span
-                          className="text-sm font-bold tabular-nums px-2.5 py-0.5 rounded-lg"
+                          className="text-sm font-bold tabular-nums px-2.5 py-0.5 rounded-lg shrink-0"
                           style={{
                             color: pnlColors.hexColor,
                             background: pnlColors.hexBg,
@@ -1745,32 +1745,32 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                   </div>
 
                   {/* Details Grid: Date, Price, Lots, Pips */}
-                  <div className="grid grid-cols-2 gap-y-2 gap-x-4 text-xs mb-3 border-y border-white/[0.04] py-2 relative z-10">
-                    <div className="flex justify-between">
-                      <span className="text-gray-400">Date</span>
-                      <span className="text-gray-300 font-medium">
+                  <dl className="grid grid-cols-2 gap-y-3 gap-x-4 text-xs mb-3 border-y border-[var(--card-border)] py-3 relative z-10">
+                    <div className="min-w-0">
+                      <dt className="text-[var(--fg-subtle)]">Date</dt>
+                      <dd className="mt-0.5 text-[13px] text-[var(--foreground)] font-medium">
                         {new Date(trade.entry_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                      </span>
+                      </dd>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-400">Lots / Qty</span>
-                      <span className="text-gray-300 font-medium">
+                    <div className="min-w-0">
+                      <dt className="text-[var(--fg-subtle)]">Lots / Qty</dt>
+                      <dd className="mt-0.5 text-[13px] text-[var(--foreground)] font-medium tabular-nums">
                         {trade.lots !== undefined && trade.lots !== null ? formatLots(trade.lots) : trade.quantity}
-                      </span>
+                      </dd>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-400">Execution</span>
-                      <span className="text-gray-300">
+                    <div className="min-w-0">
+                      <dt className="text-[var(--fg-subtle)]">Entry → exit</dt>
+                      <dd className="mt-0.5 text-[13px] text-[var(--foreground)] tabular-nums break-words">
                         {trade.entry_price?.toFixed(isForexPair(trade.symbol) ? 5 : 2)} → {trade.exit_price?.toFixed(isForexPair(trade.symbol) ? 5 : 2)}
-                      </span>
+                      </dd>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-400">Pips / Duration</span>
-                      <span className="text-gray-300">
-                        {trade.pips !== undefined && trade.pips !== null ? `${formatPips(trade.pips)} pips (${durationStr})` : durationStr}
-                      </span>
+                    <div className="min-w-0">
+                      <dt className="text-[var(--fg-subtle)]">{trade.pips !== undefined && trade.pips !== null ? 'Pips · duration' : 'Duration'}</dt>
+                      <dd className="mt-0.5 text-[13px] text-[var(--foreground)] tabular-nums">
+                        {trade.pips !== undefined && trade.pips !== null ? `${formatPips(trade.pips)} · ${durationStr}` : durationStr}
+                      </dd>
                     </div>
-                  </div>
+                  </dl>
 
                   {/* Badges: Tags, Mindset, Mistakes */}
                   <div className="flex flex-wrap items-center gap-1.5 mb-3 relative z-10">

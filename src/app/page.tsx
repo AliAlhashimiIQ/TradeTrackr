@@ -474,19 +474,19 @@ function SpreadsheetComparison() {
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-[var(--card-border)]">
-              <th scope="col" className="px-5 py-4 text-sm font-medium text-[var(--fg-subtle)]"><span className="sr-only">Feature</span></th>
-              <th scope="col" className="px-4 py-4 text-sm font-medium text-[var(--fg-subtle)] text-center w-[28%]">Spreadsheet</th>
-              <th scope="col" className="px-4 py-4 text-sm font-semibold text-[var(--foreground)] text-center w-[24%]">
-                <span className="inline-flex items-center gap-1.5"><Logo size={16} /> TradeTrackr</span>
+              <th scope="col" className="px-4 sm:px-5 py-4 text-sm font-medium text-[var(--fg-subtle)]"><span className="sr-only">Feature</span></th>
+              <th scope="col" className="px-2 sm:px-4 py-4 text-[13px] sm:text-sm font-medium text-[var(--fg-subtle)] text-center w-[26%] sm:w-[28%]">Spreadsheet</th>
+              <th scope="col" className="px-2 sm:px-4 py-4 text-[13px] sm:text-sm font-semibold text-[var(--foreground)] text-center w-[28%] sm:w-[24%]">
+                <span className="inline-flex items-center gap-1.5"><span className="hidden sm:inline-flex"><Logo size={16} /></span> TradeTrackr</span>
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--card-border)]">
             {rows.map((r) => (
               <tr key={r.label}>
-                <th scope="row" className="px-5 py-4 text-[15px] font-normal text-[var(--foreground)]">{r.label}</th>
-                <td className="px-4 py-4 text-center">{cell(r.sheet)}</td>
-                <td className="px-4 py-4 text-center bg-brand-500/[0.04]">{cell(r.tt)}</td>
+                <th scope="row" className="px-4 sm:px-5 py-4 text-[14px] sm:text-[15px] font-normal text-[var(--foreground)]">{r.label}</th>
+                <td className="px-2 sm:px-4 py-4 text-center">{cell(r.sheet)}</td>
+                <td className="px-2 sm:px-4 py-4 text-center bg-brand-500/[0.04]">{cell(r.tt)}</td>
               </tr>
             ))}
           </tbody>

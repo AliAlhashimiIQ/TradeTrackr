@@ -24,6 +24,11 @@ function SettingsContent() {
   const [activeSection, setActiveSection] = useState<'general' | 'notifications' | 'data' | 'danger' | 'account' | 'billing'>(
     (searchParams?.get('tab') as any) || 'general'
   );
+  // On phones the section list scrolls sideways: keep the open section in view.
+  useEffect(() => {
+    const active = document.querySelector<HTMLElement>('#settings-nav [data-active="true"]');
+    active?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeSection]);
   const [isSaving, setIsSaving] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -319,10 +324,16 @@ function SettingsContent() {
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar */}
           <div className="w-full md:w-56 flex-shrink-0">
-            <nav className="space-y-1">
+            <nav
+              id="settings-nav"
+              aria-label="Settings sections"
+              className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
               {sections.map((section) => (
                 <button
                   key={section.id}
+                  data-active={activeSection === section.id}
+                  aria-current={activeSection === section.id ? 'page' : undefined}
                   onClick={() => {
                     if (section.id === 'profile') {
                       router.push('/profile');
@@ -330,7 +341,7 @@ function SettingsContent() {
                       setActiveSection(section.id);
                     }
                   }}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
+                  className={`shrink-0 md:w-full flex items-center gap-2 md:gap-3 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
                     activeSection === section.id
                       ? 'bg-[var(--surface-3)] text-[var(--foreground)]'
                       : 'text-[var(--fg-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-3)]'
