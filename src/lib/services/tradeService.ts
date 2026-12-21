@@ -1,7 +1,6 @@
 import { supabase } from '../supabaseClient';
 import { Trade, TradeMetrics, OpenPosition, ChartData, TradeNote, TradingAccount } from '../types';
 import { sanitizeTradeInput } from '../sanitize';
-import { withCache, cache, TTL } from '../cache';
 import { chunk, fetchAllRows } from '../fetchAllRows';
 import { tradeKey } from '../tradeKey';
 
@@ -131,154 +130,44 @@ export async function getAllTrades(userId?: string, options?: GetAllTradesOption
   return attachTagsToTrades(trades);
 }
 
-export interface PagedTradesResult {
-  trades: Trade[];
-  total: number;
+/**
+ * The database row for a trade. Emptied fields are written as null: an undefined value is
+ * dropped from the request, which would leave the old stop, mood or note in place.
+ */
+function toTradeRow(trade: Trade): Record<string, unknown> {
+  return {
+    id: trade.id,
+    user_id: trade.user_id,
+    account_id: trade.account_id || null,
+    symbol: trade.symbol,
+    type: trade.type,
+    entry_price: trade.entry_price,
+    exit_price: trade.exit_price,
+    entry_time: trade.entry_time,
+    exit_time: trade.exit_time,
+    quantity: trade.quantity,
+    profit_loss: trade.profit_loss,
+    screenshot_url: trade.screenshot_url || null,
+    notes: trade.notes || null,
+    emotional_state: trade.emotional_state || null,
+    mistakes: trade.mistakes || [],
+    lots: trade.lots ?? null,
+    pips: trade.pips ?? null,
+    stop_loss: trade.stop_loss ?? null,
+    take_profit: trade.take_profit ?? null,
+    commission: trade.commission ?? 0,
+    swap: trade.swap ?? 0,
+    strategy: trade.strategy || null,
+    risk: trade.risk ?? null,
+    r_multiple: trade.r_multiple ?? null,
+  };
 }
 
-export interface PagedTradesOptions {
-  userId: string;
-  page?: number;        // 1-indexed
-  pageSize?: number;    // default 25
-  search?: string;
-  symbol?: string | null;
-  type?: 'All' | 'Long' | 'Short';
-  dateFilter?: 'All' | '7d' | '30d' | '90d' | '1y';
-  startDate?: string;   // YYYY-MM-DD custom range start (inclusive)
-  endDate?: string;     // YYYY-MM-DD custom range end (inclusive)
-  sortField?: string;
-  sortDirection?: 'asc' | 'desc';
-  accountId?: string | null;
-  accountIds?: string[];
-}
-
-export async function getPagedTrades(opts: PagedTradesOptions): Promise<PagedTradesResult> {
-  const cacheKey = `pagedTrades:${JSON.stringify(opts)}`;
-  return withCache(cacheKey, () => _getPagedTrades(opts), TTL.SHORT);
-}
-
-async function _getPagedTrades(opts: PagedTradesOptions): Promise<PagedTradesResult> {
-  const {
-    userId,
-    page = 1,
-    pageSize = 25,
-    search,
-    symbol,
-    type,
-    dateFilter,
-    startDate,
-    endDate,
-    sortField = 'entry_time',
-    sortDirection = 'desc',
-    accountId,
-    accountIds,
-  } = opts;
-
-  try {
-    let query = supabase
-      .from('trades')
-      .select('*', { count: 'exact' })
-      .eq('user_id', userId)
-      .order(sortField, { ascending: sortDirection === 'asc' });
-
-    if (accountIds && accountIds.length > 0) {
-      query = query.in('account_id', accountIds);
-    } else if (accountId) {
-      query = query.eq('account_id', accountId);
-    }
-    if (symbol) query = query.eq('symbol', symbol);
-    if (type && type !== 'All') query = query.eq('type', type);
-
-    if (startDate) {
-      query = query.gte('entry_time', startDate + 'T00:00:00.000Z');
-    } else if (dateFilter && dateFilter !== 'All') {
-      const days = { '7d': 7, '30d': 30, '90d': 90, '1y': 365 }[dateFilter];
-      const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
-      query = query.gte('entry_time', cutoff);
-    }
-    if (endDate) {
-      query = query.lte('entry_time', endDate + 'T23:59:59.999Z');
-    }
-
-    if (search) {
-      query = query.or(`symbol.ilike.%${search}%,notes.ilike.%${search}%`);
-    }
-
-    const from = (page - 1) * pageSize;
-    const to = from + pageSize - 1;
-    query = query.range(from, to);
-
-    const { data, error, count } = await query;
+/** Same change on many trades at once, e.g. a setup for everything selected. */
+export async function updateTradesBulk(tradeIds: string[], changes: { strategy: string | null }): Promise<void> {
+  for (const ids of chunk(tradeIds)) {
+    const { error } = await supabase.from('trades').update(changes).in('id', ids);
     if (error) throw error;
-
-    const trades = (data as Trade[]) || [];
-    const withTags = await attachTagsToTrades(trades);
-
-    return { trades: withTags, total: count ?? 0 };
-  } catch (err) {
-    console.error('getPagedTrades error:', err);
-    return { trades: [], total: 0 };
-  }
-}
-
-export async function getFilteredTradeMetrics(opts: Omit<PagedTradesOptions, 'page' | 'pageSize' | 'sortField' | 'sortDirection'>): Promise<Trade[]> {
-  const cacheKey = `filteredMetrics:${JSON.stringify(opts)}`;
-  return withCache(cacheKey, () => _getFilteredTradeMetrics(opts), TTL.SHORT);
-}
-
-async function _getFilteredTradeMetrics(opts: Omit<PagedTradesOptions, 'page' | 'pageSize' | 'sortField' | 'sortDirection'>): Promise<Trade[]> {
-  const {
-    userId,
-    search,
-    symbol,
-    type,
-    dateFilter,
-    startDate,
-    endDate,
-    accountId,
-    accountIds,
-  } = opts;
-
-  try {
-    return await fetchAllRows<Trade>((from, to) => {
-    let query = supabase
-      .from('trades')
-      .select('profit_loss, entry_time, mistakes')
-      .eq('user_id', userId)
-      .order('entry_time', { ascending: false })
-      .order('id')
-      .range(from, to);
-
-    if (accountIds && accountIds.length > 0) {
-      query = query.in('account_id', accountIds);
-    } else if (accountId) {
-      query = query.eq('account_id', accountId);
-    }
-    if (symbol) query = query.eq('symbol', symbol);
-    if (type && type !== 'All') query = query.eq('type', type);
-
-    if (startDate) {
-      query = query.gte('entry_time', startDate + 'T00:00:00.000Z');
-    } else if (dateFilter && dateFilter !== 'All') {
-      const days = { '7d': 7, '30d': 30, '90d': 90, '1y': 365 }[dateFilter as string];
-      if (days) {
-        const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
-        query = query.gte('entry_time', cutoff);
-      }
-    }
-    if (endDate) {
-      query = query.lte('entry_time', endDate + 'T23:59:59.999Z');
-    }
-
-    if (search) {
-      query = query.or(`symbol.ilike.%${search}%,notes.ilike.%${search}%`);
-    }
-
-    return query as unknown as PromiseLike<{ data: Trade[] | null; error: unknown }>;
-    });
-  } catch (err) {
-    console.error('getFilteredTradeMetrics error:', err);
-    return [];
   }
 }
 
@@ -290,34 +179,8 @@ export async function addTrade(trade: Trade): Promise<Trade> {
       sanitized.id = crypto.randomUUID();
     }
     
-    const tradeData: Record<string, unknown> = {
-      id: sanitized.id,
-      user_id: sanitized.user_id,
-      account_id: sanitized.account_id || null,
-      symbol: sanitized.symbol,
-      type: sanitized.type,
-      entry_price: sanitized.entry_price,
-      exit_price: sanitized.exit_price,
-      entry_time: sanitized.entry_time,
-      exit_time: sanitized.exit_time,
-      quantity: sanitized.quantity,
-      profit_loss: sanitized.profit_loss,
-      screenshot_url: sanitized.screenshot_url,
-      notes: sanitized.notes,
-      emotional_state: sanitized.emotional_state,
-      mistakes: sanitized.mistakes || [],
-      lots: sanitized.lots,
-      pips: sanitized.pips,
-      stop_loss: sanitized.stop_loss,
-      take_profit: sanitized.take_profit,
-      commission: sanitized.commission,
-      swap: sanitized.swap,
-      strategy: sanitized.strategy || null,
-    };
-    
-    if (sanitized.risk) tradeData.risk = sanitized.risk;
-    if (sanitized.r_multiple) tradeData.r_multiple = sanitized.r_multiple;
-    
+    const tradeData = toTradeRow(sanitized);
+
     const { data, error } = await supabase
       .from('trades')
       .insert([tradeData as any]) // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -331,10 +194,6 @@ export async function addTrade(trade: Trade): Promise<Trade> {
     if (sanitized.tags && sanitized.tags.length > 0) {
       await addTradeTagsToDatabase(sanitized.id, sanitized.user_id, sanitized.tags);
     }
-
-    // Invalidate cached reads so next fetch gets fresh data
-    cache.invalidateByPrefix('pagedTrades:');
-    cache.invalidateByPrefix('filteredMetrics:');
 
     return { ...sanitized, ...data } as Trade;
   } catch (error) {
@@ -397,34 +256,8 @@ export async function updateTrade(trade: Trade): Promise<Trade> {
   try {
     const sanitized = sanitizeTradeInput(trade) as Trade;
 
-    const tradeData: Record<string, unknown> = {
-      id: sanitized.id,
-      user_id: sanitized.user_id,
-      account_id: sanitized.account_id || null,
-      symbol: sanitized.symbol,
-      type: sanitized.type,
-      entry_price: sanitized.entry_price,
-      exit_price: sanitized.exit_price,
-      entry_time: sanitized.entry_time,
-      exit_time: sanitized.exit_time,
-      quantity: sanitized.quantity,
-      profit_loss: sanitized.profit_loss,
-      screenshot_url: sanitized.screenshot_url,
-      notes: sanitized.notes,
-      emotional_state: sanitized.emotional_state,
-      mistakes: sanitized.mistakes || [],
-      lots: sanitized.lots,
-      pips: sanitized.pips,
-      stop_loss: sanitized.stop_loss,
-      take_profit: sanitized.take_profit,
-      commission: sanitized.commission,
-      swap: sanitized.swap,
-      strategy: sanitized.strategy || null,
-    };
-    
-    if (sanitized.risk) tradeData.risk = sanitized.risk;
-    if (sanitized.r_multiple) tradeData.r_multiple = sanitized.r_multiple;
-    
+    const tradeData = toTradeRow(sanitized);
+
     const { data, error } = await supabase
       .from('trades')
       .update(tradeData as any) // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -442,16 +275,12 @@ export async function updateTrade(trade: Trade): Promise<Trade> {
         .delete()
         .eq('trade_id', trade.id);
       
-      if (trade.tags.length > 0) {
-        await addTradeTagsToDatabase(trade.id, trade.user_id, trade.tags);
+      if (sanitized.tags && sanitized.tags.length > 0) {
+        await addTradeTagsToDatabase(trade.id, trade.user_id, sanitized.tags);
       }
     }
-    
-    // Invalidate cached reads
-    cache.invalidateByPrefix('pagedTrades:');
-    cache.invalidateByPrefix('filteredMetrics:');
 
-    return { ...trade, ...data } as Trade;
+    return { ...sanitized, ...data } as Trade;
   } catch (error) {
     throw error;
   }
@@ -466,10 +295,6 @@ export async function deleteTrade(tradeId: string): Promise<boolean> {
 
     if (error) throw error;
 
-    // Invalidate cached reads
-    cache.invalidateByPrefix('pagedTrades:');
-    cache.invalidateByPrefix('filteredMetrics:');
-
     return true;
   } catch (error) {
     throw error;
@@ -481,16 +306,10 @@ export async function deleteTradesBulk(tradeIds: string[]): Promise<boolean> {
   }
 
   try {
-    const { error } = await supabase
-      .from('trades')
-      .delete()
-      .in('id', tradeIds);
-
-    if (error) throw error;
-
-    // Invalidate cached reads
-    cache.invalidateByPrefix('pagedTrades:');
-    cache.invalidateByPrefix('filteredMetrics:');
+    for (const ids of chunk(tradeIds)) {
+      const { error } = await supabase.from('trades').delete().in('id', ids);
+      if (error) throw error;
+    }
 
     return true;
   } catch (error) {
@@ -832,11 +651,9 @@ export async function bulkInsertTrades(
         quantity: t.quantity,
         lots: t.lots,
         profit_loss: t.profit_loss,
-        notes: [
-          t.notes,
-          t.commission ? `Commission: ${t.commission}` : null,
-          t.swap ? `Swap: ${t.swap}` : null,
-        ].filter(Boolean).join(' | ') || null,
+        commission: t.commission ?? 0,
+        swap: t.swap ?? 0,
+        notes: t.notes || null,
         mistakes: [],
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),

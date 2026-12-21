@@ -1,37 +1,34 @@
-"use client";
-import { useRouter } from 'next/navigation';
-import { addTrade } from '@/lib/tradingApi';
-import { Trade } from '@/lib/types';
-import EnhancedTradeForm from '@/components/trades/EnhancedTradeForm';
-import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
-import { TradeAllowance } from '@/components/billing/TradeAllowance';
+'use client';
 
-export default function NewTrade() {
+import { useRouter } from 'next/navigation';
+import { TradeAllowance } from '@/components/billing/TradeAllowance';
+import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
+import TradeForm from '@/components/trades/TradeForm';
+import { PageHeader, PageShell } from '@/components/ui/Page';
+import { useTradeActions } from '@/hooks/useTradeActions';
+import { addTrade } from '@/lib/tradingApi';
+import type { Trade } from '@/lib/types';
+
+export default function NewTradePage() {
   const router = useRouter();
-  
-  const handleSubmit = async (trade: Partial<Trade>) => {
-    try {
-      await addTrade(trade as Trade);
-      if (typeof window !== 'undefined') {
-        window.sessionStorage.setItem('trigger_trade_logged_confetti', 'true');
-      }
-      router.push('/dashboard');
-    } catch (error) {
-      console.error('Failed to log trade:', error);
-      // Let the form show the error instead of a false "Trade logged".
-      throw error;
-    }
+  const { refresh } = useTradeActions();
+
+  const save = async (trade: Partial<Trade>, { another }: { another: boolean }) => {
+    // A failure is thrown on, so the form can show it.
+    await addTrade(trade as Trade);
+    void refresh();
+    if (another) return;
+    window.sessionStorage.setItem('trigger_trade_logged_confetti', 'true');
+    router.push('/dashboard');
   };
 
   return (
     <AuthenticatedLayout>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <TradeAllowance className="mb-6" />
-        <EnhancedTradeForm 
-          onSubmit={handleSubmit} 
-          onCancel={() => router.push('/trades')}
-        />
-      </div>
+      <PageShell className="!max-w-[1080px]">
+        <PageHeader title="Log a trade" />
+        <TradeAllowance />
+        <TradeForm onSubmit={save} onCancel={() => router.push('/trades')} />
+      </PageShell>
     </AuthenticatedLayout>
   );
 }

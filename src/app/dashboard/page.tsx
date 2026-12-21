@@ -29,7 +29,7 @@ import { calculateMistakeCost } from '@/lib/mistakeCost'
 import { PROP_FIRMS, computeChallengeStatus, ChallengeStatus } from '@/lib/propFirms'
 import { supabase } from '@/lib/supabaseClient'
 import { calculateMaxDrawdown, generateStrategyPerformanceData, generateSymbolPerformanceData } from '@/lib/tradeMetrics'
-import { addTrade } from '@/lib/tradingApi'
+import { addSampleTrades } from '@/lib/sampleTrades'
 import type { Trade } from '@/lib/types'
 import { useSettings } from '@/providers/SettingsProvider'
 
@@ -95,20 +95,13 @@ export default function Dashboard() {
     if (!user?.id) return
     setIsDemoLoading(true)
     try {
-      const demoTrades: Partial<Trade>[] = [
-        { symbol: 'EURUSD', type: 'Long', entry_price: 1.0852, exit_price: 1.0894, lots: 1.5, quantity: 1.5, profit_loss: 630, entry_time: new Date(Date.now() - 4 * 864e5).toISOString(), exit_time: new Date(Date.now() - 4 * 864e5 + 45 * 6e4).toISOString(), tags: ['Breakout'], mistakes: [], pips: 42, emotional_state: 'confident' },
-        { symbol: 'XAUUSD', type: 'Short', entry_price: 2320.5, exit_price: 2312, lots: 1, quantity: 1, profit_loss: 850, entry_time: new Date(Date.now() - 3 * 864e5).toISOString(), exit_time: new Date(Date.now() - 3 * 864e5 + 2 * 36e5).toISOString(), tags: ['Reversal'], mistakes: [], pips: 85, emotional_state: 'calm' },
-        { symbol: 'GBPUSD', type: 'Long', entry_price: 1.2642, exit_price: 1.2612, lots: 2, quantity: 2, profit_loss: -600, entry_time: new Date(Date.now() - 2 * 864e5).toISOString(), exit_time: new Date(Date.now() - 2 * 864e5 + 30 * 6e4).toISOString(), tags: [], mistakes: ['FOMO Entry'], pips: -30, emotional_state: 'anxious' },
-        { symbol: 'US100', type: 'Long', entry_price: 19520, exit_price: 19610, lots: 0.5, quantity: 0.5, profit_loss: 450, entry_time: new Date(Date.now() - 864e5).toISOString(), exit_time: new Date(Date.now() - 864e5 + 4 * 36e5).toISOString(), tags: ['Breakout'], mistakes: [], pips: 90, emotional_state: 'greed' },
-        { symbol: 'BTCUSD', type: 'Short', entry_price: 66420, exit_price: 66550, lots: 0.1, quantity: 0.1, profit_loss: -13, entry_time: new Date(Date.now() - 6 * 36e5).toISOString(), exit_time: new Date(Date.now() - 5.5 * 36e5).toISOString(), tags: ['Scalp'], mistakes: [], pips: -130, emotional_state: 'neutral' },
-      ]
       const targetAccountId = selectedAccountIds !== 'all' && (selectedAccountIds as string[]).length === 1
         ? (selectedAccountIds as string[])[0] : (accounts[0]?.id || null)
-      for (const t of demoTrades) await addTrade({ ...t, user_id: user.id, account_id: targetAccountId } as Trade)
+      await addSampleTrades(user.id, targetAccountId)
       const selKey = selectedAccountIds === 'all' ? 'all' : (selectedAccountIds as string[]).slice().sort().join(',')
       await mutate(['dashboard', user.id, dateRange, selKey])
       await mutate(['trades', user.id, 'all', selKey])
-      toast.success('5 sample trades added')
+      toast.success('Sample trades added')
       setShowConfetti(true)
       setTimeout(() => setShowConfetti(false), 5000)
     } catch (e) {

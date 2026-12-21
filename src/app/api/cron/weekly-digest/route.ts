@@ -1,3 +1,4 @@
+import { OPENAI_MODEL } from '@/lib/openaiModel';
 import { chunk, fetchAllRows } from '@/lib/fetchAllRows';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
@@ -474,7 +475,7 @@ Write in a supportive, professional, and coach-like tone. Return only a JSON obj
               'Authorization': `Bearer ${openaiKey}`,
             },
             body: JSON.stringify({
-              model: 'gpt-3.5-turbo',
+              model: OPENAI_MODEL,
               messages: [
                 { role: 'system', content: 'You are a professional trading coach AI. Respond in JSON.' },
                 { role: 'user', content: aiPrompt }

@@ -238,7 +238,7 @@ export default function PlaybookPage() {
               </ul>
               {withoutSetup > 0 && (
                 <p className="border-t border-[var(--hairline)] px-5 py-3 text-[13px] leading-relaxed text-[var(--fg-subtle)]">
-                  {plural(withoutSetup, 'trade has', 'trades have')} no setup. <Link href="/trades" className="font-medium text-brand-700 hover:underline dark:text-brand-400">Sort them</Link>
+                  {plural(withoutSetup, 'trade has', 'trades have')} no setup. <Link href="/trades?setup=none" className="font-medium text-brand-700 hover:underline dark:text-brand-400">Sort them</Link>
                 </p>
               )}
             </Panel>

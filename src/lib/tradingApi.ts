@@ -3,15 +3,14 @@ import { supabase } from './supabaseClient';
 import * as tradeService from './services/tradeService';
 
 // Re-export type definitions/interfaces so that other files importing from tradingApi get them
-export type { PagedTradesResult, PagedTradesOptions, ImportRecord, BulkImportResult } from './services/tradeService';
+export type { ImportRecord, BulkImportResult } from './services/tradeService';
 
 // Delegate to tradeService
 export const getRecentTrades = tradeService.getRecentTrades;
 export const getAllTrades = tradeService.getAllTrades;
-export const getPagedTrades = tradeService.getPagedTrades;
-export const getFilteredTradeMetrics = tradeService.getFilteredTradeMetrics;
 export const addTrade = tradeService.addTrade;
 export const updateTrade = tradeService.updateTrade;
+export const updateTradesBulk = tradeService.updateTradesBulk;
 export const deleteTrade = tradeService.deleteTrade;
 export const deleteTradesBulk = tradeService.deleteTradesBulk;
 export const getTradeMetrics = tradeService.getTradeMetrics;

@@ -8,6 +8,7 @@ export interface ParsedTrade {
   entry_time: string; exit_time: string
   entry_price: number; exit_price: number
   quantity: number; lots: number
+  /** What the account gained or lost, after commission and swap. */
   profit_loss: number; commission?: number; swap?: number; notes?: string
   _key: string
 }
@@ -17,6 +18,7 @@ export interface ParseResult {
 }
 
 import { getSymbolMultiplier } from './forexUtils'
+import { pairDeals, type Deal } from './dealPairing'
 
 // ── DOMParser-based HTML table extractor ────────────────────────────────────────
 
@@ -136,7 +138,7 @@ function parsePositions(rows: string[][], brokerOffsetHours: number = 0): Parsed
     closeT: timeCols[1]  ?? -1,   // second "time" = close
     openP:  priceCols[0] ?? -1,   // first "price" = open
     closeP: priceCols[1] ?? -1,   // second "price" = close
-    comm:   firstCol(headers, 'commission', 'comm', 'fee'),
+    comm:   firstCol(headers, 'commission', 'fee'),
     swap:   firstCol(headers, 'swap'),
     profit: allCols(headers, 'profit').slice(-1)[0] ?? -1,  // last "profit" col
   }
@@ -170,103 +172,68 @@ function parsePositions(rows: string[][], brokerOffsetHours: number = 0): Parsed
       entry_time: entryT, exit_time: exitT,
       entry_price: entryP, exit_price: exitP,
       quantity: lots * getSymbolMultiplier(sym), lots,
-      profit_loss: profit, commission: comm, swap,
+      profit_loss: Number((profit + comm + swap).toFixed(2)), commission: comm, swap,
       _key: makeKey(sym, entryT, lots),
     })
   }
   return results
 }
 
-// ── Deals table parser (pairs IN/OUT by position ID) ─────────────────────────
+// ── Deals table parser (statements without a positions table, e.g. tester reports) ──
+// MT5 header: Time|Deal|Symbol|Type|Direction|Volume|Price|Order|Commission|Fee|Swap|Profit|Balance|Comment
 
-function parseDeals(rows: string[][], brokerOffsetHours: number = 0): ParsedTrade[] {
-  let hdrIdx = -1
-  let headers: string[] = []
-  for (let i = 0; i < rows.length; i++) {
-    const nonEmpty = rows[i].filter(c => c.length > 0)
-    if (nonEmpty.length >= 5) { headers = rows[i].map(h => h.toLowerCase()); hdrIdx = i; break }
-  }
+export function parseDeals(rows: string[][], brokerOffsetHours: number = 0): ParsedTrade[] {
+  const hdrIdx = rows.findIndex(r => r.filter(c => c.length > 0).length >= 5)
   if (hdrIdx < 0) return []
-
-  const hasDir = firstCol(headers, 'direction', 'entry') >= 0
-  const hasDeal = headers.some(h => h === 'deal')
-  if (!hasDir && !hasDeal) return []
+  const headers = rows[hdrIdx].map(h => h.toLowerCase())
 
   const idx = {
     sym:    firstCol(headers, 'symbol', 'instrument'),
+    type:   headers.findIndex(h => h === 'type' || h === 'side'),
     dir:    firstCol(headers, 'direction', 'entry'),
     pos:    firstCol(headers, 'position'),
-    deal:   headers.findIndex(h => h === 'deal' || h === '#'),
     time:   firstCol(headers, 'time', 'date'),
     vol:    firstCol(headers, 'volume', 'lots', 'size'),
     price:  firstCol(headers, 'price'),
     profit: allCols(headers, 'profit').slice(-1)[0] ?? -1,
-    comm:   firstCol(headers, 'commission', 'comm'),
+    comm:   firstCol(headers, 'commission'),
+    fee:    headers.findIndex(h => h === 'fee'),
     swap:   firstCol(headers, 'swap'),
   }
-  if (idx.sym < 0) return []
+  if (idx.sym < 0 || idx.dir < 0 || idx.type < 0) return []
 
-  type D = {
-    sym: string; lots: number; entryT: string; exitT: string
-    entryP: number; exitP: number; type: 'Long' | 'Short'
-    profit: number; comm: number; swap: number; seq: number
-    in: boolean; out: boolean
-  }
-  const deals: Record<string, D> = {}
-  let seq = 0
+  const cell = (row: string[], i: number) => (i >= 0 ? row[i] ?? '' : '')
+  const deals: Deal[] = []
 
-  for (let i = hdrIdx + 1; i < rows.length; i++) {
-    const r = rows[i]
+  for (const r of rows.slice(hdrIdx + 1)) {
     if (!r || r.length === 0) continue
+    if (r.length <= 2 && /^(Positions|Orders|Deals|Results|Equity|Summary|Working|Trades)/i.test((r[0] ?? '').trim())) break
 
-    const firstCell = (r[0] ?? '').trim()
-    if (r.length <= 2 && /^(Positions|Orders|Deals|Results|Equity|Summary|Working|Trades)/i.test(firstCell)) {
-      break
-    }
+    const symbol = cell(r, idx.sym).toUpperCase().trim()
+    if (isJunk(symbol)) continue
+    const side = cell(r, idx.type).toLowerCase()
+    const direction = cell(r, idx.dir).toLowerCase().trim()
+    if (!/buy|sell/.test(side) || !/^(in|out)/.test(direction)) continue
 
-    const sym = (r[idx.sym] ?? '').toUpperCase().trim()
-    if (isJunk(sym)) continue
-
-    const key = idx.pos >= 0 ? r[idx.pos] : idx.deal >= 0 ? r[idx.deal] : String(seq)
-    if (!key) continue
-
-    const rawDir = (r[idx.dir] ?? '').toLowerCase()
-    const isIn  = rawDir === 'in'  || rawDir.startsWith('buy')
-    const isOut = rawDir === 'out' || rawDir.startsWith('sell')
-
-    if (!deals[key]) deals[key] = { sym, lots: 0, entryT: '', exitT: '', entryP: 0, exitP: 0, type: 'Long', profit: 0, comm: 0, swap: 0, seq: seq++, in: false, out: false }
-    const d = deals[key]
-    if (sym) d.sym = sym
-
-    const price  = parseNum(r[idx.price]  ?? '')
-    const time   = parseMT5Date(r[idx.time] ?? '', brokerOffsetHours)
-    const lots   = parseNum(r[idx.vol]   ?? '')
-    const profit = parseNum(r[idx.profit] ?? '')
-    const comm   = parseNum(r[idx.comm]  ?? '')
-    const swap   = parseNum(r[idx.swap]  ?? '')
-
-    if (isIn && !d.in) {
-      d.entryP = price; d.entryT = time; d.lots = lots || d.lots
-      d.type = rawDir.includes('sell') ? 'Short' : 'Long'; d.comm += comm; d.in = true
-    } else if (isOut && !d.out) {
-      d.exitP = price; d.exitT = time; d.profit += profit; d.comm += comm; d.swap += swap; d.out = true
-    } else {
-      d.profit += profit
-    }
+    deals.push({
+      positionId: cell(r, idx.pos) || undefined,
+      symbol,
+      side: side.includes('sell') ? 'sell' : 'buy',
+      entry: direction.startsWith('out') ? 'out' : 'in',
+      time: parseMT5Date(cell(r, idx.time), brokerOffsetHours),
+      price: parseNum(cell(r, idx.price)),
+      volume: parseNum(cell(r, idx.vol)),
+      profit: parseNum(cell(r, idx.profit)),
+      commission: parseNum(cell(r, idx.comm)) + parseNum(cell(r, idx.fee)),
+      swap: parseNum(cell(r, idx.swap)),
+    })
   }
 
-  return Object.values(deals)
-    .filter(d => d.sym && (d.in || d.profit !== 0))
-    .sort((a, b) => a.seq - b.seq)
-    .map(d => ({
-      symbol: d.sym, type: d.type,
-      entry_time: d.entryT || new Date().toISOString(),
-      exit_time:  d.exitT  || d.entryT || new Date().toISOString(),
-      entry_price: d.entryP, exit_price: d.exitP,
-      quantity: d.lots * getSymbolMultiplier(d.sym || ''), lots: d.lots,
-      profit_loss: d.profit, commission: d.comm, swap: d.swap,
-      _key: makeKey(d.sym, d.entryT, d.lots),
-    }))
+  return pairDeals(deals).map(t => ({
+    ...t,
+    quantity: t.lots * getSymbolMultiplier(t.symbol),
+    _key: makeKey(t.symbol, t.entry_time, t.lots),
+  }))
 }
 
 // ── Main MT5 Parser ───────────────────────────────────────────────────────────
