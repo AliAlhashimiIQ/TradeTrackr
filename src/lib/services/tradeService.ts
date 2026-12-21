@@ -2,7 +2,7 @@ import { supabase } from '../supabaseClient';
 import { Trade, TradeMetrics, OpenPosition, ChartData, TradeNote, TradingAccount } from '../types';
 import { sanitizeTradeInput } from '../sanitize';
 import { chunk, fetchAllRows } from '../fetchAllRows';
-import { tradeKey } from '../tradeKey';
+import { tradeKey, shiftedTradeKey } from '../tradeKey';
 
 const lastBulkOperations: number[] = [];
 
@@ -599,11 +599,23 @@ export async function deleteTag(tagId: string): Promise<boolean> {
   }
 }
 
-export async function getExistingTradeKeys(userId: string): Promise<Set<string>> {
+/** Finds trades that are already in the journal, also when they were imported with another time zone. */
+async function getDuplicateCheck(userId: string) {
   const rows = await fetchAllRows((from, to) =>
-    supabase.from('trades').select('symbol, entry_time, lots').eq('user_id', userId).order('id').range(from, to)
+    supabase.from('trades').select('symbol, entry_time, lots, entry_price, exit_price').eq('user_id', userId).order('id').range(from, to)
   );
-  return new Set(rows.map(tradeKey));
+  const exact = new Set(rows.map(tradeKey));
+  const shifted = new Map<string, number[]>();
+  for (const row of rows) {
+    const key = shiftedTradeKey(row);
+    if (key) shifted.set(key, [...(shifted.get(key) ?? []), new Date(row.entry_time ?? 0).getTime()]);
+  }
+  return (trade: { symbol: string; entry_time: string; lots: number; entry_price: number; exit_price: number }) => {
+    if (exact.has(tradeKey(trade))) return true;
+    const key = shiftedTradeKey(trade);
+    const time = new Date(trade.entry_time).getTime();
+    return Boolean(key && shifted.get(key)?.some(other => Math.abs(other - time) <= 14 * 3_600_000));
+  };
 }
 
 export async function bulkInsertTrades(
@@ -627,10 +639,10 @@ export async function bulkInsertTrades(
   let skipped = 0;
 
   try {
-    const existingKeys = await getExistingTradeKeys(userId);
+    const isDuplicate = await getDuplicateCheck(userId);
 
     const toInsert = parsedTrades.filter((t) => {
-      if (existingKeys.has(tradeKey(t))) {
+      if (isDuplicate(t)) {
         skipped++;
         return false;
       }

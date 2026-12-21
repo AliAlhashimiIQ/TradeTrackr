@@ -9,6 +9,13 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder';
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+/** Lets the accounts page say up front whether broker sync can work on this server. */
+export async function GET(request: NextRequest) {
+  const auth = await authenticateRequest(request);
+  if ('error' in auth && auth.error) return auth.error;
+  return NextResponse.json({ available: Boolean(process.env.META_API_TOKEN?.trim() && process.env.DB_ENCRYPTION_KEY) });
+}
+
 export async function POST(request: NextRequest) {
   const auth = await authenticateRequest(request);
   if ('error' in auth && auth.error) return auth.error;
@@ -27,7 +34,7 @@ export async function POST(request: NextRequest) {
   const metaApiToken = process.env.META_API_TOKEN?.trim();
   if (!metaApiToken) {
     return NextResponse.json({ 
-      error: 'MetaApi authentication token is not configured on the server. Please define META_API_TOKEN in your environment configuration.' 
+      error: 'Broker sync is not set up on this server yet. Import a statement instead.'
     }, { status: 500 });
   }
 
@@ -41,7 +48,8 @@ export async function POST(request: NextRequest) {
       const { data, error } = await supabase
         .from('trading_accounts')
         .select('*')
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .eq('connection_type', 'API');
 
       if (error) throw error;
       accountsToSync = data || [];
@@ -60,6 +68,9 @@ export async function POST(request: NextRequest) {
       if (!data) {
         return NextResponse.json({ error: 'Trading account not found' }, { status: 404 });
       }
+      if (data.connection_type !== 'API') {
+        return NextResponse.json({ error: 'This account is tracked by hand, so there is no broker to sync with.' }, { status: 400 });
+      }
       accountsToSync = [data];
     }
 
@@ -67,7 +78,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         message: 'No accounts to sync',
-        synced: [],
+        results: [],
       });
     }
 

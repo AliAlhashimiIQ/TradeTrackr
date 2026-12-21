@@ -76,7 +76,7 @@ export async function performAccountSync(account: any, userId: string) {
 
     if (account.connection_type === 'API') {
       if (!metaApiToken) {
-        throw new Error('MetaApi authentication token is not configured on the server. Please add META_API_TOKEN to your environment variables.');
+        throw new Error('Broker sync is not set up on this server yet.');
       }
 
       const apiHeaders = { 'auth-token': metaApiToken };
@@ -125,7 +125,7 @@ export async function performAccountSync(account: any, userId: string) {
       } catch (deployErr: any) {
         const errMsg = deployErr.response?.data?.message || deployErr.message;
         if (errMsg.includes('top up')) {
-          throw new Error('Please top up your MetaApi.cloud account to allow account deployment.');
+          throw new Error('Broker sync is out of credit. Please contact support.');
         }
         console.warn('[MetaApi Debug] Deploy status/error:', errMsg);
       }

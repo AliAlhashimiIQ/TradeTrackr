@@ -124,11 +124,15 @@ export interface TradingAccount {
   account_number: string;
   server_name: string;
   password?: string;
-  type: 'LIVE' | 'DEMO';
+  type: 'LIVE' | 'DEMO' | 'PROP';
   platform: string; // e.g. 'MT5', 'MT4', 'cTrader'
+  /** For a synced account, what the broker last reported. */
   balance: number;
+  /** What the account started with, when the owner told us. */
+  initial_balance?: number | null;
   connection_status: 'CONNECTED' | 'DISCONNECTED' | 'ERROR' | 'DEPLOYING';
-  connection_type: 'API' | 'EA';
+  /** API: synced with the broker. MANUAL: trades are typed in or imported. */
+  connection_type: 'API' | 'EA' | 'MANUAL';
   last_sync: string | null;
   created_at: string;
   updated_at: string;
