@@ -15,7 +15,7 @@ export type Feature =
   | 'import'          // MT4/MT5 statement and CSV import
   | 'brokerSync'      // live broker account sync
   | 'advancedStats'   // Sharpe, Sortino, drawdown, export
-  | 'propFirm'        // prop firm rule tracking and daily loss locks
+  | 'propFirm'        // prop firm rule tracking and daily loss limits
   | 'whatIf'          // results without mistakes
   | 'aiCoach'         // AI pattern and psychology coach
   | 'backtesting';    // replay and backtesting sessions
@@ -83,11 +83,11 @@ export const PLANS: Record<PlanId, PlanDef> = {
     features: ['import', 'brokerSync', 'advancedStats', 'propFirm', 'whatIf', 'aiCoach', 'backtesting'],
     highlights: [
       'Everything in Pro',
-      'Prop firm drawdown and daily loss locks',
+      'Prop firm drawdown and daily loss limits',
       'What-if: your results without mistakes',
       'AI coach for patterns and psychology',
       'Unlimited trading accounts',
-      'Early access to chart replay',
+      'Chart replay on real past prices',
     ],
   },
 };
@@ -106,7 +106,7 @@ export const FEATURE_LABELS: Record<Feature, string> = {
   propFirm: 'Prop firm rule tracking',
   whatIf: 'What-if analysis',
   aiCoach: 'AI coach',
-  backtesting: 'Chart replay (early access)',
+  backtesting: 'Chart replay',
 };
 
 /** Stripe statuses that still give access to the paid plan. past_due keeps access while Stripe retries the card. */

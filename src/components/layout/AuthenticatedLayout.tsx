@@ -15,7 +15,6 @@ import { supabase } from '@/lib/supabaseClient';
 import { usePathname } from 'next/navigation';
 import Logo from '@/components/ui/Logo';
 
-import CommandPalette from '@/components/layout/CommandPalette';
 
 export default function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const { user, loading } = useAuth();
@@ -90,7 +89,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
   return (
     <div className="flex-1 flex flex-col relative bg-[var(--background)]">
-      <main id="main-content" className="flex-1 py-4 relative w-full overflow-x-auto">
+      <main id="main-content" className="flex-1 py-4 relative w-full min-w-0 overflow-x-clip">
         <Suspense fallback={null}>
           <CheckoutIntent />
         </Suspense>

@@ -24,6 +24,7 @@
   --warning: #b45309;
   --danger: #d22c3c;
   --gain: #08935c;
+  --gain-text: #077a4c;
   --loss: #d22c3c;
 
   /* Surfaces & lines */
@@ -31,6 +32,8 @@
   --card-border: rgba(10, 13, 18, 0.09);
   --border: rgba(10, 13, 18, 0.1);
   --hairline: rgba(10, 13, 18, 0.07);
+  --receipt-bg: #ffffff;
+  --receipt-line: rgba(10, 13, 18, 0.16);
   --input-bg: #ffffff;
   --tooltip-bg: #14171d;
   --table-header-bg: #f9fafb;
@@ -98,12 +101,15 @@
   --warning: #f2b544;
   --danger: #f77172;
   --gain: #41ce8a;
+  --gain-text: #41ce8a;
   --loss: #f77172;
 
   --card-bg: #12151b;
   --card-border: rgba(255, 255, 255, 0.075);
   --border: rgba(255, 255, 255, 0.09);
   --hairline: rgba(255, 255, 255, 0.06);
+  --receipt-bg: #171b22;
+  --receipt-line: rgba(255, 255, 255, 0.16);
   --input-bg: #0f1217;
   --tooltip-bg: #1f242c;
   --table-header-bg: #12151b;
@@ -158,6 +164,7 @@
   --success: #1f6feb !important;
   --danger: #e8590c !important;
   --gain: #1f6feb;
+  --gain-text: #1a62d6;
   --loss: #e8590c;
   --calendar-profit-bg: #eaf2ff;
   --calendar-profit-bg-grad-start: #dbe8ff;
@@ -176,6 +183,7 @@
   --success: #5b9dff !important;
   --danger: #ff9147 !important;
   --gain: #5b9dff;
+  --gain-text: #5b9dff;
   --loss: #ff9147;
   --calendar-profit-bg: rgba(91, 157, 255, 0.12);
   --calendar-profit-bg-grad-start: rgba(91, 157, 255, 0.16);
@@ -227,6 +235,24 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1;
     letter-spacing: -0.005em;
+  }
+
+  /* The forms plugin draws grey boxes on white. Put every field on the tokens. */
+  :is([type='text'], [type='email'], [type='password'], [type='number'], [type='date'], [type='datetime-local'], [type='search'], [type='tel'], [type='time'], [type='url'], input:not([type]), select, textarea) {
+    background-color: var(--input-bg);
+    border-color: var(--border);
+    border-radius: var(--radius-control);
+    color: var(--foreground);
+  }
+  :is([type='checkbox'], [type='radio']) {
+    color: #0070db;
+    border-color: color-mix(in srgb, var(--fg-subtle) 60%, transparent);
+  }
+  :is([type='checkbox'], [type='radio']):not(:checked) {
+    background-color: var(--input-bg);
+  }
+  .dark :is([type='date'], [type='datetime-local'], [type='time'])::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
   }
 
   code,
@@ -294,6 +320,88 @@
     box-shadow: none;
   }
 
+  /* Same surface as .card, for <Panel> and <StatStrip>. */
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-surface);
+  }
+
+  /* Hairlines between cells at any column count: each cell draws right and
+     bottom, and the outer ones are clipped by the panel. */
+  .stat-grid {
+    margin: 0 -1px -1px 0;
+  }
+  .stat-grid > * {
+    border-right: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  /* Ledger table: hairline rows, quiet header, figures on the right. */
+  .ledger-table {
+    @apply w-full text-sm;
+    border-collapse: collapse;
+  }
+  .ledger-table th {
+    @apply px-3 py-2.5 text-left text-xs font-medium whitespace-nowrap;
+    color: var(--fg-subtle);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .ledger-table td {
+    @apply px-3 py-3;
+    border-bottom: 1px solid var(--hairline);
+  }
+  /* No weight of its own, so a colour class on a cell wins. */
+  :where(.ledger-table td) {
+    color: var(--fg-muted);
+  }
+  .ledger-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .ledger-table :is(th, td):first-child {
+    @apply pl-5;
+  }
+  .ledger-table :is(th, td):last-child {
+    @apply pr-5;
+  }
+  .ledger-table .num {
+    @apply text-right whitespace-nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger-table tbody tr[data-href] {
+    cursor: pointer;
+  }
+  .ledger-table tbody tr[data-href]:hover {
+    background: var(--hover-bg);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Torn receipt edge, used only by the cost-of-mistakes receipt. */
+  .receipt-edge {
+    position: relative;
+    height: 8px;
+  }
+  .receipt-edge::before,
+  .receipt-edge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--receipt-line);
+    -webkit-mask: conic-gradient(from -45deg at bottom, #000 90deg, transparent 0) 50% 0 / 14px 7px repeat-x;
+    mask: conic-gradient(from -45deg at bottom, #000 90deg, transparent 0) 50% 0 / 14px 7px repeat-x;
+    transform: translateY(1px);
+  }
+  .receipt-edge::after {
+    background: var(--receipt-bg);
+    transform: translateY(-0.4px);
+  }
+
   .card-hover {
     @apply card;
     transition: border-color 160ms var(--ease-out);
@@ -326,6 +434,12 @@
   }
   .btn-primary:active {
     background: #00458e;
+  }
+  .btn-secondary:disabled,
+  .btn-ghost:disabled,
+  .btn-danger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
   .btn-primary:disabled {
     opacity: 0.5;
@@ -366,6 +480,20 @@
     background: color-mix(in srgb, var(--danger) 8%, transparent);
   }
 
+  .btn-danger-solid {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold;
+    color: #ffffff;
+    background: #d22c3c;
+    border-radius: var(--radius-control);
+    transition: background-color 140ms var(--ease-out);
+  }
+  .btn-danger-solid:hover {
+    background: #b3202f;
+  }
+  .btn-danger-solid:disabled {
+    opacity: 0.5;
+  }
+
   /* ─── Input ─────────────────────────────────────── */
   .input {
     @apply w-full px-3 py-2.5 text-sm focus:outline-none;
@@ -378,9 +506,70 @@
   .input::placeholder {
     color: var(--fg-subtle);
   }
+  select.input {
+    @apply cursor-pointer appearance-none pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237b8494' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px;
+  }
   .input:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(20, 137, 239, 0.18);
+  }
+
+  /* ─── Choice chip: pick one or many ─────────────── */
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium;
+    height: 32px;
+    padding: 0 12px;
+    color: var(--fg-muted);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .chip:hover {
+    color: var(--foreground);
+    background: var(--hover-bg);
+  }
+  .chip-on,
+  .chip-on:hover {
+    color: var(--foreground);
+    background: color-mix(in srgb, var(--primary) 12%, var(--card-bg));
+    border-color: var(--primary);
+  }
+
+  /* ─── Range slider ──────────────────────────────── */
+  .range {
+    @apply block w-full cursor-pointer appearance-none bg-transparent;
+    height: 20px;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--primary) var(--fill, 0%), var(--surface-3) var(--fill, 0%));
+  }
+  .range::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--primary) var(--fill, 0%), var(--surface-3) var(--fill, 0%));
+  }
+  .range::-webkit-slider-thumb {
+    @apply appearance-none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 2px solid var(--primary);
+  }
+  .range::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 2px solid var(--primary);
   }
 
   /* ─── Stat ──────────────────────────────────────── */
@@ -446,23 +635,23 @@
     box-shadow: 0 8px 20px -6px rgba(10, 13, 18, 0.3);
   }
 
-  /* ─── Shared marketing helpers ──────────────────── */
-  .eyebrow {
-    @apply text-xs font-semibold;
-    color: #005bb7; /* brand-700: passes 4.5:1 on the light page background */
+  /* ─── Public pages ──────────────────── */
+  /* The one entrance on the site: the example receipt prints from the top. */
+  .receipt-print {
+    animation: receipt-print 1100ms steps(14, end) 200ms both;
   }
-  .dark .eyebrow {
-    color: var(--primary);
+  @keyframes receipt-print {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
-
-  .ledger-rule {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 39px,
-      var(--hairline) 39px,
-      var(--hairline) 40px
-    );
+  @media (prefers-reduced-motion: reduce) {
+    .receipt-print {
+      animation: none;
+    }
   }
 }
 
@@ -474,6 +663,8 @@
    ========================================================================== */
 
 .dark [class*="bg-[#0d0e16]"],
+.dark [class*="bg-[#0c0f1d]"],
+.dark [class*="bg-[#121524]"],
 .dark [class*="bg-[#0D0E16]"],
 .dark [class*="bg-[#151823]"],
 .dark [class*="bg-[#0f1117]"],
@@ -648,7 +839,7 @@
 }
 
 /* Tables */
-:root:not(.dark) table th {
+:root:not(.dark) table thead th {
   background-color: var(--table-header-bg) !important;
   color: var(--fg-subtle) !important;
   border-color: var(--table-header-border) !important;
@@ -775,7 +966,7 @@
 .colorblind .text-emerald-500,
 .colorblind .text-emerald-600,
 .colorblind .text-green-600 {
-  color: var(--gain) !important;
+  color: var(--gain-text) !important;
 }
 .colorblind .text-red-400,
 .colorblind .text-red-500,

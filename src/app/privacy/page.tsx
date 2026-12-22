@@ -3,7 +3,7 @@ import { LegalPage } from '@/components/marketing/LegalPage'
 import { COMPANY_NAME, SUPPORT_EMAIL } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy · TradeTrackr',
+  title: 'Privacy Policy | TradeTrackr',
   description: 'What TradeTrackr collects, why, who processes it and how to delete it.',
   alternates: { canonical: '/privacy' },
 }
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
 
       <h2>Your rights</h2>
       <p>
-        You can see, correct, export and delete your data. Export and delete are in Settings → Data. You can also ask us for a copy of your data,
+        You can see, correct, export and delete your data. Export and delete are in Settings, under Your data. You can also ask us for a copy of your data,
         object to processing, or complain to your local data protection authority. Email{' '}
         <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and we will reply within 30 days.
       </p>

@@ -1,614 +1,264 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import { supabase } from '@/lib/supabaseClient';
-import { useAuth } from '@/hooks/useAuth';
+import { Plus, X } from 'lucide-react';
 import { JournalSkeleton } from '@/components/ui/SkeletonLoader';
-import { Sun, Moon, TrendingUp, TrendingDown, Activity, Star, Plus, Trash2, Calendar, Save, Link2 } from 'lucide-react';
+import { PageTabs } from '@/components/ui/Page';
+import { useAuth } from '@/hooks/useAuth';
+import { localDay } from '@/lib/format';
+import { supabase } from '@/lib/supabaseClient';
 
-export interface JournalEntry {
-  id?: string;
-  user_id: string;
-  date: string;
-  market_bias: 'Bullish' | 'Bearish' | 'Neutral';
-  confidence_rating: number; // 1-5
-  daily_goal?: string;
-  key_levels?: string;
-  economic_notes?: string;
-  discipline_grade?: 'A+' | 'A' | 'B' | 'C' | 'D' | 'F';
-  post_market_reflection?: string;
-  rules_checklist?: { text: string; checked: boolean }[];
-  chart_url?: string;
-  created_at?: string;
+interface Rule {
+  text: string;
+  checked: boolean;
 }
 
-interface DailyPrepFormProps {
-  date: string;
-  tradesCount: number;
-  netPnL: number;
-  onSaved?: () => void;
+interface Entry {
+  market_bias: string | null;
+  confidence_rating: number | null;
+  daily_goal: string;
+  key_levels: string;
+  economic_notes: string;
+  discipline_grade: string | null;
+  post_market_reflection: string;
+  rules_checklist: Rule[];
+  chart_url: string;
 }
 
-const DEFAULT_RULES = [
-  { text: 'Checked 4H / 1H higher timeframe market structure & trend', checked: false },
-  { text: 'Reviewed economic calendar for high-impact red folder news', checked: false },
-  { text: 'Defined max daily loss stop ($500 / 1% equity cap)', checked: false },
-  { text: 'Confirmed minimum 1:2 Risk-to-Reward ratio before entry', checked: false },
+const DEFAULT_RULES: Rule[] = [
+  { text: 'Checked the 4H and 1H trend', checked: false },
+  { text: 'Checked the calendar for high-impact news', checked: false },
+  { text: 'Set the most I can lose today', checked: false },
+  { text: 'Every entry risks 1 to make at least 2', checked: false },
 ];
 
-export default function DailyPrepForm({ date, tradesCount, netPnL, onSaved }: DailyPrepFormProps) {
+const BIASES = [
+  { value: 'Bullish', hint: 'Looking for longs' },
+  { value: 'Bearish', hint: 'Looking for shorts' },
+  { value: 'Neutral', hint: 'Range, trade less' },
+];
+
+const CONFIDENCE = ['Not sure at all', 'Some doubts', 'Fairly sure', 'Sure', 'Very sure'];
+
+const GRADES = [
+  { value: 'A+', hint: 'Followed every rule' },
+  { value: 'A', hint: 'Kept to the plan and the risk' },
+  { value: 'B', hint: 'Good session, some hesitation' },
+  { value: 'C', hint: 'Slipped on a few small rules' },
+  { value: 'D', hint: 'Broke rules, impulsive entries' },
+  { value: 'F', hint: 'Tilt, revenge or oversized' },
+];
+
+const blank = (): Entry => ({
+  market_bias: null,
+  confidence_rating: null,
+  daily_goal: '',
+  key_levels: '',
+  economic_notes: '',
+  discipline_grade: null,
+  post_market_reflection: '',
+  rules_checklist: DEFAULT_RULES.map((r) => ({ ...r })),
+  chart_url: '',
+});
+
+const isRule = (value: unknown): value is Rule =>
+  typeof value === 'object' && value !== null && typeof (value as Rule).text === 'string';
+
+/** Accepts a database row or a draft kept on this device. */
+function toEntry(row: Partial<Record<keyof Entry, unknown>>): Entry {
+  const text = (value: unknown) => (typeof value === 'string' ? value : '');
+  const rules = Array.isArray(row.rules_checklist) ? row.rules_checklist.filter(isRule).map((r) => ({ text: r.text, checked: Boolean(r.checked) })) : [];
+  return {
+    market_bias: text(row.market_bias) || null,
+    confidence_rating: typeof row.confidence_rating === 'number' ? row.confidence_rating : null,
+    daily_goal: text(row.daily_goal),
+    key_levels: text(row.key_levels),
+    economic_notes: text(row.economic_notes),
+    discipline_grade: text(row.discipline_grade) || null,
+    post_market_reflection: text(row.post_market_reflection),
+    rules_checklist: rules.length ? rules : blank().rules_checklist,
+    chart_url: text(row.chart_url),
+  };
+}
+
+type Status = 'clean' | 'dirty' | 'saving' | 'device';
+
+/** One sheet per trading day: the plan on one side, the review on the other. */
+export default function DailyPrepForm({ date, hasTrades, onSaved }: { date: string; hasTrades: boolean; onSaved?: () => void }) {
   const { user } = useAuth();
+  const userId = user?.id;
+  const draftKey = `journal_${userId}_${date}`;
+  const [entry, setEntry] = useState<Entry>(blank);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<'pre-market' | 'post-market'>('pre-market');
+  const [status, setStatus] = useState<Status>('clean');
+  const [side, setSide] = useState<'plan' | 'review'>(() => (date < localDay(Date.now()) ? 'review' : 'plan'));
+  const [newRule, setNewRule] = useState('');
 
-  const [marketBias, setMarketBias] = useState<'Bullish' | 'Bearish' | 'Neutral'>('Neutral');
-  const [confidence, setConfidence] = useState(3);
-  const [dailyGoal, setDailyGoal] = useState('');
-  const [keyLevels, setKeyLevels] = useState('');
-  const [economicNotes, setEconomicNotes] = useState('');
-  const [disciplineGrade, setDisciplineGrade] = useState<'A+' | 'A' | 'B' | 'C' | 'D' | 'F'>('A');
-  const [reflection, setReflection] = useState('');
-  const [chartUrl, setChartUrl] = useState('');
-  const [showAddRuleInput, setShowAddRuleInput] = useState(false);
-  const [newRuleText, setNewRuleText] = useState('');
-
-  const [checklist, setChecklist] = useState<{ text: string; checked: boolean }[]>(DEFAULT_RULES);
-
-  // Fetch journal entry for selected date
   useEffect(() => {
-    async function loadJournalEntry() {
-      if (!user) return;
-      setLoading(true);
-      try {
-        const { data } = await (supabase.from as any)('daily_journals')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('date', date)
-          .maybeSingle();
-
-        if (data) {
-          setMarketBias(data.market_bias || 'Neutral');
-          setConfidence(data.confidence_rating || 3);
-          setDailyGoal(data.daily_goal || '');
-          setKeyLevels(data.key_levels || '');
-          setEconomicNotes(data.economic_notes || '');
-          setDisciplineGrade(data.discipline_grade || 'A');
-          setReflection(data.post_market_reflection || '');
-          setChartUrl(data.chart_url || '');
-          if (data.rules_checklist && Array.isArray(data.rules_checklist) && data.rules_checklist.length > 0) {
-            setChecklist(data.rules_checklist);
-          } else {
-            setChecklist(DEFAULT_RULES);
-          }
-        } else {
-          setMarketBias('Neutral');
-          setConfidence(3);
-          setDailyGoal('');
-          setKeyLevels('');
-          setEconomicNotes('');
-          setDisciplineGrade('A');
-          setReflection('');
-          setChartUrl('');
-          setChecklist(DEFAULT_RULES);
-        }
-      } catch (err) {
-        console.error('Failed to load journal entry:', err);
-      } finally {
-        setLoading(false);
+    if (!userId) return;
+    let current = true;
+    (async () => {
+      const { data, error } = await supabase.from('daily_journals').select('*').eq('user_id', userId).eq('date', date).maybeSingle();
+      if (!current) return;
+      if (error) {
+        console.error('Journal: could not load entry', error);
+        toast.error('Could not load this entry. Check your connection.');
       }
-    }
+      // A draft exists only when an earlier save did not reach the account
+      let draft: Entry | null = null;
+      try {
+        const stored = localStorage.getItem(draftKey);
+        draft = stored ? toEntry(JSON.parse(stored)) : null;
+      } catch {
+        draft = null;
+      }
+      setEntry(draft ?? (data ? toEntry(data) : blank()));
+      setStatus(draft ? 'device' : 'clean');
+      setLoading(false);
+    })();
+    return () => { current = false; };
+  }, [userId, date, draftKey]);
 
-    loadJournalEntry();
-  }, [user, date]);
+  const change = useCallback((part: Partial<Entry>) => {
+    setEntry((e) => ({ ...e, ...part }));
+    setStatus('dirty');
+  }, []);
 
-  const handleToggleChecklist = (index: number) => {
-    setChecklist((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, checked: !item.checked } : item))
+  const done = useMemo(() => entry.rules_checklist.filter((r) => r.checked).length, [entry.rules_checklist]);
+
+  const addRule = () => {
+    const text = newRule.trim();
+    if (!text) return;
+    change({ rules_checklist: [...entry.rules_checklist, { text, checked: false }] });
+    setNewRule('');
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userId) return;
+    setStatus('saving');
+    const { error } = await supabase.from('daily_journals').upsert(
+      { ...entry, rules_checklist: entry.rules_checklist.map((r) => ({ ...r })), user_id: userId, date, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id,date' },
     );
-  };
-
-  const handleAddChecklistItem = () => {
-    if (!newRuleText.trim()) return;
-    setChecklist((prev) => [...prev, { text: newRuleText.trim(), checked: false }]);
-    setNewRuleText('');
-    setShowAddRuleInput(false);
-    toast.success('Discipline rule added');
-  };
-
-  const handleRemoveChecklistItem = (index: number) => {
-    setChecklist((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const completedRulesCount = checklist.filter((c) => c.checked).length;
-  const checklistPct = checklist.length > 0 ? Math.round((completedRulesCount / checklist.length) * 100) : 0;
-
-  const handleSaveJournal = async () => {
-    if (!user) {
-      toast.error('You must be logged in to save journal entries');
+    if (error) {
+      console.error('Journal: could not save entry', error);
+      try { localStorage.setItem(draftKey, JSON.stringify(entry)); } catch { /* storage full or blocked */ }
+      setStatus('device');
+      toast.error('Not saved to your account. Your text is kept on this device, so try again in a moment.');
       return;
     }
-
-    setSaving(true);
-    try {
-      const payload: JournalEntry = {
-        user_id: user.id,
-        date,
-        market_bias: marketBias,
-        confidence_rating: confidence,
-        daily_goal: dailyGoal,
-        key_levels: keyLevels,
-        economic_notes: economicNotes,
-        discipline_grade: disciplineGrade,
-        post_market_reflection: reflection,
-        rules_checklist: checklist,
-        chart_url: chartUrl,
-      };
-
-      const { error } = await (supabase.from as any)('daily_journals')
-        .upsert(payload, { onConflict: 'user_id,date' });
-
-      if (error) {
-        localStorage.setItem(`journal_${user.id}_${date}`, JSON.stringify(payload));
-      }
-
-      toast.success(`Session journal saved for ${date}`);
-      if (onSaved) onSaved();
-    } catch (err: any) {
-      console.error('Error saving journal:', err);
-      localStorage.setItem(`journal_${user?.id}_${date}`, JSON.stringify({
-        market_bias: marketBias,
-        confidence_rating: confidence,
-        daily_goal: dailyGoal,
-        key_levels: keyLevels,
-        economic_notes: economicNotes,
-        discipline_grade: disciplineGrade,
-        post_market_reflection: reflection,
-        rules_checklist: checklist,
-        chart_url: chartUrl,
-      }));
-      toast.success(`Journal entry saved locally for ${date}`);
-    } finally {
-      setSaving(false);
-    }
+    try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
+    setStatus('clean');
+    toast.success('Journal saved');
+    onSaved?.();
   };
 
-  const getConfidenceLabel = (rating: number) => {
-    switch (rating) {
-      case 1: return '1/5 · Cautious';
-      case 2: return '2/5 · Low conviction';
-      case 3: return '3/5 · Moderate';
-      case 4: return '4/5 · High conviction';
-      case 5: return '5/5 · A+ setup day';
-      default: return 'How sure are you?';
-    }
-  };
-
-  const getGradeDesc = (grade: string) => {
-    switch (grade) {
-      case 'A+': return 'Followed every rule';
-      case 'A':  return 'Followed the plan and risk limits';
-      case 'B':  return 'Good session, some hesitation';
-      case 'C':  return 'Slipped on a few small rules';
-      case 'D':  return 'Broke rules, impulsive entries';
-      case 'F':  return 'Tilt, revenge or oversized';
-      default:   return '';
-    }
-  };
-
-  if (loading) {
-    return <JournalSkeleton />;
-  }
+  if (loading) return <JournalSkeleton />;
 
   return (
-    <div className="card p-6 sm:p-8 text-[var(--foreground)] space-y-7">
-      
-      {/* Top Session Telemetry Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-white/[0.06]">
+    <form onSubmit={save} className="panel">
+      <div className="px-5 pt-4">
+        <PageTabs label="Journal side" value={side} onChange={setSide} options={[{ value: 'plan', label: 'Before the open' }, { value: 'review', label: 'After the close' }]} />
+      </div>
+
+      {side === 'plan' ? (
         <div>
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold text-[var(--foreground)]">
-              Session plan
-            </h2>
-            <span className="text-xs px-2 py-0.5 rounded-md font-medium tabular-nums bg-[var(--surface-2)] text-[var(--fg-muted)] border border-[var(--card-border)]">
-              {date}
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-            Your bias, levels and news before the open. A grade and notes after the close.
-          </p>
-        </div>
-
-        {/* Trade & P&L Summary Micro-Pill */}
-        <div className="flex items-center gap-3 bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] px-4 py-2.5 rounded-2xl text-xs font-mono self-start lg:self-center shadow-sm">
-          <div className="flex items-center gap-1.5">
-            <span className="text-[var(--fg-muted)] font-medium text-xs">Trades</span>
-            <span className="text-slate-900 dark:text-white font-black text-sm">{tradesCount}</span>
-          </div>
-          <div className="h-4 w-px bg-slate-200 dark:bg-white/10" />
-          <div className="flex items-center gap-1.5">
-            <span className="text-[var(--fg-muted)] font-medium text-xs">Net P&amp;L</span>
-            <span className={`font-black text-sm ${netPnL >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-              {netPnL >= 0 ? '+' : ''}${netPnL.toFixed(2)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Modern Segmented Tab Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-white/[0.06] pb-4">
-        <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/[0.04]">
-          <button
-            type="button"
-            onClick={() => setActiveTab('pre-market')}
-            className={`px-5 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 flex items-center gap-2 ${
-              activeTab === 'pre-market'
-                ? 'bg-white dark:bg-[#181c2e] text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/60 dark:border-white/[0.08]'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Sun className={`w-4 h-4 ${activeTab === 'pre-market' ? 'text-amber-500' : 'text-slate-400'}`} />
-            <span>Before the open</span>
-          </button>
-          
-          <button
-            type="button"
-            onClick={() => setActiveTab('post-market')}
-            className={`px-5 py-2.5 text-xs font-bold rounded-xl transition-all duration-200 flex items-center gap-2 ${
-              activeTab === 'post-market'
-                ? 'bg-white dark:bg-[#181c2e] text-indigo-600 dark:text-indigo-300 shadow-sm border border-slate-200/60 dark:border-white/[0.08]'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Moon className={`w-4 h-4 ${activeTab === 'post-market' ? 'text-indigo-400' : 'text-slate-400'}`} />
-            <span>After the close</span>
-          </button>
-        </div>
-
-        {/* Readiness */}
-        <div className="flex items-center gap-3 min-w-[180px]">
-          <span className="text-[13px] text-[var(--fg-muted)] whitespace-nowrap">Plan filled in</span>
-          <div className="flex-1 h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${checklistPct === 100 ? 'bg-gain-500' : 'bg-brand-500'}`}
-              style={{ width: `${checklistPct}%` }}
-            />
-          </div>
-          <span className="text-[13px] font-semibold tabular-nums text-[var(--foreground)]">{checklistPct}%</span>
-        </div>
-      </div>
-
-      {/* ─── TAB 1: PRE-MARKET PREPARATION ─── */}
-      {activeTab === 'pre-market' && (
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="space-y-6"
-        >
-          {/* Bias & Conviction Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            
-            {/* Market bias (7 cols) */}
-            <div className="lg:col-span-7 bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3">
-              <label className="text-[15px] font-semibold text-[var(--foreground)] block">
-                Market bias
-              </label>
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { id: 'Bullish', label: 'Bullish', sub: 'Looking for longs', icon: TrendingUp, color: 'emerald' },
-                  { id: 'Bearish', label: 'Bearish', sub: 'Looking for shorts', icon: TrendingDown, color: 'rose' },
-                  { id: 'Neutral', label: 'Neutral', sub: 'Range, trade less', icon: Activity, color: 'indigo' },
-                ].map((b) => {
-                  const isSel = marketBias === b.id;
-                  const Icon = b.icon;
-                  return (
-                    <button
-                      key={b.id}
-                      type="button"
-                      onClick={() => setMarketBias(b.id as any)}
-                      className={`p-3.5 rounded-2xl text-xs font-bold border transition-all duration-200 flex flex-col items-center justify-center gap-1.5 shadow-sm active:scale-95 ${
-                        isSel
-                          ? b.color === 'emerald'
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 shadow-md'
-                            : b.color === 'rose'
-                            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/50 shadow-md'
-                            : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/50 shadow-md'
-                          : 'bg-white dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.12]'
-                      }`}
-                    >
-                      <Icon className={`w-5 h-5 ${
-                        isSel
-                          ? b.color === 'emerald' ? 'text-emerald-500' : b.color === 'rose' ? 'text-rose-500' : 'text-indigo-500'
-                          : 'text-slate-400'
-                      }`} />
-                      <span className="font-extrabold">{b.label}</span>
-                      <span className="text-[11px] text-[var(--fg-muted)] font-normal">{b.sub}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Bias Conviction Rating (5 cols) */}
-            <div className="lg:col-span-5 bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <label className="text-[15px] font-semibold text-[var(--foreground)]">
-                  Conviction
-                </label>
-                <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono">
-                  {getConfidenceLabel(confidence)}
-                </span>
-              </div>
-
-              {/* 5-Star Segmented Meter */}
-              <div className="flex items-center gap-2">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setConfidence(star)}
-                    aria-label={`Set conviction level ${star} of 5`}
-                    className={`flex-1 py-3 rounded-2xl transition-all duration-200 flex justify-center items-center active:scale-95 border ${
-                      star <= confidence
-                        ? 'text-amber-400 bg-amber-500/15 border-amber-500/40 shadow-sm'
-                        : 'text-slate-300 dark:text-slate-600 bg-white dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.06] hover:text-slate-400'
-                    }`}
-                  >
-                    <Star className={`w-5 h-5 ${star <= confidence ? 'fill-current' : ''}`} />
-                  </button>
-                ))}
-              </div>
-
-              <div className="w-full bg-slate-200 dark:bg-white/[0.06] h-1.5 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-amber-500 rounded-full transition-all duration-300"
-                  style={{ width: `${(confidence / 5) * 100}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Goals & Key Technical Levels */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
-            {/* Daily Process Goal */}
-            <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-[15px] font-semibold text-[var(--foreground)] block">
-                  Goal and plan for today
-                </label>
-              </div>
-
-              <textarea
-                value={dailyGoal}
-                onChange={(e) => setDailyGoal(e.target.value)}
-                placeholder="Which setups you will take, max risk per trade, when you stop for the day"
-                rows={4}
-                className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all shadow-inner leading-relaxed"
-              />
-            </div>
-
-            {/* Key Technical Levels */}
-            <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-[15px] font-semibold text-[var(--foreground)] block">
-                  Key levels
-                </label>
-              </div>
-
-              <textarea
-                value={keyLevels}
-                onChange={(e) => setKeyLevels(e.target.value)}
-                placeholder="Highs and lows, session ranges, levels where your idea is wrong"
-                rows={4}
-                className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 font-mono transition-all shadow-inner leading-relaxed"
-              />
-            </div>
-          </div>
-
-          {/* Economic Calendar Events */}
-          <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
-            <label className="text-[15px] font-semibold text-[var(--foreground)] block">
-              News and events
-            </label>
-            <textarea
-              value={economicNotes}
-              onChange={(e) => setEconomicNotes(e.target.value)}
-              placeholder="CPI at 8:30, FOMC at 14:00, anything that can move price"
-              rows={3}
-              className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all shadow-inner leading-relaxed"
-            />
-          </div>
-
-          {/* Discipline Rules Checklist */}
-          <div className="bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <label className="text-[15px] font-semibold text-[var(--foreground)] block">
-                  Session discipline rules checklist
-                </label>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                  Completed {completedRulesCount} of {checklist.length} rules ({checklistPct}%)
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAddRuleInput(!showAddRuleInput)}
-                className="px-3.5 py-1.5 text-xs font-extrabold rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/20 transition-all flex items-center gap-1.5 active:scale-95 shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add rule</span>
-              </button>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-white/[0.06] overflow-hidden p-0.5">
-              <div
-                style={{ width: `${checklistPct}%` }}
-                className="h-full rounded-full bg-gain-500 transition-all duration-500"
-              />
-            </div>
-
-            {/* Quick Add Inline Rule Input */}
-            {showAddRuleInput && (
-              <motion.div 
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                className="flex items-center gap-2 pt-1"
-              >
-                <input
-                  type="text"
-                  value={newRuleText}
-                  onChange={(e) => setNewRuleText(e.target.value)}
-                  placeholder="Add your own rule"
-                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddChecklistItem())}
-                  className="flex-1 bg-white dark:bg-[#121524] border border-slate-200 dark:border-white/[0.1] rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddChecklistItem}
-                  className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs transition-all shadow-sm active:scale-95"
-                >
-                  Save rule
+          <Row label="Market bias" hint="What you expect, before price tells you.">
+            <Choices label="Market bias" options={BIASES} value={entry.market_bias} onChange={(market_bias) => change({ market_bias })} />
+          </Row>
+          <Row label="How sure are you?" hint={entry.confidence_rating ? CONFIDENCE[entry.confidence_rating - 1] : 'From 1 to 5.'}>
+            <div role="radiogroup" aria-label="How sure are you, from 1 to 5" className="flex gap-1.5">
+              {CONFIDENCE.map((label, i) => (
+                <button key={label} type="button" role="radio" aria-checked={entry.confidence_rating === i + 1} aria-label={`${i + 1}, ${label}`} onClick={() => change({ confidence_rating: i + 1 })} className={`chip h-10 w-11 justify-center px-0 tabular-nums ${entry.confidence_rating === i + 1 ? 'chip-on' : ''}`}>
+                  {i + 1}
                 </button>
-              </motion.div>
-            )}
-
-            {/* Checklist Items */}
-            <div className="space-y-2.5">
-              {checklist.map((item, idx) => (
-                <div
-                  key={idx}
-                  className={`flex items-center justify-between p-3.5 rounded-2xl border transition-all duration-200 shadow-sm ${
-                    item.checked
-                      ? 'bg-emerald-500/[0.05] dark:bg-emerald-500/[0.08] border-emerald-500/30'
-                      : 'bg-white dark:bg-[#121524] border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.12]'
-                  }`}
-                >
-                  <label className="flex items-center space-x-3 cursor-pointer flex-1 min-w-0">
-                    <input
-                      type="checkbox"
-                      checked={item.checked}
-                      onChange={() => handleToggleChecklist(idx)}
-                      className="w-4 h-4 rounded text-emerald-600 bg-slate-100 dark:bg-slate-900 border-slate-300 dark:border-slate-700 focus:ring-0 cursor-pointer"
-                    />
-                    <span className={`text-xs font-semibold truncate ${item.checked ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-800 dark:text-slate-200'}`}>
-                      {item.text}
-                    </span>
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveChecklistItem(idx)}
-                    className="text-slate-400 hover:text-rose-500 p-1 rounded-lg hover:bg-rose-500/10 transition-colors"
-                    title="Remove Rule"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
               ))}
             </div>
-          </div>
-        </motion.div>
-      )}
-
-      {/* ─── TAB 2: POST-MARKET REVIEW ─── */}
-      {activeTab === 'post-market' && (
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="space-y-6"
-        >
-          {/* Discipline Execution Grade */}
-          <div className="bg-slate-50/70 dark:bg-white/[0.02] p-5 rounded-3xl border border-slate-200/80 dark:border-white/[0.06] space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-[15px] font-semibold text-[var(--foreground)]">
-                Session execution grade
-              </label>
-              <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
-                {getGradeDesc(disciplineGrade)}
-              </span>
-            </div>
-            
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-1">
-              {(['A+', 'A', 'B', 'C', 'D', 'F'] as const).map((grade) => {
-                const isSel = disciplineGrade === grade;
-                return (
-                  <button
-                    key={grade}
-                    type="button"
-                    onClick={() => setDisciplineGrade(grade)}
-                    className={`py-3.5 rounded-2xl text-sm font-black font-mono border transition-all duration-200 active:scale-95 shadow-sm ${
-                      isSel
-                        ? grade.startsWith('A')
-                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 shadow-md'
-                          : grade === 'B' || grade === 'C'
-                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/50 shadow-md'
-                          : 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/50 shadow-md'
-                        : 'bg-white dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/[0.06] hover:border-slate-300'
-                    }`}
-                  >
-                    {grade}
+          </Row>
+          <Row label="Plan for the day" hint="Setups you will take, risk per trade, when you stop." htmlFor="j-goal">
+            <textarea id="j-goal" className="input leading-relaxed" rows={4} value={entry.daily_goal} onChange={(e) => change({ daily_goal: e.target.value })} placeholder="Two trades at most. London breakout only. Done for the day after one loss." />
+          </Row>
+          <Row label="Key levels" hint="Highs, lows, and where your idea is wrong." htmlFor="j-levels">
+            <textarea id="j-levels" className="input leading-relaxed" rows={3} value={entry.key_levels} onChange={(e) => change({ key_levels: e.target.value })} placeholder="EURUSD 1.0850 yesterday's high, 1.0790 Asia low" />
+          </Row>
+          <Row label="News" hint="Anything that can move price today." htmlFor="j-news">
+            <textarea id="j-news" className="input leading-relaxed" rows={2} value={entry.economic_notes} onChange={(e) => change({ economic_notes: e.target.value })} placeholder="CPI at 8:30, FOMC at 14:00" />
+          </Row>
+          <Row label="Checklist" hint={`${done} of ${entry.rules_checklist.length} done.`}>
+            <ul className="-mt-1.5">
+              {entry.rules_checklist.map((rule, i) => (
+                <li key={`${i}-${rule.text}`} className="group flex items-center gap-1">
+                  <label className="flex min-h-[40px] min-w-0 flex-1 cursor-pointer items-center gap-3 text-sm text-[var(--foreground)]">
+                    <input type="checkbox" checked={rule.checked} onChange={() => change({ rules_checklist: entry.rules_checklist.map((r, n) => (n === i ? { ...r, checked: !r.checked } : r)) })} className="h-4 w-4 shrink-0 rounded" />
+                    <span className={rule.checked ? 'text-[var(--fg-subtle)]' : ''}>{rule.text}</span>
+                  </label>
+                  <button type="button" onClick={() => change({ rules_checklist: entry.rules_checklist.filter((_, n) => n !== i) })} aria-label={`Remove "${rule.text}"`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[var(--fg-subtle)] hover:bg-[var(--hover-bg)] hover:text-[var(--foreground)] focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100">
+                    <X className="h-4 w-4" />
                   </button>
-                );
-              })}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2 flex gap-2">
+              <input className="input h-9 py-0" value={newRule} onChange={(e) => setNewRule(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addRule(); } }} placeholder="Add your own rule" aria-label="Add your own rule" />
+              <button type="button" onClick={addRule} disabled={!newRule.trim()} className="btn-secondary h-9 shrink-0 px-3 py-0 text-[13px]"><Plus className="h-4 w-4" />Add</button>
             </div>
-          </div>
-
-          {/* Post-Market Reflection */}
-          <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-[15px] font-semibold text-[var(--foreground)] block">
-                Post-Market Reflection &amp; Behavioral Review
-              </label>
+          </Row>
+        </div>
+      ) : (
+        <div>
+          <Row label="Grade your discipline" hint={entry.discipline_grade ? GRADES.find((g) => g.value === entry.discipline_grade)?.hint : hasTrades ? 'Grade how you traded, not what you made.' : 'Staying out counts too.'}>
+            <div role="radiogroup" aria-label="Discipline grade" className="flex flex-wrap gap-1.5">
+              {GRADES.map((g) => (
+                <button key={g.value} type="button" role="radio" aria-checked={entry.discipline_grade === g.value} aria-label={`${g.value}, ${g.hint}`} title={g.hint} onClick={() => change({ discipline_grade: g.value })} className={`chip h-10 w-11 justify-center px-0 font-semibold ${entry.discipline_grade === g.value ? 'chip-on' : ''}`}>
+                  {g.value}
+                </button>
+              ))}
             </div>
-
-            <textarea
-              value={reflection}
-              onChange={(e) => setReflection(e.target.value)}
-              placeholder="Did you follow the plan? How did you feel? What will you do differently tomorrow?"
-              rows={5}
-              className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all shadow-inner leading-relaxed"
-            />
-          </div>
-
-          {/* Chart Screenshot Link Input */}
-          <div className="p-5 rounded-xl bg-[var(--surface-2)] border border-[var(--card-border)] space-y-2">
-            <label className="text-[15px] font-semibold text-[var(--foreground)] block">
-              <Link2 className="w-4 h-4 text-slate-400" />
-              TradingView / Chart Screenshot Link (Optional)
-            </label>
-            <input
-              type="text"
-              value={chartUrl}
-              onChange={(e) => setChartUrl(e.target.value)}
-              placeholder="https://www.tradingview.com/x/..."
-              className="w-full bg-white dark:bg-[#121524] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 font-mono shadow-inner"
-            />
-          </div>
-        </motion.div>
+          </Row>
+          <Row label="What happened" hint="Did you follow the plan? How did you feel? What changes tomorrow?" htmlFor="j-review">
+            <textarea id="j-review" className="input leading-relaxed" rows={9} value={entry.post_market_reflection} onChange={(e) => change({ post_market_reflection: e.target.value })} placeholder="Took the first setup as planned. Moved my stop on the second one because I did not want to be wrong. Tomorrow the stop stays where I put it." />
+          </Row>
+          <Row label="Chart link" hint="Optional. A TradingView snapshot, for example." htmlFor="j-chart">
+            <input id="j-chart" type="url" inputMode="url" className="input" value={entry.chart_url} onChange={(e) => change({ chart_url: e.target.value })} placeholder="https://www.tradingview.com/x/..." />
+          </Row>
+        </div>
       )}
 
-      {/* Bottom Save Action Bar */}
-      <div className="pt-6 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between">
-        <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">
-          Auto-syncs with your TradeTrackr cloud account
-        </span>
-        
-        <button
-          type="button"
-          onClick={handleSaveJournal}
-          disabled={saving}
-          className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-black tracking-wide rounded-2xl shadow-lg transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
-        >
-          <Save className="w-4 h-4" />
-          <span>{saving ? 'Saving...' : 'Save Session Journal'}</span>
-        </button>
+      <div className="sticky bottom-0 flex items-center justify-between gap-4 rounded-b-[10px] border-t border-[var(--hairline)] bg-[var(--card-bg)] px-5 py-3.5">
+        <p className="text-[13px] text-[var(--fg-subtle)]" role="status">
+          {status === 'dirty' && 'Unsaved changes'}
+          {status === 'device' && <span className="text-amber-700 dark:text-amber-400">Only on this device. Save to keep it in your account.</span>}
+        </p>
+        <button type="submit" disabled={status === 'saving' || status === 'clean'} className="btn-primary h-10 shrink-0 px-5 py-0">{status === 'saving' ? 'Saving…' : status === 'clean' ? 'Saved' : 'Save journal'}</button>
       </div>
+    </form>
+  );
+}
+
+function Row({ label, hint, htmlFor, children }: { label: string; hint?: React.ReactNode; htmlFor?: string; children: React.ReactNode }) {
+  const Label = htmlFor ? 'label' : 'p';
+  return (
+    <div className="grid gap-x-8 gap-y-3 border-b border-[var(--hairline)] px-5 py-5 last:border-b-0 md:grid-cols-[180px_minmax(0,1fr)]">
+      <div>
+        <Label {...(htmlFor ? { htmlFor } : {})} className="block text-sm font-semibold text-[var(--foreground)]">{label}</Label>
+        {hint && <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--fg-subtle)]">{hint}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+function Choices({ label, options, value, onChange }: { label: string; options: { value: string; hint: string }[]; value: string | null; onChange: (value: string) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="grid gap-1.5 sm:grid-cols-3">
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)} className={`chip !h-auto flex-col !items-start !gap-0.5 px-3.5 py-2.5 text-left ${value === o.value ? 'chip-on' : ''}`}>
+          <span className="text-sm font-semibold text-[var(--foreground)]">{o.value}</span>
+          <span className="text-xs font-normal text-[var(--fg-subtle)]">{o.hint}</span>
+        </button>
+      ))}
     </div>
   );
 }

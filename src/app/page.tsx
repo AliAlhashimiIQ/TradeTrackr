@@ -1,44 +1,32 @@
-'use client'
-
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import React from 'react'
 import Link from 'next/link'
-import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Check, Minus, ChevronDown } from 'lucide-react'
-import { useAuth } from '@/hooks/useAuth'
-import Logo from '@/components/ui/Logo'
-import { SiteHeader, SiteFooter } from '@/components/marketing/SiteChrome'
+import { Check, ChevronDown, Minus } from 'lucide-react'
 import { PricingCards } from '@/components/billing/PricingCards'
+import MistakeReceipt from '@/components/dashboard/MistakeReceipt'
+import ProductShot from '@/components/marketing/ProductShot'
+import RedirectSignedIn from '@/components/marketing/RedirectSignedIn'
+import { SHOTS } from '@/components/marketing/shots'
+import { SiteFooter, SiteHeader } from '@/components/marketing/SiteChrome'
+import { EXAMPLE_RECEIPT } from '@/lib/exampleReceipt'
+import { PLANS, TRIAL_DAYS } from '@/lib/plans'
+import { PROP_FIRMS } from '@/lib/propFirms'
 
-// ─── Example data (clearly labelled as an example in the UI) ────────────────
-const RECEIPT_MISTAKES = [
-  { label: 'Revenge trades', count: 4, cost: 2180 },
-  { label: 'Moved stop loss', count: 3, cost: 1240 },
-  { label: 'FOMO entries', count: 2, cost: 688 },
-]
+// True Forex Funds has closed. People with old accounts can still pick it in the app.
+const FIRMS = PROP_FIRMS.filter(firm => firm.id !== 'true_forex').map(firm => firm.name)
 
-const PROP_FIRMS = ['FTMO', 'FundedNext', 'E8 Markets', 'The5%ers', 'Apex Trader Funding', 'Topstep', 'Funding Pips', 'MyFundedFX']
-
-const usd = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(n)
+const WRAP = 'mx-auto max-w-[1200px] px-5 sm:px-8'
+const H2 = '[text-wrap:balance] text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[44px]'
 
 export default function Home() {
-  const { user, loading } = useAuth()
-  const router = useRouter()
-
-  // Signed-in visitors are normally redirected by the middleware; this covers the rest.
-  // The page itself always renders, so search engines and link previews see the content.
-  useEffect(() => {
-    if (!loading && user) router.replace('/dashboard')
-  }, [user, loading, router])
-
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] overflow-x-hidden">
+    <div className="min-h-screen overflow-x-hidden bg-[var(--background)] text-[var(--foreground)]">
+      <RedirectSignedIn />
       <SiteHeader />
       <main id="main-content">
         <Hero />
-        <Compatibility />
+        <PropFirms />
         <Features />
+        <OnYourPhone />
         <HowItWorks />
         <SpreadsheetComparison />
         <PricingSection />
@@ -50,392 +38,132 @@ export default function Home() {
   )
 }
 
-// ─── Hero ────────────────────────────────────────────────────────────────────
 function Hero() {
-  const reduce = useReducedMotion()
-  const fade = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 8 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
-  })
-
   return (
-    <section className="relative">
-      {/* Graphic device: faint ledger rules, fading out from the top. */}
-      <div
-        className="absolute inset-0 ledger-rule pointer-events-none"
-        style={{ maskImage: 'linear-gradient(to bottom, black 0%, transparent 75%)', WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 75%)' }}
-        aria-hidden="true"
-      />
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-20 grid lg:grid-cols-[1.1fr_0.9fr] gap-14 lg:gap-16 items-center">
+    <section>
+      <div className={`${WRAP} grid items-center gap-12 pb-14 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-20 lg:pb-20`}>
         <div>
-          <motion.p {...fade(0)} className="eyebrow">Trading journal for funded and prop firm traders</motion.p>
-          <motion.h1
-            {...fade(0.05)}
-            className="mt-4 text-[44px] leading-[1.02] sm:text-6xl lg:text-[68px] font-semibold tracking-[-0.035em] text-[var(--foreground)]"
-          >
+          <h1 className="[text-wrap:balance] text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[72px]">
             Stop paying for the same mistake twice.
-          </motion.h1>
-          <motion.p {...fade(0.12)} className="mt-6 text-lg sm:text-xl leading-relaxed text-[var(--fg-muted)] max-w-xl">
-            TradeTrackr imports your MetaTrader trades, flags every trade where you broke your own rules, and shows you what each habit costs in dollars. Fix the leak before it fails your next challenge.
-          </motion.p>
-          <motion.div {...fade(0.18)} className="mt-9 flex flex-col sm:flex-row gap-3">
-            <Link href="/signup" className="btn-primary h-12 px-6 text-[15px]">
-              Start free
-              <ArrowRight className="w-4 h-4" strokeWidth={2.25} />
-            </Link>
-            <a href="#features" className="btn-secondary h-12 px-6 text-[15px]">
-              See what it tracks
-            </a>
-          </motion.div>
-          <motion.ul {...fade(0.24)} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--fg-subtle)]">
-            {['Free plan, no credit card', 'MT4, MT5 and CSV import', 'Rules for 10 prop firms'].map((t) => (
-              <li key={t} className="flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={2.25} />
-                {t}
-              </li>
-            ))}
-          </motion.ul>
-        </div>
-
-        <DisciplineReceipt />
-      </div>
-    </section>
-  )
-}
-
-/** Signature element: a month-end receipt that itemises what broken rules cost. */
-function DisciplineReceipt() {
-  const reduce = useReducedMotion()
-  const total = RECEIPT_MISTAKES.reduce((s, m) => s + m.cost, 0)
-  const net = 4342
-  const planned = net + total
-  const row = (i: number) => ({
-    initial: reduce ? false : { opacity: 0 },
-    animate: { opacity: 1 },
-    transition: { duration: 0.3, delay: 0.35 + i * 0.12 },
-  })
-
-  return (
-    <motion.figure
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto w-full max-w-[420px]"
-      aria-label="Example discipline report"
-    >
-      <div className="relative rounded-t-xl border border-b-0 border-[var(--card-border)] bg-[var(--card-bg)] shadow-xl px-6 sm:px-7 pt-6 pb-8">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-xs font-medium text-[var(--fg-subtle)]">Discipline report</p>
-            <p className="font-display text-lg font-semibold text-[var(--foreground)] mt-0.5">November</p>
-          </div>
-          <span className="text-[11px] font-medium text-[var(--fg-subtle)] border border-[var(--card-border)] rounded px-1.5 py-0.5">Example</span>
-        </div>
-
-        <dl className="mt-6 space-y-2.5 text-sm">
-          <div className="flex justify-between"><dt className="text-[var(--fg-muted)]">Trades taken</dt><dd className="tabular-nums font-medium">46</dd></div>
-          <div className="flex justify-between"><dt className="text-[var(--fg-muted)]">Net P&amp;L</dt><dd className="tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">+{usd(net)}</dd></div>
-        </dl>
-
-        <div className="my-5 border-t border-dashed border-[var(--border)]" />
-
-        <p className="text-xs font-medium text-[var(--fg-subtle)] mb-3">Cost of broken rules</p>
-        <ul className="space-y-2.5 text-sm">
-          {RECEIPT_MISTAKES.map((m, i) => (
-            <motion.li key={m.label} {...row(i)} className="flex items-baseline gap-2">
-              <span className="text-[var(--foreground)]">{m.label}</span>
-              <span className="text-[var(--fg-subtle)] tabular-nums">×{m.count}</span>
-              <span className="flex-1 border-b border-dotted border-[var(--border)] translate-y-[-3px]" aria-hidden="true" />
-              <span className="tabular-nums font-medium text-rose-600 dark:text-rose-400">−{usd(m.cost)}</span>
-            </motion.li>
-          ))}
-        </ul>
-        <motion.div {...row(3)} className="mt-3 flex justify-between text-sm">
-          <span className="font-semibold">Total cost</span>
-          <span className="tabular-nums font-semibold text-rose-600 dark:text-rose-400">−{usd(total)}</span>
-        </motion.div>
-
-        <div className="my-5 border-t border-dashed border-[var(--border)]" />
-
-        <motion.div {...row(4)}>
-          <p className="text-xs font-medium text-[var(--fg-subtle)]">If you had followed your plan</p>
-          <p className="mt-1.5 text-[38px] leading-none font-semibold tabular-nums tracking-[-0.025em] text-[var(--foreground)]">
-            +{usd(planned)}
+          </h1>
+          <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-[var(--fg-muted)]">
+            TradeTrackr is a trading journal for funded and prop firm traders. Bring in your trades, mark the ones where you broke a rule, and see what each habit costs you in dollars.
           </p>
-          <div className="mt-4 space-y-1.5" aria-hidden="true">
-            <div className="h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
-              <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(net / planned) * 100}%` }} />
-            </div>
-            <div className="flex justify-between text-[11px] text-[var(--fg-subtle)]">
-              <span>What you kept: {Math.round((net / planned) * 100)}%</span>
-              <span>Left on the table</span>
-            </div>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <Link href="/signup" className="btn-primary h-12 px-6 text-[15px]">Start free</Link>
+            <a href="#features" className="btn-secondary h-12 px-6 text-[15px]">See the app</a>
           </div>
-        </motion.div>
+          <p className="mt-5 text-sm text-[var(--fg-subtle)]">Free for {PLANS.free.tradesPerMonth} trades a month. No credit card needed.</p>
+        </div>
+        <MistakeReceipt cost={EXAMPLE_RECEIPT} period="last 30 days" example className="receipt-print mx-auto w-full max-w-[400px]" />
       </div>
-      {/* Torn receipt edge */}
-      <svg className="block w-full h-3 text-[var(--card-bg)]" viewBox="0 0 420 12" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0 H420 V4 L410 12 L400 4 L390 12 L380 4 L370 12 L360 4 L350 12 L340 4 L330 12 L320 4 L310 12 L300 4 L290 12 L280 4 L270 12 L260 4 L250 12 L240 4 L230 12 L220 4 L210 12 L200 4 L190 12 L180 4 L170 12 L160 4 L150 12 L140 4 L130 12 L120 4 L110 12 L100 4 L90 12 L80 4 L70 12 L60 4 L50 12 L40 4 L30 12 L20 4 L10 12 L0 4 Z" fill="currentColor" />
-      </svg>
-      <figcaption className="sr-only">
-        Example: net profit of {usd(net)}, with {usd(total)} lost to revenge trades, moved stops and FOMO entries. Following the plan would have made {usd(planned)}.
-      </figcaption>
-    </motion.figure>
+
+      <figure className={`${WRAP} hidden pb-20 sm:block`}>
+        <div className="overflow-hidden rounded-xl border border-[var(--card-border)] shadow-xl">
+          <ProductShot name="dashboard" size={{ width: 2800, height: 1760 }} sizes="(min-width: 1200px) 1136px, 100vw" alt="The TradeTrackr dashboard: net profit for the last 30 days, the cost of each mistake, win rate and progress on a prop firm challenge." />
+        </div>
+        <figcaption className="mt-4 text-[13px] text-[var(--fg-subtle)]">The dashboard. All screens on this page are from the app, filled with example trades.</figcaption>
+      </figure>
+    </section>
   )
 }
 
-// ─── Compatibility strip ─────────────────────────────────────────────────────
-function Compatibility() {
+function PropFirms() {
   return (
-    <section className="border-y border-[var(--card-border)] bg-[var(--surface-1)]" aria-label="Compatibility">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-6 flex flex-col md:flex-row md:items-center gap-3 md:gap-8">
-        <p className="text-sm text-[var(--fg-subtle)] shrink-0">Prop firm rules preloaded for</p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[var(--fg-muted)]">
-          {PROP_FIRMS.map((f) => <li key={f}>{f}</li>)}
-          <li className="font-normal text-[var(--fg-subtle)]">and more</li>
+    <section className="border-y border-[var(--card-border)] bg-[var(--surface-1)]" aria-label="Prop firms">
+      <div className={`${WRAP} flex flex-col gap-3 py-6 lg:flex-row lg:items-baseline lg:gap-8`}>
+        <p className="shrink-0 text-sm text-[var(--fg-subtle)]">Challenge rules built in for</p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-[var(--fg-muted)]">
+          {FIRMS.map(name => <li key={name}>{name}</li>)}
         </ul>
       </div>
     </section>
   )
 }
 
-// ─── Features ────────────────────────────────────────────────────────────────
+const FEATURES = [
+  {
+    title: 'See the month you could have had',
+    body: 'Take out revenge trades, moved stops or anything else you tagged, and the chart redraws your account without them. It is the quickest way to pick the one habit to fix first.',
+    plan: 'The cost of each mistake is on every plan. The what-if chart is on Prop.',
+    shot: SHOTS.whatif,
+  },
+  {
+    title: 'Know how much you can lose today',
+    body: 'Pick your firm and account size. You see your profit target, what is left of the daily loss limit and what is left before the account is gone. You can also try a challenge with your own win rate before you pay for one.',
+    plan: 'On the Prop plan.',
+    shot: SHOTS.prop,
+  },
+  {
+    title: 'Find the days that hurt you',
+    body: 'Every day shows its result and how many trades you took. Open one to see the trades and what you wrote that evening. Bad Fridays and overtrading are easy to spot from here.',
+    plan: 'On every plan.',
+    shot: SHOTS.calendar,
+  },
+  {
+    title: 'Practise on the past',
+    body: 'Go back to any day the price feed covers and step through it one candle at a time. Place orders with a stop and a target, and find out in an evening if a setup works.',
+    plan: 'On the Prop plan.',
+    shot: SHOTS.replay,
+  },
+]
+
 function Features() {
   return (
-    <section id="features" className="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
-      <div className="max-w-2xl">
-        <p className="eyebrow">Features</p>
-        <h2 className="mt-3 text-4xl sm:text-5xl font-semibold leading-[1.05] tracking-[-0.03em]">
-          A journal that does the math you avoid.
-        </h2>
-        <p className="mt-5 text-lg text-[var(--fg-muted)] leading-relaxed">
-          Most journals record what happened. TradeTrackr tells you what it cost and where your edge actually is.
-        </p>
-      </div>
-
-      <div className="mt-20 space-y-24 sm:space-y-32">
-        <FeatureRow
-          title="Put a price on every bad habit"
-          body="Tag trades with FOMO, revenge trading, a moved stop or oversizing. TradeTrackr totals the damage per habit, so you know which one to fix first instead of guessing."
-          points={['Cost of mistakes, by habit', 'What-if equity curve without the bad trades', 'Emotion logged on every trade']}
-          visual={<MistakeBars />}
-        />
-        <FeatureRow
-          reverse
-          title="Know your drawdown room before you click buy"
-          body="Pick your firm and account size. Daily loss, max drawdown and profit target are tracked against your real balance, with a warning when you reach 70% of a limit."
-          points={['Daily loss and trailing drawdown', 'Profit target progress', 'Rules for 10 prop firms']}
-          visual={<PropRules />}
-        />
-        <FeatureRow
-          title="See your month at a glance"
-          body="A P&L calendar, equity curve and breakdowns by setup, session and symbol. Spot the Tuesday-afternoon losses and the setup that pays for everything else."
-          points={['P&L calendar heatmap', 'Win rate by setup, session and symbol', 'Sharpe, Sortino and expectancy']}
-          visual={<MiniHeatmap />}
-        />
-        <FeatureRow
-          reverse
-          title="Replay the chart, not just the numbers"
-          body="Step through price bar by bar and place simulated orders to test a setup before you risk money on it. Replay is in early access on the Prop plan, and full historical replay is on the way."
-          points={['Candlestick replay with simulated fills', 'Playbook of your rules per setup', 'Early access on the Prop plan']}
-          visual={<ReplayCandles />}
-        />
+    <section id="features" className={`${WRAP} scroll-mt-16 pb-8 pt-20 sm:pt-28`}>
+      <h2 className={`${H2} max-w-[16ch]`}>A journal that does the math you avoid.</h2>
+      <div className="mt-12 sm:mt-16">
+        {FEATURES.map(feature => (
+          <article key={feature.title} className="grid gap-8 border-t border-[var(--card-border)] py-12 sm:py-16 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-14">
+            <div>
+              <h3 className="text-[24px] [text-wrap:balance] font-semibold leading-[1.15] tracking-[-0.02em]">{feature.title}</h3>
+              <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-[var(--fg-muted)]">{feature.body}</p>
+              <p className="mt-4 max-w-[60ch] text-[13px] leading-relaxed text-[var(--fg-subtle)]">{feature.plan}</p>
+            </div>
+            <div className="mx-auto w-full max-w-[400px] sm:max-w-none"><ProductShot {...feature.shot} className="rounded-[10px]" /></div>
+          </article>
+        ))}
       </div>
     </section>
   )
 }
 
-function FeatureRow({ title, body, points, visual, reverse = false }: {
-  title: string
-  body: string
-  points: string[]
-  visual: React.ReactNode
-  reverse?: boolean
-}) {
+function OnYourPhone() {
+  const phone = { width: 780, height: 1688 }
+  const frame = 'w-[46%] max-w-[260px] shrink-0 overflow-hidden rounded-[22px] border-[5px] border-ink-900 dark:border-[var(--surface-3)] sm:rounded-[32px] sm:border-[7px]'
   return (
-    <div className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center">
-      <div className={reverse ? 'lg:order-2' : ''}>
-        <h3 className="font-display text-2xl sm:text-[32px] font-semibold leading-tight tracking-[-0.025em]">{title}</h3>
-        <p className="mt-4 text-[17px] leading-relaxed text-[var(--fg-muted)]">{body}</p>
-        <ul className="mt-6 space-y-2.5">
-          {points.map((p) => (
-            <li key={p} className="flex items-start gap-2.5 text-[15px] text-[var(--foreground)]">
-              <Check className="w-4 h-4 mt-1 shrink-0 text-brand-600 dark:text-brand-400" strokeWidth={2.25} />
-              {p}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className={reverse ? 'lg:order-1' : ''}>
-        <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6 sm:p-8 shadow-lg" aria-hidden="true">
-          {visual}
+    <section className="overflow-hidden border-t border-[var(--card-border)] bg-[var(--surface-1)]">
+      <div className={`${WRAP} grid items-center gap-12 pt-16 sm:pt-20 lg:grid-cols-2 lg:gap-16`}>
+        <div className="max-w-[46ch] lg:pb-20">
+          <h2 className={H2}>Log it before you forget why.</h2>
+          <p className="mt-5 text-[17px] leading-relaxed text-[var(--fg-muted)]">
+            Type the symbol, the prices and the size, and the result is worked out for you. Then mark how you felt and what went wrong. It all works on your phone, in the browser, with nothing to install.
+          </p>
+        </div>
+        <div className="-mb-24 flex justify-center gap-4 sm:-mb-40 sm:gap-8">
+          <div className={frame}><ProductShot name="phone-log" size={phone} sizes="260px" alt="Logging a EURUSD trade on a phone. The result, +$150, is worked out from the prices." /></div>
+          <div className={`${frame} mt-10 sm:mt-16`}><ProductShot name="phone-dashboard" size={phone} sizes="260px" alt="The dashboard on a phone, with net profit for the last 30 days." /></div>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
 
-function VisualHeader({ title, meta }: { title: string; meta: string }) {
-  return (
-    <div className="flex items-baseline justify-between mb-6">
-      <p className="text-sm font-semibold">{title}</p>
-      <p className="text-xs text-[var(--fg-subtle)]">{meta}</p>
-    </div>
-  )
-}
-
-function MistakeBars() {
-  const rows = [
-    { label: 'Revenge trading', cost: 2180, n: 4 },
-    { label: 'Moved stop loss', cost: 1240, n: 3 },
-    { label: 'FOMO entry', cost: 688, n: 2 },
-    { label: 'Oversized position', cost: 310, n: 1 },
-  ]
-  const max = rows[0].cost
-  return (
-    <>
-      <VisualHeader title="Cost of mistakes" meta="Last 30 days" />
-      <ul className="space-y-5">
-        {rows.map((r) => (
-          <li key={r.label}>
-            <div className="flex justify-between text-sm">
-              <span>{r.label} <span className="text-[var(--fg-subtle)] tabular-nums">· {r.n} trades</span></span>
-              <span className="tabular-nums font-medium text-rose-600 dark:text-rose-400">−{usd(r.cost)}</span>
-            </div>
-            <div className="mt-2 h-2 rounded-full bg-[var(--surface-3)] overflow-hidden">
-              <div className="h-full rounded-full bg-rose-500/80" style={{ width: `${(r.cost / max) * 100}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 pt-5 border-t border-[var(--card-border)] text-sm text-[var(--fg-muted)]">
-        Fix one habit: <span className="font-semibold text-[var(--foreground)]">stop trading after two losses</span> saves {usd(2180)}.
-      </p>
-    </>
-  )
-}
-
-function PropRules() {
-  const rules = [
-    { label: 'Daily loss limit', used: 3100, limit: 5000, tone: 'bg-amber-500', note: 'Warning at 70%' },
-    { label: 'Max drawdown', used: 3150, limit: 10000, tone: 'bg-[var(--fg-muted)]', note: '' },
-    { label: 'Profit target', used: 7420, limit: 10000, tone: 'bg-emerald-500', note: '' },
-  ]
-  return (
-    <>
-      <VisualHeader title="FTMO Challenge · $100,000" meta="Phase 1" />
-      <ul className="space-y-6">
-        {rules.map((r) => {
-          const pct = Math.round((r.used / r.limit) * 100)
-          return (
-            <li key={r.label}>
-              <div className="flex justify-between text-sm">
-                <span>{r.label}</span>
-                <span className="tabular-nums text-[var(--fg-muted)]">
-                  <span className="font-medium text-[var(--foreground)]">{usd(r.used).replace('.00', '')}</span> of {usd(r.limit).replace('.00', '')}
-                </span>
-              </div>
-              <div className="mt-2 h-2 rounded-full bg-[var(--surface-3)] overflow-hidden">
-                <div className={`h-full rounded-full ${r.tone}`} style={{ width: `${pct}%` }} />
-              </div>
-              <div className="mt-1.5 flex justify-between text-xs text-[var(--fg-subtle)]">
-                <span>{pct}% used</span>
-                {r.note && <span className="text-amber-700 dark:text-amber-400">{r.note}</span>}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-    </>
-  )
-}
-
-function MiniHeatmap() {
-  // Deterministic example month: positive = profit, negative = loss, 0 = no trade.
-  const days = [
-    0, 320, -140, 510, 220, 0, 0,
-    180, -420, 260, 640, -90, 0, 0,
-    410, 150, -230, 380, 90, 0, 0,
-    -310, 560, 240, -60, 720, 0, 0,
-    290, 130, 0, 0, 0, 0, 0,
-  ]
-  const max = 720
-  return (
-    <>
-      <VisualHeader title="October" meta="+$4,736 · 17 green days" />
-      <div className="grid grid-cols-7 gap-1.5 max-w-[340px] mx-auto">
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <div key={i} className="text-center text-[11px] text-[var(--fg-subtle)] pb-1">{d}</div>
-        ))}
-        {days.map((v, i) => (
-          <div
-            key={i}
-            className={`aspect-square rounded-[5px] ${v === 0 ? 'bg-[var(--surface-2)]' : ''}`}
-            style={v === 0 ? undefined : {
-              backgroundColor: `color-mix(in srgb, var(${v > 0 ? '--gain' : '--loss'}) ${18 + (Math.abs(v) / max) * 52}%, transparent)`,
-            }}
-          />
-        ))}
-      </div>
-    </>
-  )
-}
-
-function ReplayCandles() {
-  const candles = [
-    [40, 62, 36, 58], [58, 66, 50, 52], [52, 56, 40, 44], [44, 50, 34, 48], [48, 70, 46, 68],
-    [68, 74, 60, 62], [62, 64, 48, 50], [50, 58, 46, 56], [56, 80, 54, 78], [78, 86, 72, 84],
-    [84, 88, 70, 72], [72, 76, 64, 74],
-  ]
-  const toY = (v: number) => 120 - v
-  return (
-    <>
-      <VisualHeader title="XAUUSD · 15m replay" meta="Bar 112 of 480" />
-      <svg viewBox="0 0 300 110" className="w-full h-auto">
-        <line x1="0" x2="300" y1={toY(46)} y2={toY(46)} stroke="var(--loss)" strokeDasharray="4 4" strokeWidth="1" opacity="0.7" />
-        <line x1="0" x2="300" y1={toY(84)} y2={toY(84)} stroke="var(--gain)" strokeDasharray="4 4" strokeWidth="1" opacity="0.7" />
-        {candles.map(([o, h, l, c], i) => {
-          const x = 14 + i * 23
-          const up = c >= o
-          const color = up ? 'var(--gain)' : 'var(--loss)'
-          return (
-            <g key={i}>
-              <line x1={x} x2={x} y1={toY(h)} y2={toY(l)} stroke={color} strokeWidth="1.5" />
-              <rect x={x - 5} y={toY(Math.max(o, c))} width="10" height={Math.max(2, Math.abs(c - o))} fill={color} rx="1" />
-            </g>
-          )
-        })}
-      </svg>
-      <div className="mt-5 flex gap-2 text-xs">
-        <span className="px-2 py-1 rounded border border-[var(--card-border)] text-[var(--fg-muted)]">Stop 2,618.4</span>
-        <span className="px-2 py-1 rounded border border-[var(--card-border)] text-[var(--fg-muted)]">Target 2,671.0</span>
-        <span className="ml-auto px-2 py-1 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium">+2.4R simulated</span>
-      </div>
-    </>
-  )
-}
-
-// ─── How it works ────────────────────────────────────────────────────────────
 function HowItWorks() {
   const steps = [
-    { title: 'Import your trades', body: 'Upload an MT5 report or a CSV from your broker, or log trades by hand. Your history lands in one place.' },
-    { title: 'Tag what went wrong', body: 'Mark the trades where you broke a rule and how you felt. It takes a few seconds per trade.' },
-    { title: 'Fix the expensive habit', body: 'See which mistake costs you most, set one rule to tighten, and watch the number shrink week by week.' },
+    { title: 'Bring in your trades', body: 'Upload a MetaTrader report or a CSV, or type them in. Trades you already have are skipped.' },
+    { title: 'Mark what went wrong', body: 'Tag the trades where you broke a rule and how you felt. It takes a few seconds for each one.' },
+    { title: 'Fix the expensive habit', body: 'Start with the biggest line on the receipt. Next week, check whether it got smaller.' },
   ]
   return (
-    <section id="how-it-works" className="scroll-mt-16 border-y border-[var(--card-border)] bg-[var(--surface-1)]">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24">
-        <p className="eyebrow">How it works</p>
-        <h2 className="mt-3 text-4xl sm:text-5xl font-semibold tracking-[-0.03em] max-w-2xl leading-[1.05]">
-          Three steps, every week.
-        </h2>
-        <ol className="mt-14 grid md:grid-cols-3 gap-px bg-[var(--card-border)] border border-[var(--card-border)] rounded-xl overflow-hidden">
-          {steps.map((s, i) => (
-            <li key={s.title} className="bg-[var(--card-bg)] p-7 sm:p-8">
-              <span className="font-display text-sm font-semibold text-brand-600 dark:text-brand-400 tabular-nums">Step {i + 1}</span>
-              <h3 className="mt-3 text-xl font-semibold">{s.title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-[var(--fg-muted)]">{s.body}</p>
+    <section id="how-it-works" className="scroll-mt-16 border-t border-[var(--card-border)]">
+      <div className={`${WRAP} py-20 sm:py-28`}>
+        <h2 className={H2}>Three steps, every week.</h2>
+        <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
+          {steps.map((step, i) => (
+            <li key={step.title} className="border-t-2 border-[var(--foreground)] pt-5">
+              <h3 className="text-lg font-semibold tracking-[-0.01em]"><span className="tabular-nums">{i + 1}.</span> {step.title}</h3>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--fg-muted)]">{step.body}</p>
             </li>
           ))}
         </ol>
@@ -444,111 +172,98 @@ function HowItWorks() {
   )
 }
 
-// ─── Comparison ──────────────────────────────────────────────────────────────
 function SpreadsheetComparison() {
-  const rows: { label: string; sheet: string | boolean; tt: string | boolean }[] = [
-    { label: 'P&L, win rate and profit factor', sheet: 'Formulas you maintain', tt: true },
-    { label: 'Import from MT4 / MT5 reports', sheet: false, tt: true },
-    { label: 'Dollar cost of each mistake', sheet: false, tt: true },
-    { label: 'Prop firm drawdown tracking', sheet: 'Manual', tt: true },
-    { label: 'P&L calendar and equity curve', sheet: 'Build it yourself', tt: true },
-    { label: 'Screenshots and notes per trade', sheet: false, tt: true },
+  const rows: { label: string; sheet: string | false }[] = [
+    { label: 'Win rate and profit factor', sheet: 'Formulas you keep up' },
+    { label: 'Import from MT4 and MT5 reports', sheet: 'Copy and paste' },
+    { label: 'What each mistake costs', sheet: false },
+    { label: 'Prop firm loss limits', sheet: 'By hand' },
+    { label: 'Calendar and balance chart', sheet: 'Build it yourself' },
+    { label: 'Screenshots and notes on each trade', sheet: false },
   ]
-  const cell = (v: string | boolean) =>
-    v === true ? <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mx-auto" strokeWidth={2.25} aria-label="Yes" />
-      : v === false ? <Minus className="w-5 h-5 text-[var(--fg-subtle)] mx-auto" aria-label="No" />
-      : <span className="text-sm text-[var(--fg-subtle)]">{v}</span>
-
   return (
-    <section className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32 grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 items-start">
-      <div>
-        <p className="eyebrow">Still using a spreadsheet?</p>
-        <h2 className="mt-3 text-4xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.05]">
-          Review trades, not formulas.
-        </h2>
-        <p className="mt-5 text-lg text-[var(--fg-muted)] leading-relaxed">
-          A spreadsheet can store trades. It will not tell you that your moved stops cost more than your losing setups.
-        </p>
-      </div>
-      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="border-b border-[var(--card-border)]">
-              <th scope="col" className="px-4 sm:px-5 py-4 text-sm font-medium text-[var(--fg-subtle)]"><span className="sr-only">Feature</span></th>
-              <th scope="col" className="px-2 sm:px-4 py-4 text-[13px] sm:text-sm font-medium text-[var(--fg-subtle)] text-center w-[26%] sm:w-[28%]">Spreadsheet</th>
-              <th scope="col" className="px-2 sm:px-4 py-4 text-[13px] sm:text-sm font-semibold text-[var(--foreground)] text-center w-[28%] sm:w-[24%]">
-                <span className="inline-flex items-center gap-1.5"><span className="hidden sm:inline-flex"><Logo size={16} /></span> TradeTrackr</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--card-border)]">
-            {rows.map((r) => (
-              <tr key={r.label}>
-                <th scope="row" className="px-4 sm:px-5 py-4 text-[14px] sm:text-[15px] font-normal text-[var(--foreground)]">{r.label}</th>
-                <td className="px-2 sm:px-4 py-4 text-center">{cell(r.sheet)}</td>
-                <td className="px-2 sm:px-4 py-4 text-center bg-brand-500/[0.04]">{cell(r.tt)}</td>
+    <section className="border-t border-[var(--card-border)]">
+      <div className={`${WRAP} grid items-start gap-10 py-20 sm:py-28 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-16`}>
+        <div>
+          <h2 className={H2}>Review trades, not formulas.</h2>
+          <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-[var(--fg-muted)]">
+            A spreadsheet can hold your trades. It won&apos;t tell you that moving your stop costs more than your worst setup.
+          </p>
+        </div>
+        <div className="panel overflow-hidden">
+          <table className="w-full text-left text-[14px]">
+            <thead>
+              <tr className="border-b border-[var(--card-border)] text-[13px]">
+                <th scope="col" className="px-4 py-3.5 sm:px-5"><span className="sr-only">What you need</span></th>
+                <th scope="col" className="px-2 py-3.5 font-medium text-[var(--fg-subtle)] sm:px-4">Spreadsheet</th>
+                <th scope="col" className="px-3 py-3.5 text-center font-semibold sm:px-5">TradeTrackr</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-[var(--hairline)]">
+              {rows.map(row => (
+                <tr key={row.label}>
+                  <th scope="row" className="px-4 py-3.5 font-normal sm:px-5">{row.label}</th>
+                  <td className="px-2 py-3.5 text-[var(--fg-muted)] sm:px-4">{row.sheet || <Minus className="h-4 w-4 text-[var(--fg-subtle)]" aria-label="No" />}</td>
+                  <td className="px-3 py-3.5 sm:px-5"><Check className="mx-auto h-4 w-4 text-gain-700 dark:text-gain-400" strokeWidth={2.5} aria-label="Yes" /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   )
 }
 
-// ─── Pricing ─────────────────────────────────────────────────────────────────
 function PricingSection() {
   return (
     <section id="pricing" className="scroll-mt-16 border-t border-[var(--card-border)] bg-[var(--surface-1)]">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32">
-        <div className="max-w-2xl mb-12">
-          <h2 className="text-4xl font-semibold tracking-[-0.03em]">Cheaper than one revenge trade</h2>
-          <p className="mt-4 text-lg text-[var(--fg-muted)] leading-relaxed">
-            Start on Free. Move up when you want imports, unlimited trades or the prop firm tools.
-          </p>
-        </div>
+      <div className={`${WRAP} py-20 sm:py-28`}>
+        <h2 className={H2}>Cheaper than one revenge trade.</h2>
+        <p className="mb-10 mt-5 max-w-[54ch] text-[17px] leading-relaxed text-[var(--fg-muted)]">
+          Start on Free. Move up when you want imports, unlimited trades or the prop firm tools.
+        </p>
         <PricingCards mode="public" />
       </div>
     </section>
   )
 }
 
-// ─── FAQ ─────────────────────────────────────────────────────────────────────
 function Faq() {
   const faqs = [
     {
       q: 'Is there a free plan?',
-      a: 'Yes. The free plan includes up to 25 manually logged trades a month, the core metrics and the P&L calendar. No credit card is needed to start. Upgrade when you want imports and unlimited trades.',
+      a: `Yes. The free plan covers ${PLANS.free.tradesPerMonth} trades a month that you type in, the calendar, the core numbers and the cost of each mistake. You don't need a credit card. Upgrade when you want imports and unlimited trades.`,
     },
     {
       q: 'Which platforms can I import from?',
-      a: 'MetaTrader 5 detailed HTML reports, MetaTrader 4 and 5 statements, and CSV exports from most brokers. You can also log trades by hand.',
+      a: 'MetaTrader 4 and 5 reports, and CSV files from cTrader, Tradovate, NinjaTrader and most other platforms. If a column has an unusual name, you can match it yourself. Imports are part of Pro and Prop.',
     },
     {
       q: 'Which prop firms are supported?',
-      a: 'Rules are preloaded for FTMO, E8 Markets, FundedNext, The5%ers, Apex Trader Funding, Topstep, Goat Funded, Funding Pips, MyFundedFX and True Forex Funds.',
+      a: `Rules are built in for ${FIRMS.slice(0, -1).join(', ')} and ${FIRMS[FIRMS.length - 1]}. Firms change their rules, so check the numbers against your own contract.`,
     },
     {
       q: 'Is my trading account login safe?',
-      a: 'If you connect a trading account, the password is encrypted before it is stored, and broker requests run on our servers, never in your browser. Your journal data is private to your account.',
+      a: 'You never have to give us one: a report file is enough. If you do connect an account, the password is encrypted before it is stored, and requests to your broker run on our servers, not in your browser.',
     },
     {
       q: 'Does it work on my phone?',
-      a: 'Yes. TradeTrackr runs in any modern browser on desktop, tablet and phone, so you can log a trade the moment you close it.',
+      a: 'Yes. It runs in any modern browser on a computer, tablet or phone, so you can log a trade as soon as you close it.',
     },
   ]
   return (
     <section id="faq" className="scroll-mt-16 border-t border-[var(--card-border)]">
-      <div className="max-w-3xl mx-auto px-5 sm:px-8 py-24">
-        <h2 className="text-4xl font-semibold tracking-[-0.03em]">Questions traders ask</h2>
-        <div className="mt-10 divide-y divide-[var(--card-border)] border-y border-[var(--card-border)]">
-          {faqs.map((f) => (
-            <details key={f.q} className="group py-5">
-              <summary className="flex items-center justify-between gap-6 cursor-pointer list-none text-[17px] font-medium text-[var(--foreground)] [&::-webkit-details-marker]:hidden">
+      <div className={`${WRAP} grid gap-10 py-20 sm:py-28 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)] lg:gap-16`}>
+        <h2 className={H2}>Questions traders ask</h2>
+        <div className="divide-y divide-[var(--card-border)] border-y border-[var(--card-border)]">
+          {faqs.map(f => (
+            <details key={f.q} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <ChevronDown className="w-5 h-5 text-[var(--fg-subtle)] shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                <ChevronDown className="h-5 w-5 shrink-0 text-[var(--fg-subtle)] transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <p className="mt-3 text-[15px] leading-relaxed text-[var(--fg-muted)] pr-10">{f.a}</p>
+              <p className="max-w-[64ch] pb-6 text-[15px] leading-relaxed text-[var(--fg-muted)]">{f.a}</p>
             </details>
           ))}
         </div>
@@ -557,23 +272,15 @@ function Faq() {
   )
 }
 
-// ─── Final CTA ───────────────────────────────────────────────────────────────
 function FinalCta() {
   return (
-    <section className="px-5 sm:px-8 pb-24">
-      <div className="max-w-6xl mx-auto rounded-2xl bg-ink-950 dark:bg-[var(--surface-2)] dark:border dark:border-[var(--card-border)] px-6 sm:px-14 py-16 sm:py-20 grid lg:grid-cols-[1fr_auto] gap-10 items-end">
-        <div>
-          <h2 className="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.05] !text-white max-w-2xl">
-            Find your most expensive habit this week.
-          </h2>
-          <p className="mt-5 text-lg !text-ink-300 max-w-xl leading-relaxed">
-            Import last month&apos;s trades on a 7-day free trial and see what your mistakes cost. Or start on the Free plan, no card needed.
-          </p>
-        </div>
-        <Link href="/signup" className="btn-primary h-12 px-7 text-[15px] w-full sm:w-auto">
-          Start free
-          <ArrowRight className="w-4 h-4" strokeWidth={2.25} />
-        </Link>
+    <section className="bg-ink-950 dark:border-t dark:border-[var(--card-border)] dark:bg-[var(--surface-1)]">
+      <div className={`${WRAP} py-20 sm:py-24`}>
+        <h2 className={`${H2} max-w-[18ch] !text-white`}>Find your most expensive habit this week.</h2>
+        <p className="mt-5 max-w-[54ch] text-[17px] leading-relaxed !text-ink-300">
+          Start on the Free plan with no card, or import last month&apos;s trades on a {TRIAL_DAYS}-day free trial.
+        </p>
+        <Link href="/signup" className="btn-primary mt-9 h-12 w-full px-7 text-[15px] sm:w-auto">Start free</Link>
       </div>
     </section>
   )

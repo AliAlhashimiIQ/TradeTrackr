@@ -1,6 +1,10 @@
+import { fetchAllRows } from '@/lib/fetchAllRows';
+import { tradeKey } from '@/lib/tradeKey';
 import { createClient } from '@supabase/supabase-js';
 import axios from 'axios';
 import { decryptPassword } from '@/lib/crypto';
+import { pairDeals, type Deal } from '@/lib/dealPairing';
+import { getSymbolMultiplier } from '@/lib/forexUtils';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder';
@@ -15,10 +19,47 @@ interface ParsedMT5Trade {
   exit_price: number;
   quantity: number;
   lots: number;
+  /** After commission and swap. */
   profit_loss: number;
-  notes: string;
+  commission: number;
+  swap: number;
   account_id: string;
   user_id: string;
+}
+
+/** The parts of a MetaApi history deal that we use. */
+interface MetaApiDeal {
+  type?: string;
+  entryType?: string;
+  positionId?: string;
+  symbol?: string;
+  time: string;
+  price?: number;
+  volume?: number;
+  profit?: number;
+  commission?: number;
+  swap?: number;
+}
+
+const DAY_MS = 86_400_000;
+const PAGE_SIZE = 1000;
+const MAX_PAGES = 20;
+
+function toDeal(deal: MetaApiDeal): Deal | null {
+  const isTrade = deal.type === 'DEAL_TYPE_BUY' || deal.type === 'DEAL_TYPE_SELL';
+  if (!isTrade || !deal.symbol || !deal.entryType) return null;
+  return {
+    positionId: deal.positionId,
+    symbol: deal.symbol,
+    side: deal.type === 'DEAL_TYPE_BUY' ? 'buy' : 'sell',
+    entry: deal.entryType === 'DEAL_ENTRY_IN' ? 'in' : 'out',
+    time: new Date(deal.time).toISOString(),
+    price: deal.price ?? 0,
+    volume: deal.volume ?? 0,
+    profit: deal.profit ?? 0,
+    commission: deal.commission ?? 0,
+    swap: deal.swap ?? 0,
+  };
 }
 
 export async function performAccountSync(account: any, userId: string) {
@@ -35,7 +76,7 @@ export async function performAccountSync(account: any, userId: string) {
 
     if (account.connection_type === 'API') {
       if (!metaApiToken) {
-        throw new Error('MetaApi authentication token is not configured on the server. Please add META_API_TOKEN to your environment variables.');
+        throw new Error('Broker sync is not set up on this server yet.');
       }
 
       const apiHeaders = { 'auth-token': metaApiToken };
@@ -84,7 +125,7 @@ export async function performAccountSync(account: any, userId: string) {
       } catch (deployErr: any) {
         const errMsg = deployErr.response?.data?.message || deployErr.message;
         if (errMsg.includes('top up')) {
-          throw new Error('Please top up your MetaApi.cloud account to allow account deployment.');
+          throw new Error('Broker sync is out of credit. Please contact support.');
         }
         console.warn('[MetaApi Debug] Deploy status/error:', errMsg);
       }
@@ -102,11 +143,20 @@ export async function performAccountSync(account: any, userId: string) {
         const region = metaAccountData.region || 'new-york';
         const clientApiUrl = `https://mt-client-api-v1.${region}.agiliumtrade.ai`;
 
-        // Fetch historical deals
-        const dealsRes = await axios.get(
-          `${clientApiUrl}/users/current/accounts/${metaAccountId}/history-deals?limit=100`,
-          { headers: apiHeaders }
-        );
+        // Deals since a while before the last sync, so positions held for weeks still have their opening deal.
+        const lastSync = account.last_sync ? new Date(account.last_sync).getTime() : 0;
+        const from = new Date(lastSync ? lastSync - 90 * DAY_MS : Date.now() - 2 * 365 * DAY_MS).toISOString();
+        const to = new Date(Date.now() + DAY_MS).toISOString();
+        const metaDeals: MetaApiDeal[] = [];
+        for (let page = 0; page < MAX_PAGES; page++) {
+          const dealsRes = await axios.get(
+            `${clientApiUrl}/users/current/accounts/${metaAccountId}/history-deals/time/${encodeURIComponent(from)}/${encodeURIComponent(to)}`,
+            { headers: apiHeaders, params: { offset: page * PAGE_SIZE, limit: PAGE_SIZE } }
+          );
+          const batch: MetaApiDeal[] = Array.isArray(dealsRes.data) ? dealsRes.data : [];
+          metaDeals.push(...batch);
+          if (batch.length < PAGE_SIZE) break;
+        }
 
         // Get account details/balance
         const accDetailsRes = await axios.get(
@@ -118,51 +168,25 @@ export async function performAccountSync(account: any, userId: string) {
           newBalance = accDetailsRes.data.balance;
         }
 
-        // Map MetaApi deals to Trade schema
-        const deals = dealsRes.data || [];
-        deals.forEach((deal: any) => {
-          if (deal.entry === 'DEAL_ENTRY_IN' && deal.type === 'DEAL_TYPE_BALANCE') {
-            return;
-          }
-          if (deal.profit !== 0) {
-            const isBuy = deal.type === 'DEAL_TYPE_BUY';
-            tradesToInsert.push({
-              symbol: deal.symbol,
-              type: isBuy ? 'Long' : 'Short',
-              entry_time: new Date(deal.time).toISOString(),
-              exit_time: new Date(deal.time).toISOString(),
-              entry_price: deal.price,
-              exit_price: deal.price,
-              quantity: deal.volume,
-              lots: deal.volume,
-              profit_loss: deal.profit + (deal.commission || 0) + (deal.swap || 0),
-              notes: `MetaApi Synced Deal #${deal.id} | Comment: ${deal.comment || 'N/A'}`,
-              account_id: account.id,
-              user_id: userId,
-            });
-          }
-        });
+        tradesToInsert = pairDeals(metaDeals.map(toDeal).filter((d): d is Deal => d !== null)).map((trade) => ({
+          ...trade,
+          quantity: trade.lots * getSymbolMultiplier(trade.symbol),
+          account_id: account.id,
+          user_id: userId,
+        }));
       } else {
         finalStatus = 'DEPLOYING';
       }
     }
 
     // Check existing trades and insert
-    const { data: existingTrades, error: fetchErr } = await supabase
-      .from('trades')
-      .select('symbol, entry_time, lots')
-      .eq('user_id', userId);
-
-    if (fetchErr) throw fetchErr;
-
-    const existingKeys = new Set<string>();
-    (existingTrades || []).forEach((t: any) => {
-      existingKeys.add(`${t.symbol}|${t.entry_time}|${t.lots ?? 0}`);
-    });
+    const existingTrades = await fetchAllRows((from, to) =>
+      supabase.from('trades').select('symbol, entry_time, lots').eq('user_id', userId).order('id').range(from, to)
+    );
+    const existingKeys = new Set<string>(existingTrades.map(tradeKey));
 
     const newTrades = tradesToInsert.filter((t) => {
-      const key = `${t.symbol}|${t.entry_time}|${t.lots ?? 0}`;
-      if (existingKeys.has(key)) {
+      if (existingKeys.has(tradeKey(t))) {
         skipped++;
         return false;
       }
@@ -182,7 +206,8 @@ export async function performAccountSync(account: any, userId: string) {
         quantity: t.quantity,
         lots: t.lots,
         profit_loss: t.profit_loss,
-        notes: t.notes,
+        commission: t.commission,
+        swap: t.swap,
         account_id: t.account_id,
         mistakes: [],
         created_at: new Date().toISOString(),

@@ -1,993 +1,301 @@
-'use client'
+'use client';
 
-import React, { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useAuth } from '@/hooks/useAuth'
-import { useRouter } from 'next/navigation'
-import { supabase } from '@/lib/supabaseClient'
-import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout'
-import { TradingAccount } from '@/lib/types'
-import {
-  getTradingAccounts,
-  addTradingAccount,
-  updateTradingAccount,
-  deleteTradingAccount,
-  getUnassignedTradesCount,
-  assignLegacyTradesToAccount,
-} from '@/lib/tradingApi'
-import { toast } from 'react-hot-toast'
-import { useAccount } from '@/providers/AccountProvider'
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import useSWR from 'swr';
+import toast from 'react-hot-toast';
+import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
+import { MoreHorizontal, Plus, RefreshCw } from 'lucide-react';
+import AccountDialog from '@/components/accounts/AccountDialog';
+import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
+import ConfirmModal from '@/components/ui/ConfirmModal';
+import { LoadError, PageHeader, PageShell, Panel, Stat, StatStrip } from '@/components/ui/Page';
+import { useAccount } from '@/hooks/useAccount';
+import { useAuth } from '@/hooks/useAuth';
+import { usePlan } from '@/hooks/usePlan';
+import { useTrades } from '@/hooks/useTrades';
+import { accountBalance, normalizeAccount } from '@/lib/accounts';
+import { isBrokerSyncAvailable, syncAccounts } from '@/lib/accountSync';
+import { money, moneyTone, percent, plural, pnl } from '@/lib/format';
+import { PLANS } from '@/lib/plans';
+import { assignLegacyTradesToAccount, deleteTradingAccount } from '@/lib/tradingApi';
+import type { Trade, TradingAccount } from '@/lib/types';
 
-type TabType = 'accounts' | 'portfolios'
-type SyncStep = 'idle' | 'connect' | 'auth' | 'fetch' | 'db' | 'done'
+interface Totals { count: number; wins: number; net: number }
 
-const COMMON_SERVERS = [
-  'FinotiveMarkets-Server',
-  'FTMO-Server',
-  'FTMO-Server2',
-  'FundingPips-Server',
-  'FundedNext-Server',
-  'The5ers-Server',
-  'E8Funding-Server',
-  'Apex-Server',
-  'Topstep-Server'
-]
+const NO_TRADES: Totals = { count: 0, wins: 0, net: 0 };
+const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export default function AccountsPage() {
-  const { user, loading } = useAuth()
-  const { refreshAccounts: refreshGlobalAccounts } = useAccount()
-  const [unassignedCount, setUnassignedCount] = useState<number>(0)
-  const [isMigrating, setIsMigrating] = useState(false)
-  const [selectedMigrationAccountId, setSelectedMigrationAccountId] = useState<string>('')
-  const router = useRouter()
+  const { user } = useAuth();
+  const { accounts, isLoading: accountsLoading, refreshAccounts, setSelection } = useAccount();
+  const { trades, isLoading: tradesLoading, error, mutate } = useTrades('all', 'all');
+  const { plan, planName } = usePlan();
+  const { data: syncAvailable = false } = useSWR(user ? 'broker-sync-available' : null, isBrokerSyncAvailable, { revalidateOnFocus: false });
 
-  const [activeTab, setActiveTab] = useState<TabType>('accounts')
-  const [accounts, setAccounts] = useState<TradingAccount[]>([])
-  const [accountsLoading, setAccountsLoading] = useState(true)
-
-  // Add Account Modal
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false)
-  const [newAccName, setNewAccName] = useState('')
-  const [newAccNumber, setNewAccNumber] = useState('')
-  const [newAccServer, setNewAccServer] = useState('')
-  const [newAccPassword, setNewAccPassword] = useState('')
-  const [newAccType, setNewAccType] = useState<'LIVE' | 'DEMO'>('DEMO')
-  const [newAccPlatform, setNewAccPlatform] = useState('MT5')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
-  const [serverSearchOpen, setServerSearchOpen] = useState(false)
-  const [filteredServers, setFilteredServers] = useState<string[]>(COMMON_SERVERS)
-
-  const handleServerChange = (val: string) => {
-    setNewAccServer(val)
-    if (val.trim() === '') {
-      setFilteredServers(COMMON_SERVERS)
-    } else {
-      setFilteredServers(
-        COMMON_SERVERS.filter(s => s.toLowerCase().includes(val.toLowerCase()))
-      )
-    }
-  }
-
-  // Sync state
-  const [syncingAccountId, setSyncingAccountId] = useState<string | null>(null)
-  const [syncStep, setSyncStep] = useState<SyncStep>('idle')
-  const [syncProgress, setSyncProgress] = useState(0)
-
-  // Fetch Accounts
-  const fetchAccounts = async () => {
-    if (!user) return
-    try {
-      const data = await getTradingAccounts(user.id)
-      setAccounts(data)
-      const count = await getUnassignedTradesCount(user.id)
-      setUnassignedCount(count)
-      if (data.length > 0 && !selectedMigrationAccountId) {
-        setSelectedMigrationAccountId(data[0].id)
-      }
-    } catch (err) {
-      toast.error('Failed to load accounts')
-    } finally {
-      setAccountsLoading(false)
-    }
-  }
-
-  const handleMigrateTrades = async () => {
-    if (!user || !selectedMigrationAccountId || unassignedCount === 0) return
-    setIsMigrating(true)
-    try {
-      const count = await assignLegacyTradesToAccount(user.id, selectedMigrationAccountId)
-      toast.success(`Success! Assigned ${count} legacy trades to the selected account.`)
-      setUnassignedCount(0)
-    } catch (err) {
-      toast.error('Failed to migrate trades')
-    } finally {
-      setIsMigrating(false)
-    }
-  }
+  const [dialog, setDialog] = useState<{ open: boolean; account: TradingAccount | null }>({ open: false, account: null });
+  const [removing, setRemoving] = useState<TradingAccount | null>(null);
+  const [busy, setBusy] = useState(false);
+  /** An account id, or 'all'. */
+  const [syncing, setSyncing] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const [assignTo, setAssignTo] = useState('');
 
   useEffect(() => {
-    if (!loading && !user) router.push('/login')
-  }, [user, loading, router])
+    if (accounts.length && !accounts.some(a => a.id === assignTo)) setAssignTo(accounts[0].id);
+  }, [accounts, assignTo]);
 
-  useEffect(() => {
-    if (user?.id) {
-      fetchAccounts()
+  const totals = useMemo(() => {
+    const byAccount = new Map<string, Totals>();
+    for (const t of trades as Trade[]) {
+      const key = t.account_id ?? '';
+      const row = byAccount.get(key) ?? { ...NO_TRADES };
+      row.count += 1;
+      if (t.profit_loss > 0) row.wins += 1;
+      row.net += Number(t.profit_loss) || 0;
+      byAccount.set(key, row);
     }
-  }, [user?.id])
+    return byAccount;
+  }, [trades]);
 
-  // Handle Add Account
-  const handleAddAccount = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!user) return
-    if (!newAccNumber || !newAccServer || !newAccPassword) {
-      toast.error('Please fill in all required fields')
-      return
-    }
+  const loose = totals.get('')?.count ?? 0;
+  const rows = accounts.map(account => {
+    const t = totals.get(account.id) ?? NO_TRADES;
+    return { account, ...normalizeAccount(account), ...t, balance: accountBalance(account, t.net) };
+  });
+  const totalBalance = rows.reduce((sum, r) => sum + (r.balance ?? 0), 0);
+  const totalNet = rows.reduce((sum, r) => sum + r.net, 0);
+  const limit = PLANS[plan].accounts;
+  const full = limit !== null && accounts.length >= limit;
+  const anySynced = rows.some(r => r.synced);
 
-    setIsSubmitting(true)
+  const refresh = useCallback(async () => {
+    await Promise.all([refreshAccounts(), mutate()]);
+  }, [refreshAccounts, mutate]);
+
+  const sync = async (target: { accountId: string } | { all: true }) => {
+    setSyncing('all' in target ? 'all' : target.accountId);
+    setWaiting(false);
     try {
-      const finalName = newAccName.trim() || `${newAccServer.split('-')[0]} (${newAccNumber})`
-      await addTradingAccount({
-        user_id: user.id,
-        name: finalName,
-        account_number: newAccNumber,
-        server_name: newAccServer,
-        password: newAccPassword,
-        type: newAccType,
-        platform: newAccPlatform,
-        connection_type: 'API',
-      })
-      toast.success('Trading account added successfully')
-      setIsAddModalOpen(false)
-      // Reset form
-      setNewAccName('')
-      setNewAccNumber('')
-      setNewAccServer('')
-      setNewAccPassword('')
-      setNewAccType('DEMO')
-      setNewAccPlatform('MT5')
-      fetchAccounts()
-      refreshGlobalAccounts() // keep sidebar + import dropdown in sync
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to add trading account')
+      const { imported, failed } = await syncAccounts(target, () => setWaiting(true));
+      failed.forEach(f => toast.error(`${f.name}: ${f.reason}`, { duration: 7000 }));
+      if (!failed.length || imported) toast.success(imported ? `${plural(imported, 'new trade')} added` : 'No new trades');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Sync failed. Please try again.');
     } finally {
-      setIsSubmitting(false)
+      setSyncing(null);
+      setWaiting(false);
+      await refresh();
     }
-  }
+  };
 
-  // Handle Delete Account
-  const handleDeleteAccount = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to disconnect and delete account "${name}"? Synced trades will remain but will be unlinked.`)) {
-      return
-    }
+  const onSaved = async (account: TradingAccount, created: boolean) => {
+    setDialog({ open: false, account: null });
+    toast.success(created ? 'Account added' : 'Account saved');
+    await refresh();
+    if (created && account.connection_type === 'API') await sync({ accountId: account.id });
+  };
+
+  const remove = async () => {
+    if (!removing) return;
+    setBusy(true);
     try {
-      await deleteTradingAccount(id)
-      toast.success('Account deleted successfully')
-      fetchAccounts()
-      refreshGlobalAccounts() // keep sidebar + import dropdown in sync
-    } catch (err) {
-      toast.error('Failed to delete account')
+      await deleteTradingAccount(removing.id);
+      setSelection('all');
+      toast.success('Account removed');
+      setRemoving(null);
+      await refresh();
+    } catch {
+      toast.error('Could not remove the account. Please try again.');
+    } finally {
+      setBusy(false);
     }
-  }
+  };
 
-  // Helper to poll sync status of a deploying MetaApi account
-  const pollSyncStatus = async (accountId: string): Promise<boolean> => {
-    const { data: { session } } = await supabase.auth.getSession()
-    const token = session?.access_token
-    const headers: Record<string, string> = {}
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`
-    }
-
-    for (let i = 0; i < 20; i++) {
-      // Wait 3 seconds between polls
-      await new Promise(resolve => setTimeout(resolve, 3000))
-      
-      try {
-        const response = await fetch(`/api/accounts/sync/status?accountId=${accountId}`, { headers })
-        const result = await response.json()
-        if (response.ok && result.success) {
-          const status = result.account.connection_status
-          if (status === 'CONNECTED') {
-            return true
-          } else if (status === 'ERROR') {
-            return false
-          }
-        }
-      } catch (e) {
-        console.error('Polling error:', e)
-      }
-    }
-    return false
-  }
-
-  // Sync Single Account
-  const handleSyncAccount = async (accountId: string) => {
-    setSyncingAccountId(accountId)
-    setSyncStep('connect')
-    setSyncProgress(15)
-    
-    // Simulate multi-step progress for premium UI feeling
-    const progressTimer = (step: SyncStep, delay: number, nextProgress: number) => {
-      return new Promise<void>((resolve) => {
-        setTimeout(() => {
-          setSyncStep(step)
-          setSyncProgress(nextProgress)
-          resolve()
-        }, delay)
-      })
-    }
-
+  const assign = async () => {
+    if (!user || !assignTo) return;
+    setBusy(true);
     try {
-      await progressTimer('auth', 700, 45)
-
-      const { data: { session } } = await supabase.auth.getSession()
-      const token = session?.access_token
-
-      let response = await fetch('/api/accounts/sync', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ accountId }),
-      })
-
-      let result = await response.json()
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || 'Sync request failed')
-      }
-
-      let accountResult = result.results?.[0]
-      
-      if (accountResult?.status === 'DEPLOYING') {
-        // MetaApi cloud connection is still deploying. Start polling status.
-        setSyncStep('connect')
-        setSyncProgress(60)
-        
-        const pollSuccess = await pollSyncStatus(accountId)
-        if (!pollSuccess) {
-          throw new Error('MetaApi cloud account deployment failed or timed out. Please check server logs.')
-        }
-
-        setSyncStep('fetch')
-        setSyncProgress(80)
-
-        // Trigger sync again now that deployment is connected. This call will be fast.
-        response = await fetch('/api/accounts/sync', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ accountId }),
-        })
-        result = await response.json()
-        if (!response.ok || !result.success) {
-          throw new Error(result.error || 'Failed to pull trades after connection established')
-        }
-        accountResult = result.results?.[0]
-      }
-
-      setSyncStep('done')
-      setSyncProgress(100)
-      
-      if (accountResult?.status === 'ERROR') {
-        throw new Error(accountResult.errors?.[0] || 'Sync failed')
-      }
-
-      toast.success(
-        `Sync Complete! Imported ${accountResult?.imported || 0} new trades, skipped ${accountResult?.skipped || 0} duplicates.`
-      )
-      
-      setTimeout(() => {
-        setSyncingAccountId(null)
-        setSyncStep('idle')
-        setSyncProgress(0)
-        fetchAccounts()
-      }, 1000)
-
-    } catch (err: any) {
-      console.error(err)
-      toast.error(err.message || 'Sync failed')
-      setSyncingAccountId(null)
-      setSyncStep('idle')
-      setSyncProgress(0)
-      fetchAccounts()
+      const count = await assignLegacyTradesToAccount(user.id, assignTo);
+      toast.success(`${plural(count, 'trade')} moved to ${accounts.find(a => a.id === assignTo)?.name}`);
+      await refresh();
+    } catch {
+      toast.error('Could not move the trades. Please try again.');
+    } finally {
+      setBusy(false);
     }
-  }
+  };
 
-  // Sync All Accounts
-  const handleSyncAll = async () => {
-    if (accounts.length === 0) {
-      toast.error('No accounts connected to sync')
-      return
-    }
-    
-    setSyncingAccountId('all')
-    setSyncStep('connect')
-    setSyncProgress(20)
+  const item = 'block w-full rounded-md px-2.5 py-1.5 text-left text-sm text-[var(--foreground)] data-[focus]:bg-[var(--hover-bg)] disabled:opacity-50';
+  const addButton = (
+    <button type="button" onClick={() => setDialog({ open: true, account: null })} className="btn-primary h-9 py-0">
+      <Plus className="h-4 w-4" aria-hidden="true" />
+      Add account
+    </button>
+  );
 
-    const progressTimer = (step: SyncStep, delay: number, nextProgress: number) => {
-      return new Promise<void>((resolve) => {
-        setTimeout(() => {
-          setSyncStep(step)
-          setSyncProgress(nextProgress)
-          resolve()
-        }, delay)
-      })
-    }
-
-    try {
-      await progressTimer('auth', 800, 50)
-      
-      const { data: { session } } = await supabase.auth.getSession()
-      const token = session?.access_token
-
-      let response = await fetch('/api/accounts/sync', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ all: true }),
-      })
-
-      let result = await response.json()
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || 'Sync request failed')
-      }
-
-      const deployingAccounts = result.results?.filter((r: any) => r.status === 'DEPLOYING') || []
-
-      if (deployingAccounts.length > 0) {
-        setSyncStep('connect')
-        setSyncProgress(70)
-        
-        toast.loading(`Deploying cloud connections for ${deployingAccounts.length} account(s)...`, { id: 'sync-all-toast' })
-        const pollPromises = deployingAccounts.map((acc: any) => pollSyncStatus(acc.accountId))
-        const pollResults = await Promise.all(pollPromises)
-        toast.dismiss('sync-all-toast')
-
-        const successCount = pollResults.filter(Boolean).length
-        if (successCount > 0) {
-          setSyncStep('fetch')
-          setSyncProgress(90)
-          
-          // Re-sync all to pull deals for those that successfully connected
-          response = await fetch('/api/accounts/sync', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-            },
-            body: JSON.stringify({ all: true }),
-          })
-          result = await response.json()
-          if (!response.ok || !result.success) {
-            throw new Error(result.error || 'Failed to pull trades after connection established')
-          }
-        }
-      }
-
-      setSyncStep('done')
-      setSyncProgress(100)
-
-      let totalImported = 0
-      result.results?.forEach((r: any) => {
-        totalImported += r.imported || 0
-      })
-
-      toast.success(`Sync All Complete! Synced ${result.results?.length || 0} accounts, imported ${totalImported} new trades.`)
-      
-      setTimeout(() => {
-        setSyncingAccountId(null)
-        setSyncStep('idle')
-        setSyncProgress(0)
-        fetchAccounts()
-      }, 1000)
-
-    } catch (err: any) {
-      toast.error(err.message || 'Sync All failed')
-      setSyncingAccountId(null)
-      setSyncStep('idle')
-      setSyncProgress(0)
-      fetchAccounts()
-    }
-  }
-
-  if (loading) return null
-
-  // Stats calculation
-  const totalBalance = accounts.reduce((sum, acc) => sum + Number(acc.balance), 0)
-  const connectedCount = accounts.filter(acc => acc.connection_status === 'CONNECTED').length
+  const loading = accountsLoading || tradesLoading;
 
   return (
-    <>
-      <AuthenticatedLayout>
-      <div className="max-w-6xl mx-auto px-4 lg:px-6 py-8 space-y-8">
-        
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
-          <div>
-            <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">Accounts</h1>
-            <p className="text-sm text-[var(--fg-muted)] mt-1">
-              Connect MetaTrader once. New trades sync in without exporting statements.
-            </p>
-          </div>
+    <AuthenticatedLayout>
+      <PageShell>
+        <PageHeader
+          title="Accounts"
+          description="Keep each live, prop or demo account apart, then look at one at a time or all together."
+          actions={
+            <>
+              {anySynced && (
+                <button type="button" onClick={() => sync({ all: true })} disabled={syncing !== null} className="btn-secondary h-9 py-0">
+                  <RefreshCw className={`h-4 w-4 ${syncing === 'all' ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  {syncing === 'all' ? 'Syncing…' : 'Sync all'}
+                </button>
+              )}
+              {!full && addButton}
+            </>
+          }
+        />
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={handleSyncAll}
-              disabled={syncingAccountId !== null || accounts.length === 0}
-              className="btn-secondary flex-1 sm:flex-none h-10 px-3.5 disabled:opacity-50"
-            >
-              <svg
-                className={`w-4 h-4 ${syncingAccountId === 'all' ? 'animate-spin' : ''}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-              </svg>
-              Sync all
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsAddModalOpen(true)}
-              className="btn-primary flex-1 sm:flex-none h-10 px-4"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v14M5 12h14" />
-              </svg>
-              Connect account
-            </button>
-          </div>
-        </div>
+        {error && <LoadError what="your trades" onRetry={() => mutate()} />}
 
-        <section aria-label="Accounts summary" className="card !p-0 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--hairline)]">
-          <div className="p-5">
-            <p className="text-xs font-medium text-[var(--fg-subtle)] mb-3">Total balance</p>
-            <p className="text-[26px] leading-none font-semibold tabular-nums text-[var(--foreground)]">
-              ${totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </p>
-            <p className="mt-2 text-xs text-[var(--fg-subtle)]">Across all linked accounts</p>
-          </div>
-          <div className="p-5">
-            <p className="text-xs font-medium text-[var(--fg-subtle)] mb-3">Connected</p>
-            <p className="text-[26px] leading-none font-semibold tabular-nums text-[var(--foreground)]">
-              {connectedCount}<span className="text-base font-normal text-[var(--fg-subtle)]"> of {accounts.length}</span>
-            </p>
-            <p className="mt-2 text-xs text-[var(--fg-subtle)]">{connectedCount === accounts.length ? 'All accounts are online' : 'Some accounts need a sync'}</p>
-          </div>
-          <div className="p-5">
-            <p className="text-xs font-medium text-[var(--fg-subtle)] mb-3">Account slots</p>
-            <p className="text-[26px] leading-none font-semibold tabular-nums text-[var(--foreground)]">
-              {accounts.length}<span className="text-base font-normal text-[var(--fg-subtle)]"> of 3 used</span>
-            </p>
-            <div className="mt-3 h-1.5 w-full rounded-full bg-[var(--surface-2)] overflow-hidden" aria-hidden="true">
-              <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.min(100, (accounts.length / 3) * 100)}%` }} />
-            </div>
-          </div>
-        </section>
-
-        {/* Sync Progress Banner (When Syncing) */}
-        <AnimatePresence>
-          {syncingAccountId && (
-            <motion.div
-              initial={{ opacity: 0, height: 0, y: -10 }}
-              animate={{ opacity: 1, height: 'auto', y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -10 }}
-              className="overflow-hidden"
-            >
-              <div className="p-5 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-[var(--foreground)] space-y-3 relative">
-                {/* Glow */}
-                
-                <div className="flex items-center justify-between relative z-10">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400">
-                      <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-semibold text-[var(--foreground)]">
-                        {syncingAccountId === 'all' 
-                          ? 'Syncing all accounts…' 
-                          : `Syncing account: ${accounts.find(a => a.id === syncingAccountId)?.name}...`}
-                      </h4>
-                      <p className="text-xs text-gray-400 mt-0.5">
-                        {syncStep === 'connect' && 'Connecting to the MetaTrader server…'}
-                        {syncStep === 'auth' && 'Checking login and server…'}
-                        {syncStep === 'fetch' && 'Downloading your trade history…'}
-                        {syncStep === 'db' && 'Saving new trades and skipping duplicates…'}
-                        {syncStep === 'done' && 'Sync complete.'}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-sm font-bold text-indigo-400 tabular-nums">{syncProgress}%</span>
-                </div>
-                
-                {/* Bar */}
-                <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden relative z-10">
-                  <div 
-                    className="bg-brand-600 hover:bg-brand-700 h-full rounded-full transition-all duration-300"
-                    style={{ width: `${syncProgress}%` }}
-                  />
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Legacy Trades Migration Panel */}
-        {unassignedCount > 0 && accounts.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-5 rounded-2xl border border-amber-500/20 bg-amber-500/5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left"
-          >
-            <div className="space-y-1">
-              <h3 className="text-white font-bold flex items-center gap-2">
-                <svg className="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                Legacy Unassigned Trades Detected
-              </h3>
-              <p className="text-gray-400 text-xs leading-relaxed max-w-2xl">
-                You have <strong className="text-white">{unassignedCount} trades</strong> logged without an associated trading account. You can bulk-assign all of them to one of your accounts to make them visible under individual account analytics.
+        {loading ? (
+          <div className="panel h-64 animate-pulse" aria-busy="true" aria-label="Loading accounts" />
+        ) : accounts.length === 0 ? (
+          <Panel>
+            <div className="mx-auto max-w-md py-10 text-center">
+              <h2 className="font-sans text-lg font-semibold text-[var(--foreground)]">Add your first account</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
+                Your results are grouped by account, and drawdown is measured from its starting balance.
+                {loose > 0 && ` You already have ${plural(loose, 'trade')}. You can move them into the account next.`}
               </p>
+              <div className="mt-5 flex justify-center">{addButton}</div>
             </div>
-            <div className="flex items-center gap-2.5 w-full md:w-auto">
-              <select
-                value={selectedMigrationAccountId}
-                onChange={(e) => setSelectedMigrationAccountId(e.target.value)}
-                className="input text-xs py-2 bg-[#0a0b0f] border-white/[0.06] focus:border-indigo-500/50 w-full md:w-48 [color-scheme:dark]"
-              >
-                {accounts.map((acc) => (
-                  <option key={acc.id} value={acc.id}>
-                    {acc.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                onClick={handleMigrateTrades}
-                disabled={isMigrating || !selectedMigrationAccountId}
-                className="px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-black font-semibold rounded-xl text-xs transition-all whitespace-nowrap flex items-center gap-1.5"
-              >
-                {isMigrating ? 'Assigning...' : 'Assign Trades'}
-              </button>
-            </div>
-          </motion.div>
-        )}
+          </Panel>
+        ) : (
+          <>
+            <StatStrip columns={3} label="All accounts">
+              <Stat label="Total balance" value={money(totalBalance)} className="col-span-2 sm:col-span-1" />
+              <Stat label="Net result" value={pnl(totalNet)} tone={moneyTone(totalNet)} hint="After costs, every logged trade" />
+              <Stat
+                label="Accounts"
+                value={accounts.length}
+                hint={limit === null ? `Unlimited on ${planName}` : (
+                  <>
+                    {limit} on the {planName} plan
+                    {full && <>. <Link href="/settings?tab=billing" className="font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">Add more</Link></>}
+                  </>
+                )}
+              />
+            </StatStrip>
 
-        {/* Main Grid/Table */}
-        <div className="card overflow-hidden">
-          {accountsLoading ? (
-            <div className="p-8 space-y-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-16 rounded-xl bg-white/[0.02] animate-pulse" />
-              ))}
-            </div>
-          ) : accounts.length === 0 ? (
-            <div className="p-16 text-center space-y-4">
-              <div className="w-16 h-16 rounded-2xl bg-white/[0.02] border border-white/[0.04] flex items-center justify-center mx-auto text-gray-600">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                </svg>
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-white font-semibold">No accounts connected</h3>
-                <p className="text-gray-500 text-sm max-w-sm mx-auto">
-                  Connect your MT5 account via API to track your trades automatically in real time without importing HTML files.
+            {loose > 0 && (
+              <section className="panel flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-[var(--fg-muted)]">
+                  <span className="font-semibold text-[var(--foreground)]">{plural(loose, 'trade')}</span> {loose === 1 ? 'is' : 'are'} not in any account.
                 </p>
-              </div>
-              <button
-                onClick={() => setIsAddModalOpen(true)}
-                className="inline-flex px-5 py-2.5 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-xl text-sm font-semibold transition-all"
-              >
-                + Link MT5 Account
-              </button>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="border-b border-white/[0.06] bg-white/[0.01]">
+                <div className="flex gap-2">
+                  <select aria-label="Account to move them to" value={assignTo} onChange={e => setAssignTo(e.target.value)} className="input h-9 min-w-0 flex-1 py-0 sm:w-52">
+                    {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  </select>
+                  <button type="button" onClick={assign} disabled={busy} className="btn-secondary h-9 shrink-0 py-0">Move them</button>
+                </div>
+              </section>
+            )}
+
+            {syncing && waiting && (
+              <p role="status" className="text-sm text-[var(--fg-muted)]">Connecting to the broker. The first time takes up to a minute.</p>
+            )}
+
+            <Panel flush>
+              <table className="ledger-table">
+                <thead>
                   <tr>
-                    {['Name', 'Number', 'Server', 'Type', 'Platform', 'Balance', 'Connection', 'Last Sync', 'Actions'].map((h) => (
-                      <th key={h} className="p-4 text-xs font-semibold text-gray-500">{h}</th>
-                    ))}
+                    <th>Account</th>
+                    <th className="hidden md:table-cell">Kind</th>
+                    <th className="num hidden lg:table-cell">Trades</th>
+                    <th className="num hidden lg:table-cell">Win rate</th>
+                    <th className="num hidden sm:table-cell">Net result</th>
+                    <th className="num">Balance</th>
+                    <th className="hidden md:table-cell">Updated</th>
+                    <th><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04]">
-                  {accounts.map((acc) => {
-                    const isSyncing = syncingAccountId === acc.id || syncingAccountId === 'all'
+                <tbody>
+                  {rows.map(row => {
+                    const { account } = row;
+                    const running = syncing === 'all' ? row.synced : syncing === account.id;
                     return (
-                      <tr key={acc.id} className="hover:bg-white/[0.01] transition-colors relative group">
-                        
-                        {/* Name with connection dot */}
-                        <td className="p-4 font-semibold text-[var(--foreground)]">
-                          <div className="flex items-center gap-2.5">
-                            <div className="relative flex h-2.5 w-2.5">
-                              {acc.connection_status === 'CONNECTED' && (
-                                <>
-                                  <span className="hidden absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                                </>
-                              )}
-                              {acc.connection_status === 'DEPLOYING' && (
-                                <>
-                                  <span className="hidden absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" title="Deploying cloud MT5 connection..."></span>
-                                </>
-                              )}
-                              {acc.connection_status === 'ERROR' && (
-                                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" title="Connection error"></span>
-                              )}
-                              {acc.connection_status === 'DISCONNECTED' && (
-                                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-gray-600" title="Disconnected"></span>
-                              )}
-                            </div>
-                            {acc.name}
-                          </div>
-                        </td>
-                        
-                        <td className="p-4 text-[var(--fg-muted)] font-mono">{acc.account_number}</td>
-                        <td className="p-4 text-gray-400 max-w-[150px] truncate" title={acc.server_name}>{acc.server_name}</td>
-                        
-                        {/* Type Badge */}
-                        <td className="p-4">
-                          <span className={`px-2 py-0.5 rounded-full text-[12px] font-medium border ${
-                            acc.type === 'LIVE'
-                              ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                              : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                          }`}>
-                            {acc.type}
+                      <tr key={account.id}>
+                        <td className="max-w-0 w-full sm:w-[34%]">
+                          <Link
+                            href="/dashboard"
+                            onClick={() => setSelection([account.id])}
+                            className="block truncate font-semibold text-[var(--foreground)] underline-offset-4 hover:underline"
+                          >
+                            {account.name}
+                          </Link>
+                          <span className="mt-0.5 block truncate text-[13px] text-[var(--fg-subtle)]">
+                            {[account.platform, account.server_name, account.account_number].filter(Boolean).join(', ')}
                           </span>
                         </td>
-                        
-                        {/* Platform with MetaTrader logo mock */}
-                        <td className="p-4 font-semibold text-gray-300">
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-5 h-5 rounded bg-blue-600/10 text-blue-400 flex items-center justify-center text-[11px] font-black border border-blue-500/20">
-                              M
-                            </div>
-                            {acc.platform}
-                          </div>
+                        <td className="hidden whitespace-nowrap md:table-cell">{row.typeLabel}</td>
+                        <td className="num hidden lg:table-cell">{row.count}</td>
+                        <td className="num hidden lg:table-cell">{row.count ? percent((row.wins / row.count) * 100) : '–'}</td>
+                        <td className={`num hidden font-semibold sm:table-cell ${row.count ? moneyTone(row.net) : ''}`}>{row.count ? pnl(row.net) : '–'}</td>
+                        <td className="num font-semibold text-[var(--foreground)]">
+                          {row.balance === null ? '–' : money(row.balance)}
+                          {row.count > 0 && <span className={`block text-[13px] font-medium sm:hidden ${moneyTone(row.net)}`}>{pnl(row.net)}</span>}
                         </td>
-                        
-                        <td className="p-4 font-semibold text-[var(--foreground)] tabular-nums">
-                          ${Number(acc.balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        <td className="hidden whitespace-nowrap md:table-cell">
+                          {running ? 'Syncing…'
+                            : !row.synced ? 'By hand'
+                            : row.status === 'ERROR' ? <span className="text-[var(--loss)]">Can&apos;t connect</span>
+                            : account.last_sync ? when(account.last_sync)
+                            : 'Not synced yet'}
                         </td>
-                        
-                        {/* Connection Method */}
-                        <td className="p-4">
-                          <span className="text-xs font-mono font-bold px-2 py-0.5 bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] rounded-md shadow-sm">
-                            {acc.connection_type}
-                          </span>
-                        </td>
-                        
-                        <td className="p-4 text-xs text-gray-500">
-                          {acc.last_sync 
-                            ? new Date(acc.last_sync).toLocaleDateString(undefined, {
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })
-                            : 'Never'
-                          }
-                        </td>
-                        
-                        {/* Actions */}
-                        <td className="p-4">
-                          <div className="flex items-center gap-1.5">
-                            {/* Wrench Config */}
-                            <button
-                              className="p-2 text-gray-500 hover:text-[var(--foreground)] hover:bg-white/5 rounded-lg transition-all"
-                              title="Configure Settings"
-                              disabled={isSyncing}
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                              </svg>
-                            </button>
-                            
-                            {/* Sync */}
-                            <button
-                              onClick={() => handleSyncAccount(acc.id)}
-                              disabled={isSyncing}
-                              className={`p-2 rounded-lg transition-all ${
-                                isSyncing 
-                                  ? 'text-indigo-400 bg-indigo-500/10' 
-                                  : 'text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10'
-                              }`}
-                              title="Sync account history"
-                            >
-                              <svg 
-                                className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} 
-                                fill="none" 
-                                stroke="currentColor" 
-                                viewBox="0 0 24 24"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-                              </svg>
-                            </button>
-                            
-                            {/* Share */}
-                            <button
-                              className="p-2 text-gray-500 hover:text-[var(--foreground)] hover:bg-white/5 rounded-lg transition-all"
-                              title="Share Performance"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 10.742l4.684-2.342m0 7.2l-4.684-2.342M19 12a3 3 0 11-6 0 3 3 0 016 0zM6 6a3 3 0 11-6 0 3 3 0 016 0zm0 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                              </svg>
-                            </button>
-                            
-                            {/* Edit */}
-                            <button
-                              className="p-2 text-gray-500 hover:text-[var(--foreground)] hover:bg-white/5 rounded-lg transition-all"
-                              title="Edit Account Details"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                              </svg>
-                            </button>
-                            
-                            {/* Delete */}
-                            <button
-                              onClick={() => handleDeleteAccount(acc.id, acc.name)}
-                              disabled={isSyncing}
-                              className="p-2 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
-                              title="Delete account link"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                              </svg>
-                            </button>
-                          </div>
+                        <td className="w-0">
+                          <Menu>
+                            <MenuButton aria-label={`More for ${account.name}`} className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--fg-subtle)] hover:bg-[var(--surface-3)] hover:text-[var(--foreground)]">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </MenuButton>
+                            <MenuItems anchor={{ to: 'bottom end', gap: 4, padding: 8 }} className="z-50 w-44 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-1 shadow-xl focus:outline-none">
+                              {row.synced && (
+                                <MenuItem>
+                                  <button type="button" disabled={syncing !== null} onClick={() => sync({ accountId: account.id })} className={item}>Sync now</button>
+                                </MenuItem>
+                              )}
+                              {!row.synced && <MenuItem><Link href="/import" onClick={() => setSelection([account.id])} className={item}>Import trades</Link></MenuItem>}
+                              <MenuItem><button type="button" onClick={() => setDialog({ open: true, account })} className={item}>Edit</button></MenuItem>
+                              <MenuItem><button type="button" onClick={() => setRemoving(account)} className={`${item} !text-[var(--loss)]`}>Remove</button></MenuItem>
+                            </MenuItems>
+                          </Menu>
                         </td>
                       </tr>
-                    )
+                    );
                   })}
                 </tbody>
               </table>
-            </div>
-          )}
-        </div>
-        
-        {/* Helper Note */}
-        <div className="card p-5 border border-white/[0.04] bg-white/[0.01]">
-          <h4 className="text-sm font-semibold text-[var(--foreground)] mb-2 flex items-center gap-2">
-            <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            About MT5 API Synchronization
-          </h4>
-          <p className="text-xs text-gray-500 leading-relaxed">
-            TradeTrackr connects to MetaTrader cloud terminal managers to synchronize trades directly. 
-            All trades are checked for duplicates before being appended. Deleting an account link will not delete the trades 
-            already synced to your journal.
-          </p>
-        </div>
-      </div>
-      </AuthenticatedLayout>
-
-      {/* Add Account Modal */}
-      <AnimatePresence>
-        {isAddModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsAddModalOpen(false)}
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            />
-            
-            {/* Modal Body */}
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0, y: 15 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.96, opacity: 0, y: 15 }}
-              className="relative w-full max-w-lg bg-[#0e1017] border border-white/[0.08] rounded-3xl shadow-2xl overflow-hidden z-10 p-6 space-y-6"
-            >
-              {/* Neon Glow */}
-              
-              {/* Modal Top Header (Back & Close) */}
-              <div className="flex items-center justify-between text-gray-400">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="flex items-center gap-1.5 text-xs font-semibold hover:text-[var(--foreground)] transition-colors"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-                  </svg>
-                  Back
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="p-1.5 hover:bg-white/5 hover:text-[var(--foreground)] rounded-lg transition-all"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* MT5 Logo & Title */}
-              <div className="flex flex-col items-center justify-center text-center space-y-2">
-                <div className="relative flex items-center justify-center">
-                  {/* Glowing background */}
-                  <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full" />
-                  
-                  <svg className="w-14 h-14 relative z-10" viewBox="0 0 48 48" fill="none">
-                    <circle cx="24" cy="14" r="8" fill="#0070db" />
-                    <circle cx="15" cy="29" r="8" fill="#15b472" />
-                    <circle cx="33" cy="29" r="8" fill="#06b6d4" />
-                    <circle cx="24" cy="24" r="9" fill="#eab308" stroke="#0e1017" strokeWidth="2" />
-                    <text x="24" y="27.5" textAnchor="middle" fill="#0e1017" fontSize="11" fontWeight="900" fontFamily="sans-serif">5</text>
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-[var(--foreground)] tracking-tight">MT5</h3>
-                  <p className="text-gray-500 text-[11px] mt-0.5">Link your MetaTrader 5 account credentials to sync trades</p>
-                </div>
-              </div>
-
-              <form onSubmit={handleAddAccount} className="space-y-4">
-                
-                {/* Name (optional) */}
-                <div className="relative">
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="text-xs font-semibold text-gray-400">Name (optional)</label>
-                  </div>
-                  <input
-                    type="text"
-                    maxLength={50}
-                    value={newAccName}
-                    onChange={(e) => setNewAccName(e.target.value)}
-                    placeholder="e.g. Personal Live Account"
-                    className="input w-full text-sm py-2.5 bg-[#0a0b0f] border-white/[0.06] focus:border-indigo-500/50"
-                  />
-                  <div className="text-[11px] text-gray-600 text-right mt-1 font-mono">
-                    {newAccName.length}/50
-                  </div>
-                </div>
-
-                {/* Select Server * */}
-                <div className="relative">
-                  <label className="block text-xs font-semibold text-gray-400 mb-1">Select Server *</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      required
-                      value={newAccServer}
-                      onChange={(e) => handleServerChange(e.target.value)}
-                      onFocus={() => setServerSearchOpen(true)}
-                      onBlur={() => setTimeout(() => setServerSearchOpen(false), 200)}
-                      placeholder="e.g. FinotiveMarkets-Server"
-                      className="input w-full text-sm py-2.5 pr-10 bg-[#0a0b0f] border-white/[0.06] focus:border-indigo-500/50"
-                    />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                  
-                  {/* Autocomplete Dropdown */}
-                  {serverSearchOpen && filteredServers.length > 0 && (
-                    <div className="absolute z-30 w-full mt-1 bg-[#12141d] border border-white/[0.08] rounded-xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-white/[0.04] scrollbar-thin">
-                      {filteredServers.map((srv) => (
-                        <button
-                          key={srv}
-                          type="button"
-                          onMouseDown={() => {
-                            setNewAccServer(srv)
-                            setServerSearchOpen(false)
-                          }}
-                          className="w-full text-left px-4 py-2.5 text-xs text-gray-300 hover:text-[var(--foreground)] hover:bg-indigo-600/20 transition-all font-medium"
-                        >
-                          {srv}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  
-                  <span className="block text-[11px] text-gray-600 mt-1">
-                    Server Missing from the list? Just type in the server name
-                  </span>
-                </div>
-
-                {/* Account ID * and Password * */}
-                <div className="grid grid-cols-2 gap-4">
-                  {/* Account ID * */}
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-400 mb-1">Account ID *</label>
-                    <input
-                      type="text"
-                      required
-                      value={newAccNumber}
-                      onChange={(e) => setNewAccNumber(e.target.value)}
-                      placeholder="e.g. 80142705"
-                      className="input w-full text-sm py-2.5 bg-[#0a0b0f] border-white/[0.06] focus:border-indigo-500/50 font-mono"
-                    />
-                  </div>
-                  
-                  {/* Account Password * */}
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-400 mb-1">Account Password *</label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={newAccPassword}
-                        onChange={(e) => setNewAccPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="input w-full text-sm py-2.5 pr-10 bg-[#0a0b0f] border-white/[0.06] focus:border-indigo-500/50"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors"
-                      >
-                        {showPassword ? (
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                          </svg>
-                        ) : (
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Submit buttons (Cancel & Confirm) */}
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.04]">
-                  <button
-                    type="button"
-                    onClick={() => setIsAddModalOpen(false)}
-                    className="px-5 py-2.5 text-sm font-semibold border border-white/[0.08] hover:border-white/[0.15] text-gray-300 hover:text-[var(--foreground)] rounded-xl bg-white/[0.02] hover:bg-white/[0.04] transition-all"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || !newAccNumber || !newAccServer || !newAccPassword}
-                    className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-all shadow-lg disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                        </svg>
-                        Linking...
-                      </>
-                    ) : (
-                      'Confirm'
-                    )}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
+            </Panel>
+          </>
         )}
-      </AnimatePresence>
-    </>
-  )
+      </PageShell>
+
+      <AccountDialog
+        open={dialog.open}
+        account={dialog.account}
+        syncAvailable={syncAvailable}
+        onClose={() => setDialog(d => ({ ...d, open: false }))}
+        onSaved={onSaved}
+      />
+      <ConfirmModal
+        isOpen={removing !== null}
+        onClose={() => setRemoving(null)}
+        onConfirm={remove}
+        title={`Remove ${removing?.name ?? 'account'}?`}
+        description="Its trades stay in your journal, without an account. The saved login is deleted."
+        confirmLabel="Remove account"
+        variant="danger"
+        isLoading={busy}
+      />
+    </AuthenticatedLayout>
+  );
 }

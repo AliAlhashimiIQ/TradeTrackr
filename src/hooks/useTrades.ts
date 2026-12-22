@@ -28,8 +28,8 @@ export function useTrades(dateRange: DateRange, accountSelection?: AccountSelect
       default:    startDate.setDate(endDate.getDate() - 30)
     }
     
-    const startDateStr = startDate.toISOString()
-    const endDateStr   = endDate.toISOString()
+    // "All" has no bounds. Broker times can run ahead of ours, and those trades must still count.
+    const startDateStr = dateRange === 'all' ? undefined : startDate.toISOString()
 
     // Resolve account filter
     const accountIds: string[] | undefined =
@@ -41,7 +41,6 @@ export function useTrades(dateRange: DateRange, accountSelection?: AccountSelect
     const [tradesData, profileRes, accountsRes] = await Promise.all([
       getAllTrades(user.id, {
         startDate: startDateStr,
-        endDate:   endDateStr,
         accountIds,
       }),
       supabase.from('profiles').select('settings').eq('id', user.id).single(),

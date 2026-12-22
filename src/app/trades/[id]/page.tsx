@@ -1,265 +1,286 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/lib/supabaseClient';
-import { Trade } from '@/lib/types';
-import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { ChevronLeft, ChevronRight, Pencil, Share2, Trash2 } from 'lucide-react';
+import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
+import ChipPicker from '@/components/trades/ChipPicker';
+import TradeNotFound from '@/components/trades/TradeNotFound';
+import TradeShareDialog from '@/components/trades/TradeShareDialog';
+import ConfirmModal from '@/components/ui/ConfirmModal';
+import { LoadError, PageHeader, PageShell, PageTabs, Panel, Stat, StatStrip } from '@/components/ui/Page';
+import { useAccount } from '@/hooks/useAccount';
+import { useSetups } from '@/hooks/useSetups';
+import { useTrade } from '@/hooks/useTrade';
+import { useTradeActions } from '@/hooks/useTradeActions';
+import { calculatePips, usesLots } from '@/lib/forexUtils';
+import { localDay, money, moneyTone, plural, pnl, price } from '@/lib/format';
+import { calculateMistakeCost } from '@/lib/mistakeCost';
+import { heldFor, rMultiple } from '@/lib/tradeResult';
+import { byUse, MOODS, PRESET_MISTAKES, PRESET_TAGS } from '@/lib/tradeVocab';
+import type { Trade } from '@/lib/types';
 import { resolveTradingViewUrl } from '@/lib/utils';
-import { ArrowLeft, Edit3, AlertTriangle, ExternalLink } from 'lucide-react';
 
-export default function TradeDetailPage({ params }: { params: { id: string } }) {
-  const { user, loading } = useAuth();
+const PriceChart = dynamic(() => import('@/components/trades/PriceChart'), { ssr: false, loading: () => <div className="h-[420px]" aria-busy="true" /> });
+
+const NOTE_DELAY = 900;
+
+/** Saves on its own a moment after typing stops, and when leaving the field. */
+function Notes({ trade, onSave }: { trade: Trade; onSave: (notes: string) => Promise<boolean> }) {
+  const [value, setValue] = useState(trade.notes || '');
+  const [status, setStatus] = useState<'' | 'saving' | 'saved' | 'failed'>('');
+  const saved = useRef(trade.notes || '');
+  const latest = useRef(value);
+  latest.current = value;
+  const save = useRef(onSave);
+  save.current = onSave;
+
+  const commit = async () => {
+    const text = latest.current;
+    if (text === saved.current) return;
+    const before = saved.current;
+    saved.current = text;
+    setStatus('saving');
+    const ok = await save.current(text);
+    if (!ok) saved.current = before;
+    setStatus(ok ? 'saved' : 'failed');
+  };
+
+  useEffect(() => {
+    if (value === saved.current) return;
+    const timer = setTimeout(() => void commit(), NOTE_DELAY);
+    return () => clearTimeout(timer);
+  }, [value]);
+
+  // Leaving the page before the timer runs must not lose the last words.
+  useEffect(() => () => {
+    if (latest.current !== saved.current) void save.current(latest.current);
+  }, []);
+
+  return (
+    <Panel
+      title="Notes"
+      action={<span aria-live="polite" className={`text-[13px] ${status === 'failed' ? 'text-[var(--loss)]' : 'text-[var(--fg-subtle)]'}`}>{{ '': '', saving: 'Saving…', saved: 'Saved', failed: 'Not saved' }[status]}</span>}
+    >
+      <textarea
+        aria-label="Notes"
+        rows={6}
+        maxLength={5000}
+        value={value}
+        onChange={(e) => { setValue(e.target.value); setStatus(''); }}
+        onBlur={() => void commit()}
+        placeholder={trade.profit_loss < 0 ? 'What would you do differently next time?' : 'What did you do well here?'}
+        className="input min-h-[140px] resize-y leading-relaxed"
+      />
+    </Panel>
+  );
+}
+
+function ReviewField({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="border-t border-[var(--hairline)] py-3.5 first:border-t-0 first:pt-0 last:pb-0">
+      <h3 className="mb-2 font-sans text-[13px] font-normal text-[var(--fg-subtle)]">{label}</h3>
+      {children}
+    </div>
+  );
+}
+
+function when(trade: Trade): string {
+  const opened = new Date(trade.entry_time);
+  const closed = new Date(trade.exit_time);
+  const day = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const time = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const start = `${day(opened)}, ${time(opened)}`;
+  if (opened.getTime() === closed.getTime()) return start;
+  return localDay(opened) === localDay(closed) ? `${start} to ${time(closed)}` : `${start} to ${day(closed)}, ${time(closed)}`;
+}
+
+export default function TradePage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const [trade, setTrade] = useState<Trade | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { trade, newer, older, trades, isLoading, error, retry } = useTrade(params.id);
+  const { accounts } = useAccount();
+  const { setups, createSetup } = useSetups();
+  const { saveTrade, removeTrades } = useTradeActions();
+  const [sharing, setSharing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [tab, setTab] = useState<'mine' | 'market'>('mine');
 
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
+  const costs = useMemo(() => calculateMistakeCost(trades).lines, [trades]);
+  const mistakeOptions = useMemo(() => Array.from(new Set([...byUse(trades.flatMap((t) => t.mistakes || [])).map((m) => m.name), ...PRESET_MISTAKES])), [trades]);
+  const tagOptions = useMemo(() => Array.from(new Set([...byUse(trades.flatMap((t) => t.tags || [])).map((m) => m.name), ...PRESET_TAGS])), [trades]);
+
+  if (isLoading || error || !trade) {
+    return (
+      <AuthenticatedLayout>
+        <PageShell>
+          {isLoading ? <div className="h-[60vh]" aria-busy="true" aria-label="Loading trade" /> : error ? <LoadError what="this trade" onRetry={retry} /> : <TradeNotFound />}
+        </PageShell>
+      </AuthenticatedLayout>
+    );
+  }
+
+  const inLots = usesLots(trade.symbol);
+  const pips = inLots ? calculatePips(trade.entry_price, trade.exit_price, trade.type, trade.symbol) : null;
+  const r = rMultiple(trade.type, trade.entry_price, trade.exit_price, trade.stop_loss);
+  const size = inLots ? trade.lots ?? trade.quantity : trade.quantity;
+  const rules = setups.find((s) => s.name === trade.strategy)?.rules ?? [];
+  const tags = trade.tags || [];
+  const mistakes = trade.mistakes || [];
+  const mistakeLines = mistakes.map((name) => costs.find((line) => line.mistake.toLowerCase() === name.toLowerCase())).filter((line): line is NonNullable<typeof line> => Boolean(line));
+  const image = trade.screenshot_url ? resolveTradingViewUrl(trade.screenshot_url) : '';
+  const account = accounts.find((a) => a.id === trade.account_id);
+
+  const chooseSetup = async ([name]: string[]) => {
+    await saveTrade(trade, { strategy: name ?? null, tags: tags.filter((tag) => !rules.includes(tag)) });
+    if (!name || setups.some((s) => s.name === name)) return;
+    try {
+      await createSetup(name);
+    } catch (e) {
+      console.error('Could not create setup:', e);
+      toast.error('Could not add the setup to your playbook.');
     }
-  }, [user, loading, router]);
+  };
+  const remove = async () => {
+    setDeleting(true);
+    const ok = await removeTrades([trade.id]);
+    setDeleting(false);
+    setConfirmDelete(false);
+    if (ok) {
+      toast.success('Trade deleted');
+      router.push('/trades');
+    }
+  };
 
-  useEffect(() => {
-    const fetchTrade = async () => {
-      if (!user) return;
-      try {
-        const { data, error } = await supabase
-          .from('trades')
-          .select('*')
-          .eq('id', params.id)
-          .eq('user_id', user.id)
-          .single();
-
-        if (error) throw error;
-        
-        // Fetch tags
-        const { data: tagsData } = await supabase
-          .from('trade_tags')
-          .select('tags:tag_id(name)')
-          .eq('trade_id', params.id);
-          
-        const tags = tagsData?.map((t: any) => t.tags.name) || [];
-        setTrade({ ...data, tags } as Trade);
-      } catch (error) {
-        console.error('Error fetching trade:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchTrade();
-  }, [params.id, user]);
-
-  if (loading || isLoading) {
-    return (
-      <AuthenticatedLayout>
-        <div className="flex justify-center items-center h-[60vh]">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-indigo-500 border-t-transparent"></div>
-        </div>
-      </AuthenticatedLayout>
-    );
-  }
-
-  if (!trade) {
-    return (
-      <AuthenticatedLayout>
-        <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)] mb-4">Trade not found</h1>
-          <p className="text-slate-500 dark:text-gray-400 mb-8">It may have been deleted, or it belongs to another account.</p>
-          <Link href="/trades" className="btn-primary h-11 px-5">
-            Back to trades
-          </Link>
-        </div>
-      </AuthenticatedLayout>
-    );
-  }
-
-  const isWin = trade.profit_loss >= 0;
+  const details: [string, React.ReactNode][] = [
+    ['Entry', price(trade.symbol, trade.entry_price)],
+    ['Exit', price(trade.symbol, trade.exit_price)],
+    ['Stop loss', price(trade.symbol, trade.stop_loss)],
+    ['Take profit', price(trade.symbol, trade.take_profit)],
+    ['Commission', trade.commission ? money(-Math.abs(trade.commission)) : '—'],
+    ['Swap', trade.swap ? pnl(trade.swap) : '—'],
+    ['Account', account?.name ?? '—'],
+  ];
+  const step = 'btn-secondary h-9 w-9 px-0 py-0 aria-disabled:pointer-events-none aria-disabled:opacity-40';
 
   return (
     <AuthenticatedLayout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link 
-              href="/trades" 
-              className="p-2.5 bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/[0.08] rounded-2xl transition-colors shadow-sm"
-              title="Back to Trades"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-            <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight font-mono">{trade.symbol}</h1>
-                <span className={`px-3 py-1 rounded-xl text-xs font-bold font-mono uppercase tracking-wider ${
-                  trade.type === 'Long' 
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' 
-                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-                }`}>
-                  {trade.type}
-                </span>
-              </div>
-              <p className="text-slate-500 dark:text-gray-400 text-xs sm:text-sm mt-1">
-                {new Date(trade.entry_time).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-              </p>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-3">
-            <Link 
-              href={`/trades/${trade.id}/edit`} 
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-white/[0.05] text-slate-800 dark:text-white font-bold text-xs rounded-xl border border-slate-200 dark:border-white/[0.1] hover:bg-slate-200 dark:hover:bg-white/[0.1] transition-all shadow-sm"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              Edit trade
-            </Link>
-          </div>
-        </div>
+      <PageShell>
+        <PageHeader
+          title={<>{trade.symbol} <span className="font-normal text-[var(--fg-muted)]">{trade.type.toLowerCase()}</span></>}
+          description={when(trade)}
+          actions={
+            <>
+              <Link href={older ? `/trades/${older.id}` : '#'} aria-disabled={!older} aria-label="Earlier trade" title="Earlier trade" className={step}><ChevronLeft className="h-4 w-4" /></Link>
+              <Link href={newer ? `/trades/${newer.id}` : '#'} aria-disabled={!newer} aria-label="Later trade" title="Later trade" className={step}><ChevronRight className="h-4 w-4" /></Link>
+              <button type="button" onClick={() => setConfirmDelete(true)} aria-label="Delete trade" title="Delete trade" className="btn-secondary h-9 w-9 px-0 py-0"><Trash2 className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setSharing(true)} className="btn-secondary h-9 py-0"><Share2 className="h-4 w-4" aria-hidden="true" /> Share</button>
+              <Link href={`/trades/${trade.id}/edit`} className="btn-primary h-9 py-0"><Pencil className="h-4 w-4" aria-hidden="true" /> Edit</Link>
+            </>
+          }
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Main Info Column */}
-          <div className="lg:col-span-2 space-y-6">
-            
-            {/* P&L Banner */}
-            <div className={`p-6 rounded-3xl border shadow-md flex items-center justify-between ${
-              isWin 
-                ? 'bg-emerald-500/[0.06] dark:bg-emerald-950/20 border-emerald-500/30' 
-                : 'bg-rose-500/[0.06] dark:bg-rose-950/20 border-rose-500/30'
-            }`}>
-              <div>
-                <p className={`text-[13px] font-medium mb-1 ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>Net P&L</p>
-                <div className={`text-4xl font-semibold tabular-nums tracking-tight ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                  {isWin ? '+' : ''}{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(trade.profit_loss)}
-                </div>
-              </div>
-              <div className="text-right">
-                <p className={`text-[13px] font-medium mb-1 ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>Pips</p>
-                <div className={`text-2xl font-semibold tabular-nums ${isWin ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                  {trade.pips !== null && trade.pips !== undefined ? (trade.pips > 0 ? `+${trade.pips}` : trade.pips) : '—'}
-                </div>
-              </div>
-            </div>
+        <StatStrip columns={5} label="Result">
+          <Stat label="Net result" value={pnl(trade.profit_loss)} tone={moneyTone(trade.profit_loss)} className="col-span-2 sm:col-span-1" />
+          <Stat label="Risk multiple" value={r === null ? '—' : `${r > 0 ? '+' : ''}${r.toFixed(2)}R`} hint={r !== null ? undefined : trade.stop_loss ? 'Stop is past the entry' : 'Needs a stop loss'} />
+          <Stat label="Pips" value={pips === null ? '—' : `${pips > 0 ? '+' : ''}${pips.toLocaleString('en-US')}`} />
+          <Stat label="Held" value={heldFor(trade.entry_time, trade.exit_time) || '—'} />
+          <Stat label={inLots ? 'Lots' : 'Quantity'} value={size ?? '—'} />
+        </StatStrip>
 
-            {/* Execution Details */}
-            <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-6">Execution details</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div>
-                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Entry price</p>
-                  <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">{trade.entry_price}</p>
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="min-w-0 space-y-5">
+            <section className="panel p-5">
+              {image && (
+                <div className="mb-4">
+                  <PageTabs label="Chart" value={tab} onChange={setTab} options={[{ value: 'mine', label: 'Your chart' }, { value: 'market', label: 'Market prices' }]} />
                 </div>
-                <div>
-                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Exit price</p>
-                  <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">{trade.exit_price}</p>
-                </div>
-                <div>
-                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Size</p>
-                  <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">{trade.lots || trade.quantity || '—'}</p>
-                </div>
-                <div>
-                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-1">Duration</p>
-                  <p className="text-lg font-bold font-mono text-slate-900 dark:text-white">
-                    {trade.exit_time ? (() => {
-                      const mins = Math.round((new Date(trade.exit_time).getTime() - new Date(trade.entry_time).getTime()) / 60000);
-                      if (mins < 60) return `${mins}m`;
-                      const hrs = Math.floor(mins / 60);
-                      const m = mins % 60;
-                      if (hrs < 24) return `${hrs}h ${m}m`;
-                      return `${Math.floor(hrs / 24)}d ${hrs % 24}h`;
-                    })() : 'Open'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Notes */}
-            <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">Trade notes</h2>
-              {trade.notes ? (
-                <div className="text-slate-700 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">{trade.notes}</div>
-              ) : (
-                <p className="text-slate-400 dark:text-gray-500 text-sm italic">No notes recorded for this trade.</p>
               )}
-            </div>
-
+              {image && tab === 'mine' ? (
+                <a href={image} target="_blank" rel="noopener noreferrer" aria-label="Open your chart full size">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- user uploads and outside links */}
+                  <img src={image} alt={`Your ${trade.symbol} chart`} className="max-h-[560px] w-full rounded-md object-contain" />
+                </a>
+              ) : (
+                <PriceChart key={trade.id} trade={trade} />
+              )}
+            </section>
+            {trade.video_url && (
+              <Panel title="Recording">
+                <video src={resolveTradingViewUrl(trade.video_url)} controls preload="metadata" className="w-full rounded-md" />
+              </Panel>
+            )}
+            <Notes key={trade.id} trade={trade} onSave={(notes) => saveTrade(trade, { notes })} />
           </div>
 
-          {/* Sidebar Column */}
-          <div className="space-y-6">
-            
-            {/* Tags & Mistakes */}
-            <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">Tags and mistakes</h2>
-              
-              <div className="mb-6">
-                <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-2">Tags</p>
-                <div className="flex flex-wrap gap-2">
-                  {trade.tags && trade.tags.length > 0 ? (
-                    trade.tags.map(tag => (
-                      <span key={tag} className="px-2.5 py-1 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 rounded-xl text-xs font-semibold">
-                        {tag}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-xs text-slate-400 dark:text-gray-500">No tags</span>
-                  )}
-                </div>
-              </div>
-
-              {trade.mistakes && trade.mistakes.length > 0 && (
-                <div>
-                  <p className="text-[13px] font-medium text-[var(--fg-muted)] mb-2">Mistakes</p>
-                  <div className="flex flex-wrap gap-2">
-                    {trade.mistakes.map((mistake, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 rounded-xl text-xs font-semibold">
-                        <AlertTriangle className="w-3 h-3 shrink-0" />
-                        {mistake}
-                      </span>
+          <div className="min-w-0 space-y-5">
+            <Panel title="Review">
+              <ReviewField label="Mistakes">
+                <ChipPicker noun="mistake" tone="loss" value={mistakes} options={mistakeOptions} onChange={(value) => void saveTrade(trade, { mistakes: value })} placeholder="Add a mistake" />
+                {mistakeLines.map((line) => (
+                  <p key={line.mistake} className="mt-2.5 text-[13px] leading-relaxed text-[var(--fg-muted)]">
+                    {line.mistake}: <span className={`font-semibold tabular-nums ${moneyTone(line.net)}`}>{pnl(line.net)}</span> over {plural(line.trades, 'trade')} so far.
+                  </p>
+                ))}
+              </ReviewField>
+              <ReviewField label="Setup">
+                <ChipPicker noun="setup" single value={trade.strategy ? [trade.strategy] : []} options={setups.map((s) => s.name)} onChange={chooseSetup} placeholder="Choose a setup" />
+                {rules.length > 0 && (
+                  <div className="mt-3 space-y-1.5">
+                    {rules.map((rule) => (
+                      <label key={rule} className="flex cursor-pointer items-start gap-2.5 text-sm text-[var(--foreground)]">
+                        <input
+                          type="checkbox"
+                          checked={tags.includes(rule)}
+                          onChange={(e) => void saveTrade(trade, { tags: e.target.checked ? [...tags, rule] : tags.filter((tag) => tag !== rule) })}
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+                        />
+                        <span>{rule}</span>
+                      </label>
                     ))}
                   </div>
+                )}
+              </ReviewField>
+              <ReviewField label="Mood">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Mood">
+                  {MOODS.map((mood) => {
+                    const on = trade.emotional_state?.toLowerCase() === mood.value;
+                    return <button key={mood.value} type="button" aria-pressed={on} onClick={() => void saveTrade(trade, { emotional_state: on ? undefined : mood.value })} className={`chip !h-[30px] !px-2.5 ${on ? 'chip-on' : ''}`}>{mood.label}</button>;
+                  })}
                 </div>
-              )}
-            </div>
-
-            {/* Emotional State */}
-            {trade.emotional_state && (
-              <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 shadow-sm">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white mb-3">Mood</h2>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2zM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2z" />
-                    </svg>
+              </ReviewField>
+              <ReviewField label="Tags">
+                <ChipPicker noun="tag" value={tags.filter((tag) => !rules.includes(tag))} options={tagOptions.filter((tag) => !rules.includes(tag))} onChange={(value) => void saveTrade(trade, { tags: [...tags.filter((tag) => rules.includes(tag)), ...value] })} placeholder="Add a tag" />
+              </ReviewField>
+            </Panel>
+            <Panel title="Details">
+              <dl className="text-sm">
+                {details.map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-4 border-t border-[var(--hairline)] py-2 first:border-t-0 first:pt-0 last:pb-0">
+                    <dt className="text-[var(--fg-subtle)]">{label}</dt>
+                    <dd className="truncate tabular-nums text-[var(--foreground)]">{value}</dd>
                   </div>
-                  <span className="text-slate-800 dark:text-white font-bold text-sm capitalize">{trade.emotional_state.replace('_', ' ')}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Screenshot */}
-            {trade.screenshot_url && (
-              <div className="bg-white dark:bg-[#151823] border border-slate-200 dark:border-white/[0.06] rounded-3xl p-6 overflow-hidden shadow-sm">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white mb-4">Screenshot</h2>
-                <a href={resolveTradingViewUrl(trade.screenshot_url)} target="_blank" rel="noreferrer" className="block relative rounded-2xl overflow-hidden border border-slate-200 dark:border-white/[0.08] group">
-                  <img src={resolveTradingViewUrl(trade.screenshot_url)} alt="Trade chart" className="w-full object-cover aspect-video group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span className="inline-flex items-center gap-1.5 text-white font-bold text-xs bg-black/80 px-3.5 py-1.5 rounded-full border border-white/20">
-                      <ExternalLink className="w-3.5 h-3.5" /> View full size
-                    </span>
-                  </div>
-                </a>
-              </div>
-            )}
-
+                ))}
+              </dl>
+            </Panel>
           </div>
         </div>
+      </PageShell>
 
-      </div>
+      <TradeShareDialog trade={sharing ? trade : null} onClose={() => setSharing(false)} />
+      <ConfirmModal
+        isOpen={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        onConfirm={remove}
+        title="Delete this trade?"
+        description={`The ${trade.symbol} trade and its notes are removed for good, and your stats change with it.`}
+        confirmLabel="Delete trade"
+        variant="danger"
+        isLoading={deleting}
+      />
     </AuthenticatedLayout>
   );
 }

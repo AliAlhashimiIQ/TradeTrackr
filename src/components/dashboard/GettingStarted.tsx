@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Trade } from '@/lib/types';
 
 const DISMISS_KEY = 'tt_getting_started_dismissed';
@@ -57,7 +57,7 @@ export function GettingStarted({ trades, hasPropRules }: { trades: Trade[]; hasP
         id: 'rules',
         title: 'Set your prop firm rules',
         detail: 'Pick your firm and account size to track drawdown and daily loss.',
-        href: '/settings?tab=account',
+        href: '/settings?tab=propfirm',
         cta: 'Set rules',
         done: hasPropRules,
       },
@@ -84,46 +84,25 @@ export function GettingStarted({ trades, hasPropRules }: { trades: Trade[]; hasP
     }
   };
 
+  const next = steps.find((s) => !s.done) ?? steps[0];
+
   return (
-    <section aria-labelledby="getting-started" className="rounded-xl border border-[var(--card-border)] bg-[var(--surface-1)] p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 id="getting-started" className="text-[15px] font-semibold text-[var(--foreground)]">Getting started</h2>
-          <p className="text-[13px] text-[var(--fg-muted)] mt-0.5 tabular-nums">{doneCount} of {steps.length} done</p>
+    <section aria-label="Getting started" className="panel flex flex-wrap items-center gap-x-6 gap-y-3 py-3.5 pl-5 pr-3">
+      <div className="w-36 shrink-0">
+        <p className="text-[13px] tabular-nums text-[var(--fg-muted)]">Setup, {doneCount} of {steps.length} done</p>
+        <div className="mt-2 flex gap-1" aria-hidden="true">
+          {steps.map((s) => <span key={s.id} className={`h-1 flex-1 rounded-full ${s.done ? 'bg-brand-600 dark:bg-brand-500' : 'bg-[var(--surface-3)]'}`} />)}
         </div>
-        <button type="button" onClick={dismiss} className="p-1.5 -m-1.5 rounded-md text-[var(--fg-muted)] hover:text-[var(--foreground)] hover:bg-[var(--hover-bg)]" aria-label="Hide getting started">
-          <X className="w-4 h-4" />
+      </div>
+      <p className="order-last w-full min-w-0 text-sm text-[var(--fg-muted)] sm:order-none sm:w-auto sm:flex-1">
+        <span className="font-semibold text-[var(--foreground)]">{next.title}.</span> {next.detail}
+      </p>
+      <div className="ml-auto flex items-center gap-1">
+        <Link href={next.href} className="btn-secondary h-9 px-3.5 py-0 text-[13px]">{next.cta}</Link>
+        <button type="button" onClick={dismiss} className="flex h-9 w-9 items-center justify-center rounded-md text-[var(--fg-subtle)] hover:bg-[var(--hover-bg)] hover:text-[var(--foreground)]" aria-label="Hide setup steps">
+          <X className="h-4 w-4" />
         </button>
       </div>
-      <div className="mt-3 h-1 w-full rounded-full bg-[var(--surface-3)] overflow-hidden" aria-hidden="true">
-        <div className="h-full rounded-full bg-brand-600 dark:bg-brand-500 transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
-      </div>
-      <ol className="mt-4 grid gap-x-6 sm:grid-cols-2">
-        {steps.map((s) => (
-          <li key={s.id} className="flex items-start gap-3 py-3 border-b border-[var(--card-border)] sm:[&:nth-last-child(-n+2)]:border-b-0 last:border-b-0">
-            <span
-              className={`mt-0.5 w-5 h-5 shrink-0 rounded-full flex items-center justify-center ${
-                s.done ? 'bg-gain-600 dark:bg-gain-500 text-white' : 'border border-[var(--card-border)]'
-              }`}
-              aria-hidden="true"
-            >
-              {s.done && <Check className="w-3 h-3" strokeWidth={3} />}
-            </span>
-            <div className="flex-1 min-w-0">
-              <p className={`text-[14px] font-medium leading-tight ${s.done ? 'text-[var(--fg-muted)]' : 'text-[var(--foreground)]'}`}>
-                {s.title}
-                <span className="sr-only">{s.done ? ' (done)' : ''}</span>
-              </p>
-              {!s.done && <p className="text-[12px] text-[var(--fg-muted)] mt-0.5">{s.detail}</p>}
-            </div>
-            {!s.done && (
-              <Link href={s.href} className="text-[13px] font-medium text-brand-700 dark:text-brand-400 hover:underline shrink-0">
-                {s.cta}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

@@ -39,15 +39,18 @@ export function sanitizeNote(note: string | undefined | null, maxLength = 5000):
 
 /**
  * Sanitize a tag string.
- * Strips HTML, limits length, removes special characters except basic punctuation.
+ * Strips HTML and control characters and limits length. Letters of every script and
+ * normal punctuation stay, so Arabic tags and rules such as "RSI < 30, H4/H1" survive.
  */
 export function sanitizeTag(tag: string): string {
   if (!tag) return '';
   return tag
-    .replace(/<[^>]*>/g, '') // Remove HTML tags
-    .replace(/[^\w\s\-_.]/g, '') // Allow only word chars, spaces, hyphens, dots, underscores
+    .replace(/<\/?[a-z][^>]*>/gi, '') // Remove HTML tags, keep a lone "<"
+    .replace(/[\u0000-\u001f\u007f]/g, ' ') // Remove control characters
+    .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 50); // Max 50 chars per tag
+    .slice(0, 120)
+    .trim();
 }
 
 /**
@@ -58,7 +61,7 @@ export function sanitizeTags(tags: string[] | undefined | null): string[] {
   return tags
     .map(sanitizeTag)
     .filter(t => t.length > 0)
-    .slice(0, 20); // Max 20 tags per trade
+    .slice(0, 30); // Max 30 tags per trade
 }
 
 /**

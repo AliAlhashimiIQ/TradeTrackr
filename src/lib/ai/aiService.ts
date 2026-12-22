@@ -409,80 +409,24 @@ export function simulateWhatIf(trades: Trade[], scenario: 'no-fomo' | 'always-pl
 
 // AI chat handler for trades page
 export async function answerTradeQuestion(trades: Trade[], question: string): Promise<string> {
-  if (!trades.length) return 'No trades selected.';
-  try {
-    // Get the current user's session token for authenticated API calls
-    const { supabase } = await import('../supabaseClient');
-    const { data: { session } } = await supabase.auth.getSession();
-    const token = session?.access_token;
-
-    const res = await fetch('/api/ai/chat', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify({ trades, question })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.answer) return data.answer;
-    } else {
-      // Try to get error details
-      const err = await res.json().catch(() => ({}));
-      if (err && err.error) return `AI error: ${err.error}`;
-    }
-  } catch (e) {
-    // Fallback to in-app logic below
-  }
-  // --- Fallback to previous logic if API fails ---
-  const q = question.toLowerCase();
-  if (q.includes('fomo')) {
-    const fomoTrades = trades.filter(t => (t.tags || []).includes('fomo') || (t.notes || '').toLowerCase().includes('fomo'));
-    if (!fomoTrades.length) return 'No FOMO trades found in your selection.';
-    const winRate = (fomoTrades.filter(t => t.profit_loss > 0).length / fomoTrades.length) * 100;
-    const avgPnL = fomoTrades.reduce((sum, t) => sum + (t.profit_loss || 0), 0) / fomoTrades.length;
-    return `You have ${fomoTrades.length} FOMO trades. Win rate: ${winRate.toFixed(1)}%. Avg P&L: ${avgPnL.toFixed(2)}.`;
-  }
-  if (q.includes('win rate')) {
-    const winRate = (trades.filter(t => t.profit_loss > 0).length / trades.length) * 100;
-    return `Your win rate for these trades is ${winRate.toFixed(1)}%.`;
-  }
-  if (q.includes('p&l') || q.includes('profit') || q.includes('loss')) {
-    const totalPnL = trades.reduce((sum, t) => sum + (t.profit_loss || 0), 0);
-    return `Total P&L for these trades: ${totalPnL.toFixed(2)}.`;
-  }
-  if (q.includes('tag') || q.includes('setup') || q.includes('strategy')) {
-    const tagCounts: Record<string, number> = {};
-    trades.forEach(t => (t.tags || []).forEach(tag => { tagCounts[tag] = (tagCounts[tag] || 0) + 1; }));
-    const tagList = Object.entries(tagCounts).map(([tag, count]) => `${tag}: ${count}`).join(', ');
-    return tagList ? `Tag usage: ${tagList}` : 'No tags found in your selected trades.';
-  }
-  if (q.includes('emotion') || q.includes('feel') || q.includes('mindset')) {
-    const emotionStats: Record<string, number> = {};
-    trades.forEach(t => {
-      (t.tags || []).forEach(tag => { emotionStats[tag] = (emotionStats[tag] || 0) + 1; });
-      const notes = (t.notes || '').toLowerCase();
-      ['fear', 'fomo', 'calm', 'angry', 'confident', 'anxious', 'plan'].forEach(emotion => {
-        if (notes.includes(emotion)) {
-          emotionStats[emotion] = (emotionStats[emotion] || 0) + 1;
-        }
-      });
-    });
-    const emotionList = Object.entries(emotionStats).map(([e, c]) => `${e}: ${c}`).join(', ');
-    return emotionList ? `Emotion frequency: ${emotionList}` : 'No emotions detected in your selected trades.';
-  }
-  if (q.includes('summary') || q.includes('summarize')) {
-    const winRate = (trades.filter(t => t.profit_loss > 0).length / trades.length) * 100;
-    const totalPnL = trades.reduce((sum, t) => sum + (t.profit_loss || 0), 0);
-    const tagCounts: Record<string, number> = {};
-    trades.forEach(t => (t.tags || []).forEach(tag => { tagCounts[tag] = (tagCounts[tag] || 0) + 1; }));
-    const tagList = Object.entries(tagCounts).map(([tag, count]) => `${tag}: ${count}`).join(', ');
-    return `Summary: ${trades.length} trades. Win rate: ${winRate.toFixed(1)}%. Total P&L: ${totalPnL.toFixed(2)}. Tags: ${tagList || 'none'}`;
-  }
-  const winRate = (trades.filter(t => t.profit_loss > 0).length / trades.length) * 100;
-  const totalPnL = trades.reduce((sum, t) => sum + (t.profit_loss || 0), 0);
-  return `You selected ${trades.length} trades. Win rate: ${winRate.toFixed(1)}%. Total P&L: ${totalPnL.toFixed(2)}.`;
+  const { supabase } = await import('../supabaseClient');
+  const { data: { session } } = await supabase.auth.getSession();
+  // Only what the coach needs: no ids, no account and no file links.
+  const slim = trades.slice(0, 5000).map((t) => ({
+    symbol: t.symbol, type: t.type, entry_time: t.entry_time, profit_loss: t.profit_loss, strategy: t.strategy,
+    mistakes: t.mistakes, emotional_state: t.emotional_state, notes: t.notes?.slice(0, 160),
+  }));
+  const res = await fetch('/api/ai/chat', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+    },
+    body: JSON.stringify({ trades: slim, question }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { answer?: string; error?: string };
+  if (!res.ok || !data.answer) throw new Error(data.error || `The coach returned ${res.status}`);
+  return data.answer;
 } 
 
 export interface TradingViewAnalysisResult {

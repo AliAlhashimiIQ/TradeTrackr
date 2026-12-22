@@ -24,6 +24,7 @@ ADD COLUMN IF NOT EXISTS account_id UUID REFERENCES public.trading_accounts(id) 
 ALTER TABLE public.trading_accounts ENABLE ROW LEVEL SECURITY;
 
 -- 4. Create Security Policies for the new table
+DROP POLICY IF EXISTS "Users can manage their own trading accounts" ON public.trading_accounts;
 CREATE POLICY "Users can manage their own trading accounts"
   ON public.trading_accounts FOR ALL
   USING (auth.uid() = user_id);

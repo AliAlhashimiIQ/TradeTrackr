@@ -1,431 +1,155 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
-import { useAuth } from '@/hooks/useAuth';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { supabase } from '@/lib/supabaseClient';
-import { Target, AlertOctagon, Activity, CheckCircle2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import NewSessionDialog from '@/components/backtesting/NewSessionDialog';
+import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
+import ConfirmModal from '@/components/ui/ConfirmModal';
+import { LoadError, PageHeader, PageShell, Panel } from '@/components/ui/Page';
+import { useAuth } from '@/hooks/useAuth';
+import { money, moneyTone, plural, pnl } from '@/lib/format';
+import { countBacktestTrades, deleteBacktestSession, getBacktestSessions } from '@/lib/services/backtestService';
+import type { BacktestingSession } from '@/lib/types';
 
-interface Candle {
-  open: number;
-  close: number;
-  high: number;
-  low: number;
-}
+const day = (value: number | string) =>
+  new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-// Pre-defined upcoming candle database to replay step-by-step
-const UPCOMING_CANDLES: Candle[] = [
-  { open: 110, close: 125, high: 130, low: 105 },
-  { open: 125, close: 115, high: 128, low: 110 },
-  { open: 115, close: 135, high: 140, low: 112 },
-  { open: 135, close: 145, high: 152, low: 130 },
-  { open: 145, close: 138, high: 148, low: 135 },
-  { open: 138, close: 155, high: 160, low: 132 },
-  { open: 155, close: 162, high: 168, low: 150 },
-  { open: 162, close: 150, high: 165, low: 148 },
-  { open: 150, close: 158, high: 162, low: 145 },
-  { open: 158, close: 172, high: 175, low: 155 },
-  { open: 172, close: 165, high: 174, low: 160 },
-  { open: 165, close: 180, high: 185, low: 162 },
-  { open: 180, close: 170, high: 182, low: 165 },
-  { open: 170, close: 160, high: 172, low: 155 },
-  { open: 160, close: 175, high: 180, low: 158 },
-  { open: 175, close: 190, high: 195, low: 170 },
-  { open: 190, close: 182, high: 192, low: 178 },
-  { open: 182, close: 195, high: 198, low: 180 },
-];
-
-const INITIAL_CANDLES: Candle[] = [
-  { open: 80, close: 95, high: 100, low: 75 },
-  { open: 95, close: 90, high: 98, low: 88 },
-  { open: 90, close: 105, high: 110, low: 85 },
-  { open: 105, close: 100, high: 108, low: 98 },
-  { open: 100, close: 115, high: 120, low: 95 },
-  { open: 115, close: 110, high: 118, low: 108 },
+const STEPS = [
+  ['Pick a market and a day', 'The chart opens on that day, with everything after it hidden.'],
+  ['Reveal one candle at a time', 'Place buys and sells with a stop and a target, sized from your risk.'],
+  ['See if the setup holds up', 'Every session keeps its win rate, average R and drawdown.'],
 ];
 
 export default function BacktestingPage() {
   const { user } = useAuth();
-  const [email, setEmail] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const router = useRouter();
+  const [sessions, setSessions] = useState<BacktestingSession[] | null>(null);
+  const [counts, setCounts] = useState<Map<string, number>>(new Map());
+  const [failed, setFailed] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [removing, setRemoving] = useState<BacktestingSession | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  // Simulator States
-  const [candles, setCandles] = useState<Candle[]>(INITIAL_CANDLES);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [tradeState, setTradeState] = useState<'IDLE' | 'ACTIVE' | 'WIN' | 'LOSS'>('IDLE');
-  const [tradeType, setTradeType] = useState<'LONG' | 'SHORT' | null>(null);
-  const [entryPrice, setEntryPrice] = useState<number | null>(null);
-  const [takeProfit, setTakeProfit] = useState<number | null>(null);
-  const [stopLoss, setStopLoss] = useState<number | null>(null);
-  const [simulationLogs, setSimulationLogs] = useState<string[]>(['Ready. Pick Buy or Sell to start.']);
-
-  const playIntervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    if (user?.email) {
-      setEmail(user.email);
+  const userId = user?.id;
+  const load = useCallback(async () => {
+    if (!userId) return;
+    setFailed(false);
+    try {
+      const [list, trades] = await Promise.all([getBacktestSessions(userId), countBacktestTrades(userId)]);
+      setSessions(list);
+      setCounts(trades);
+    } catch (error) {
+      console.error('Backtesting: could not load sessions', error);
+      setFailed(true);
     }
-  }, [user]);
+  }, [userId]);
+  useEffect(() => { load(); }, [load]);
 
-  // Handle auto-play ticks
-  useEffect(() => {
-    if (isPlaying) {
-      playIntervalRef.current = setInterval(() => {
-        handleNextCandle();
-      }, 1500);
-    } else {
-      if (playIntervalRef.current) clearInterval(playIntervalRef.current);
-    }
-
-    return () => {
-      if (playIntervalRef.current) clearInterval(playIntervalRef.current);
-    };
-  }, [isPlaying, candles, stepIndex, tradeState]);
-
-  const handleNextCandle = () => {
-    if (stepIndex >= UPCOMING_CANDLES.length) {
-      setIsPlaying(false);
-      toast.error('Reached end of available historical database feed.');
-      return;
-    }
-
-    const nextCandle = UPCOMING_CANDLES[stepIndex];
-    const updatedCandles = [...candles, nextCandle];
-    
-    // Shift layout coordinates if candles exceed viewport size
-    if (updatedCandles.length > 14) {
-      updatedCandles.shift();
-    }
-
-    setCandles(updatedCandles);
-    setStepIndex((prev) => prev + 1);
-
-    // Evaluate active trade targets
-    if (tradeState === 'ACTIVE' && entryPrice !== null && takeProfit !== null && stopLoss !== null) {
-      if (tradeType === 'LONG') {
-        if (nextCandle.high >= takeProfit) {
-          setTradeState('WIN');
-          setIsPlaying(false);
-          setSimulationLogs((prev) => [`[SUCCESS] Take Profit Hit! +$350.00`, ...prev]);
-          toast.success('Simulation Profit Target Reached!');
-        } else if (nextCandle.low <= stopLoss) {
-          setTradeState('LOSS');
-          setIsPlaying(false);
-          setSimulationLogs((prev) => [`[STOPPED] Stop Loss Hit. -$150.00`, ...prev]);
-          toast.error('Simulation Stop Loss Hit.');
-        }
-      } else if (tradeType === 'SHORT') {
-        if (nextCandle.low <= takeProfit) {
-          setTradeState('WIN');
-          setIsPlaying(false);
-          setSimulationLogs((prev) => [`[SUCCESS] Take Profit Hit! +$350.00`, ...prev]);
-          toast.success('Simulation Profit Target Reached!');
-        } else if (nextCandle.high >= stopLoss) {
-          setTradeState('LOSS');
-          setIsPlaying(false);
-          setSimulationLogs((prev) => [`[STOPPED] Stop Loss Hit. -$150.00`, ...prev]);
-          toast.error('Simulation Stop Loss Hit.');
-        }
-      }
+  const remove = async () => {
+    if (!removing) return;
+    setBusy(true);
+    try {
+      await deleteBacktestSession(removing.id);
+      setSessions(list => list?.filter(s => s.id !== removing.id) ?? null);
+      setRemoving(null);
+    } catch (error) {
+      console.error('Backtesting: could not delete a session', error);
+      toast.error('Could not delete the session. Try again.');
+    } finally {
+      setBusy(false);
     }
   };
 
-  const handleExecuteTrade = (type: 'LONG' | 'SHORT') => {
-    if (tradeState === 'ACTIVE') {
-      toast.error('You already have an active position running in the simulator.');
-      return;
-    }
-
-    const currentPrice = candles[candles.length - 1].close;
-    setEntryPrice(currentPrice);
-    setTradeType(type);
-    setTradeState('ACTIVE');
-
-    if (type === 'LONG') {
-      setTakeProfit(currentPrice + 25);
-      setStopLoss(currentPrice - 12);
-      setSimulationLogs((prev) => [`[EXECUTION] Buy Long Entry at ${currentPrice}`, ...prev]);
-      toast.success(`Executed Buy Long at ${currentPrice}`);
-    } else {
-      setTakeProfit(currentPrice - 25);
-      setStopLoss(currentPrice + 12);
-      setSimulationLogs((prev) => [`[EXECUTION] Sell Short Entry at ${currentPrice}`, ...prev]);
-      toast.success(`Executed Sell Short at ${currentPrice}`);
-    }
-    
-    // Auto-resume playback to watch simulation execute
-    setIsPlaying(true);
-  };
-
-  const handleResetSimulation = () => {
-    setCandles(INITIAL_CANDLES);
-    setStepIndex(0);
-    setIsPlaying(false);
-    setTradeState('IDLE');
-    setTradeType(null);
-    setEntryPrice(null);
-    setTakeProfit(null);
-    setStopLoss(null);
-    setSimulationLogs(['Simulator reset. Select trade direction to begin.']);
-    toast('Simulation Reset Successful.');
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !user) return;
-    const { error } = await supabase
-      .from('feature_waitlist')
-      .upsert({ user_id: user.id, feature: 'replay', email: email.trim() }, { onConflict: 'user_id,feature' });
-    if (error) {
-      console.error('Waitlist signup failed', { code: error.code, message: error.message });
-      toast.error('Could not save your email. Please try again.');
-      return;
-    }
-    setSubmitted(true);
-    toast.success('You are on the list. We will email you when full replay opens.');
-  };
+  const start = (
+    <button type="button" onClick={() => setCreating(true)} className="btn-primary h-9 gap-2 py-0">
+      <Plus className="h-4 w-4" aria-hidden="true" />New session
+    </button>
+  );
 
   return (
     <AuthenticatedLayout>
-      <div className="max-w-6xl mx-auto px-4 py-8 md:py-12 text-slate-900 dark:text-white transition-colors duration-300">
-        
-        {/* Glowing Badge & Title Header */}
-        <div className="max-w-2xl mb-10">
-          <p className="text-xs font-medium text-[var(--fg-subtle)] mb-2">Preview</p>
-          <h1 className="text-[28px] leading-tight font-semibold text-[var(--foreground)]">
-            Backtesting
-          </h1>
-          <p className="text-sm text-[var(--fg-muted)] mt-1">
-            Replay past price action one candle at a time and practice your entries before risking money.
-          </p>
-        </div>
+      <PageShell>
+        <PageHeader
+          title="Backtesting"
+          description="Replay real past prices one candle at a time, and find out if a setup works before you risk money on it."
+          actions={sessions?.length ? start : undefined}
+        />
 
-        {/* Interactive Simulator Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16 items-stretch">
-          
-          {/* Replay Chart Canvas */}
-          <div className="lg:col-span-8 bg-white dark:bg-slate-900/40 backdrop-blur-md border border-slate-200 dark:border-white/5 rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
-            <div className="flex items-center justify-between mb-5">
-              <div className="flex items-center space-x-2">
-                <span className="ml-2 text-xs font-mono text-slate-400 dark:text-gray-500">US100.SPOT (15m)</span>
-              </div>
-              <div className="flex items-center space-x-2 bg-slate-100 dark:bg-slate-800/80 px-3 py-1 rounded-lg border border-slate-200 dark:border-white/5 text-xs text-indigo-600 dark:text-indigo-400">
-                <span className={`w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 ${isPlaying ? 'animate-pulse' : ''}`} />
-                <span>{isPlaying ? 'Auto Replaying' : 'Paused'}</span>
-              </div>
+        {failed ? (
+          <LoadError what="your sessions" onRetry={load} />
+        ) : !sessions ? (
+          <div className="panel h-64 animate-pulse" aria-busy="true" />
+        ) : sessions.length === 0 ? (
+          <Panel>
+            <div className="py-4 sm:px-2 sm:py-6">
+              <h2 className="font-sans text-xl font-semibold text-[var(--foreground)]">Test a setup on days you haven&apos;t traded</h2>
+              <ol className="mt-6 grid gap-6 md:grid-cols-3">
+                {STEPS.map(([title, text], i) => (
+                  <li key={title} className="border-t border-[var(--card-border)] pt-4">
+                    <p className="text-sm font-semibold text-[var(--foreground)]"><span className="mr-2 tabular-nums text-[var(--fg-subtle)]">{i + 1}</span>{title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--fg-muted)]">{text}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-7">{start}</div>
             </div>
-
-            {/* SVG Candlestick Chart */}
-            <div className="w-full h-64 bg-slate-50 dark:bg-slate-950/80 rounded-xl border border-slate-200 dark:border-white/5 p-4 flex items-center justify-center relative">
-              <svg className="w-full h-full" viewBox="0 0 520 220" fill="none">
-                {/* Horizontal grid lines */}
-                <line x1="0" y1="44" x2="520" y2="44" stroke="rgba(128,128,128,0.06)" strokeWidth="1" />
-                <line x1="0" y1="88" x2="520" y2="88" stroke="rgba(128,128,128,0.06)" strokeWidth="1" />
-                <line x1="0" y1="132" x2="520" y2="132" stroke="rgba(128,128,128,0.06)" strokeWidth="1" />
-                <line x1="0" y1="176" x2="520" y2="176" stroke="rgba(128,128,128,0.06)" strokeWidth="1" />
-
-                {/* Render Dynamic Candles */}
-                {candles.map((c, i) => {
-                  const x = 20 + i * 36;
-                  const isGreen = c.close >= c.open;
-                  const bodyTop = isGreen ? 200 - c.close : 200 - c.open;
-                  const bodyHeight = Math.max(Math.abs(c.close - c.open), 3);
-                  const wickTop = 200 - c.high;
-                  const wickBottom = 200 - c.low;
-
+          </Panel>
+        ) : (
+          <Panel flush>
+            <table className="ledger-table">
+              <thead>
+                <tr>
+                  <th>Session</th>
+                  <th className="hidden md:table-cell">Setup</th>
+                  <th className="hidden sm:table-cell">Played</th>
+                  <th className="num hidden sm:table-cell">Trades</th>
+                  <th className="num hidden lg:table-cell">Balance</th>
+                  <th className="num">Net result</th>
+                  <th><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {sessions.map(s => {
+                  const net = Number(s.current_balance) - Number(s.initial_balance);
+                  const trades = counts.get(s.id) ?? 0;
+                  const href = `/backtesting/${s.id}`;
                   return (
-                    <g key={i}>
-                      {/* Wick */}
-                      <line 
-                        x1={x + 12} 
-                        y1={wickTop} 
-                        x2={x + 12} 
-                        y2={wickBottom} 
-                        stroke={isGreen ? '#15b472' : '#eb4750'} 
-                        strokeWidth="1.5" 
-                      />
-                      {/* Body */}
-                      <rect 
-                        x={x} 
-                        y={bodyTop} 
-                        width="24" 
-                        height={bodyHeight} 
-                        fill={isGreen ? '#15b472' : '#eb4750'} 
-                        rx="2"
-                      />
-                    </g>
+                    <tr key={s.id} data-href={href} onClick={() => router.push(href)} className="cursor-pointer">
+                      <td className="w-full max-w-0 sm:w-auto sm:max-w-none">
+                        <a href={href} onClick={e => { e.preventDefault(); e.stopPropagation(); router.push(href); }} className="block truncate font-semibold text-[var(--foreground)] hover:underline">{s.name}</a>
+                        <span className="mt-0.5 block text-[13px] text-[var(--fg-subtle)]">{s.symbol}, {s.timeframe}<span className="sm:hidden">, {plural(trades, 'trade')}</span></span>
+                      </td>
+                      <td className="hidden md:table-cell">{s.strategy || '–'}</td>
+                      <td className="hidden whitespace-nowrap sm:table-cell">{day(s.start_date)} to {day(Math.max(s.current_index * 1000, Date.parse(s.start_date)))}</td>
+                      <td className="num hidden sm:table-cell">{trades}</td>
+                      <td className="num hidden lg:table-cell">{money(Number(s.current_balance))}</td>
+                      <td className={`num font-semibold ${trades ? moneyTone(net) : ''}`}>{trades ? pnl(net) : '–'}</td>
+                      <td className="w-0" onClick={e => e.stopPropagation()}>
+                        <button type="button" onClick={() => setRemoving(s)} aria-label={`Delete ${s.name}`} className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--fg-subtle)] hover:bg-[var(--surface-3)] hover:text-[var(--foreground)]">
+                          <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                        </button>
+                      </td>
+                    </tr>
                   );
                 })}
-
-                {/* Target Executions overlay overlay */}
-                {tradeState === 'ACTIVE' && entryPrice !== null && takeProfit !== null && stopLoss !== null && (
-                  <>
-                    {/* Take Profit Target Line */}
-                    <line x1="0" y1={200 - takeProfit} x2="520" y2={200 - takeProfit} stroke="#15b472" strokeDasharray="3 3" strokeWidth="1.5" />
-                    <text x="440" y={200 - takeProfit - 4} fill="#15b472" fontSize="8" fontFamily="monospace" fontWeight="bold">TAKE PROFIT</text>
-
-                    {/* Stop Loss Target Line */}
-                    <line x1="0" y1={200 - stopLoss} x2="520" y2={200 - stopLoss} stroke="#eb4750" strokeDasharray="3 3" strokeWidth="1.5" />
-                    <text x="445" y={200 - stopLoss - 4} fill="#eb4750" fontSize="8" fontFamily="monospace" fontWeight="bold">STOP LOSS</text>
-
-                    {/* Entry Price Target Line */}
-                    <line x1="0" y1={200 - entryPrice} x2="520" y2={200 - entryPrice} stroke="#0070db" strokeDasharray="3 3" strokeWidth="1.5" />
-                    <text x="440" y={200 - entryPrice - 4} fill="#0070db" fontSize="8" fontFamily="monospace" fontWeight="bold">ENTRY LIMIT</text>
-                  </>
-                )}
-              </svg>
-            </div>
-
-            {/* Replay Simulator Controls */}
-            <div className="mt-5 flex flex-wrap gap-3 items-center justify-between">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleExecuteTrade('LONG')}
-                  disabled={tradeState === 'ACTIVE'}
-                  className="px-4 py-2 text-[13px] font-semibold bg-gain-700 hover:bg-gain-600 disabled:opacity-50 text-white rounded-lg transition-colors"
-                >
-                  Buy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleExecuteTrade('SHORT')}
-                  disabled={tradeState === 'ACTIVE'}
-                  className="px-4 py-2 text-[13px] font-semibold bg-loss-600 hover:bg-loss-700 disabled:opacity-50 text-white rounded-lg transition-colors"
-                >
-                  Sell
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying(!isPlaying)}
-                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-white transition-all shadow-sm active:scale-95"
-                  title={isPlaying ? 'Pause simulation' : 'Auto Play simulation'}
-                >
-                  {isPlaying ? (
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
-                  ) : (
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextCandle}
-                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-white transition-all shadow-sm active:scale-95"
-                  title="Next Candle step"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetSimulation}
-                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-white transition-all shadow-sm active:scale-95"
-                  title="Reset simulation"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Waitlist and execution logs column */}
-          <div className="lg:col-span-4 flex flex-col gap-6">
-            
-            {/* Waitlist Form Card */}
-            <div className="card p-6 relative overflow-hidden">
-              <span className="text-xs font-medium text-[var(--fg-subtle)] block mb-1">Coming soon</span>
-              <h2 className="text-lg font-semibold mb-2 text-[var(--foreground)]">Get early access to full replay</h2>
-              <p className="text-slate-500 dark:text-gray-400 text-xs leading-relaxed mb-5">
-                Replay any day on indices and forex, bar by bar. Leave your email and we will tell you when it opens.
-              </p>
-
-              {submitted ? (
-                <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-2xl p-4 text-center">
-                  <p className="font-medium text-sm">You are on the list. We will email you when it opens.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-3">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter email address"
-                    required
-                    className="w-full bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500 text-slate-900 dark:text-white transition-colors"
-                  />
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-semibold transition-colors"
-                  >
-                    Notify me
-                  </button>
-                </form>
-              )}
-            </div>
-
-            {/* Execution logs log */}
-            <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-white/[0.08] rounded-3xl p-6 flex-1 flex flex-col justify-between shadow-xl min-h-48">
-              <div>
-                <span className="text-[15px] font-semibold text-[var(--foreground)] block mb-3">Session log</span>
-                <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
-                  {simulationLogs.map((log, idx) => (
-                    <div key={idx} className="text-[11px] font-mono text-slate-600 dark:text-indigo-300 border-l border-indigo-500/20 pl-2 py-0.5 leading-normal">
-                      {log}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="text-[11px] text-slate-400 dark:text-gray-400 font-mono mt-3 flex items-center gap-1.5">
-                {tradeState === 'WIN' && (
-                  <>
-                    <Target className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400 font-bold">Trade closed at profit target limit.</span>
-                  </>
-                )}
-                {tradeState === 'LOSS' && (
-                  <>
-                    <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
-                    <span className="text-rose-400 font-bold">Trade closed at stop loss threshold.</span>
-                  </>
-                )}
-                {tradeState === 'ACTIVE' && (
-                  <>
-                    <Activity className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
-                    <span className="text-indigo-300">Monitoring market ticks in real-time...</span>
-                  </>
-                )}
-                {tradeState === 'IDLE' && (
-                  <>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Waiting for your first trade.</span>
-                  </>
-                )}
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <section aria-labelledby="bt-why" className="border-t border-[var(--hairline)] pt-10">
-          <h2 id="bt-why" className="text-lg font-semibold text-[var(--foreground)] mb-6">What full replay will add</h2>
-          <dl className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
-            {[
-              { t: 'Speed control', d: 'Step one bar at a time, or speed up to test weeks of price action in one sitting.' },
-              { t: 'Drawing tools', d: 'Mark zones and Fibonacci levels, and see your risk in dollars before you click.' },
-              { t: 'Linked to your playbook', d: 'Tag each practice trade with a setup and compare it with your live results.' },
-            ].map(f => (
-              <div key={f.t} className="border-l-2 border-[var(--hairline)] pl-4">
-                <dt className="text-[15px] font-semibold text-[var(--foreground)]">{f.t}</dt>
-                <dd className="mt-1.5 text-sm text-[var(--fg-muted)] leading-relaxed">{f.d}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      </div>
+              </tbody>
+            </table>
+          </Panel>
+        )}
+      </PageShell>
+      <NewSessionDialog open={creating} onClose={() => setCreating(false)} />
+      <ConfirmModal
+        isOpen={removing !== null}
+        onClose={() => setRemoving(null)}
+        onConfirm={remove}
+        title={`Delete ${removing?.name ?? 'this session'}?`}
+        description="Its trades and drawings are deleted with it. This can't be undone. Your journal is not affected."
+        confirmLabel="Delete session"
+        variant="danger"
+        isLoading={busy}
+      />
     </AuthenticatedLayout>
   );
 }

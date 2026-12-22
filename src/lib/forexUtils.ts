@@ -2,12 +2,28 @@
  * Utility functions for Forex trading metrics
  */
 
+const CURRENCIES = [
+  'USD', 'EUR', 'GBP', 'JPY', 'CHF', 'AUD', 'NZD', 'CAD', 'SGD', 'HKD', 'NOK', 'SEK', 'DKK', 'PLN',
+  'HUF', 'CZK', 'TRY', 'ZAR', 'MXN', 'CNH', 'CNY', 'THB', 'ILS', 'INR', 'RUB', 'XAU', 'XAG',
+];
+
 /**
- * Checks if a symbol is likely a Forex pair
+ * Brokers add their own endings to symbols (EURUSD.m, XAUUSDm, EURUSD-ECN, GBPUSD_i).
+ * Returns the plain instrument so sizing and pips work for all of them.
+ */
+export const baseSymbol = (symbol: string): string => {
+  const upper = (symbol || '').toUpperCase().trim();
+  const pair = upper.replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (CURRENCIES.includes(pair.slice(0, 3)) && CURRENCIES.includes(pair.slice(3, 6))) return pair;
+  return upper.split(/[._\-#+!]/)[0].replace(/[^A-Z0-9]/g, '');
+};
+
+/**
+ * Checks if a symbol is a currency pair (metals quoted as XAUUSD count too)
  */
 export const isForexPair = (symbol: string): boolean => {
-  const forexRegex = /^[A-Z]{3}\/[A-Z]{3}$|^[A-Z]{6}$/;
-  return forexRegex.test(symbol.toUpperCase());
+  const base = baseSymbol(symbol);
+  return base.length === 6 && CURRENCIES.includes(base.slice(0, 3)) && CURRENCIES.includes(base.slice(3));
 };
 
 /**
@@ -22,7 +38,7 @@ export const isJpyPair = (symbol: string): boolean => {
  */
 export const getPipMultiplier = (symbol: string): number => {
   if (!symbol) return 10000;
-  const cleanSymbol = symbol.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cleanSymbol = baseSymbol(symbol);
 
   // Gold
   if (cleanSymbol === 'XAUUSD' || cleanSymbol === 'GOLD') {
@@ -59,7 +75,7 @@ export const getPipMultiplier = (symbol: string): number => {
  */
 export const usesLots = (symbol: string): boolean => {
   if (!symbol) return false;
-  const cleanSymbol = symbol.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cleanSymbol = baseSymbol(symbol);
   
   if (isForexPair(symbol)) return true;
   if (['XAUUSD', 'GOLD', 'XAGUSD', 'SILVER'].includes(cleanSymbol)) return true;
@@ -111,7 +127,7 @@ export const formatPips = (pips?: number): string => {
  */
 export const getSymbolMultiplier = (symbol: string): number => {
   if (!symbol) return 100000;
-  const cleanSymbol = symbol.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cleanSymbol = baseSymbol(symbol);
   
   // Gold
   if (cleanSymbol === 'XAUUSD' || cleanSymbol === 'GOLD') {

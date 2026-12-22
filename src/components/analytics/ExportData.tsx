@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
+import { Dialog } from '@/components/ui/Dialog';
+import { Segmented } from '@/components/ui/Page';
+import { localDay, plural } from '@/lib/format';
 import { Trade } from '@/lib/types';
 import { 
   PerformanceMetrics, 
@@ -27,30 +31,20 @@ interface ExportDataProps {
   heatmapData: HeatmapData[];
 }
 
-type ExportFormat = 'csv' | 'json' | 'pdf';
+type ExportFormat = 'csv' | 'json';
 type ExportDataType = 'trades' | 'metrics' | 'equityCurve' | 'distribution' | 'monthly' | 'strategy' | 'symbol' | 'tradeType' | 'heatmap';
 
-// Consistent color system
-const COLORS = {
-  primary: '#0070db', // Blue
-  success: '#15b472', // Green
-  danger: '#eb4750', // Red
-  warning: '#f59e0b', // Amber
-  info: '#1489ef', // Indigo
-  background: {
-    dark: '#131825',
-    medium: '#151823',
-    light: '#1a1f2c',
-    lighter: '#252a38'
-  },
-  text: {
-    primary: '#ffffff',
-    secondary: '#9aa0aa',
-    tertiary: '#6d747e',
-    disabled: '#4f565f'
-  },
-  border: '#1c2033'
-};
+const DATA_TYPES: { id: ExportDataType; label: string }[] = [
+  { id: 'trades', label: 'Trades' },
+  { id: 'metrics', label: 'Key figures' },
+  { id: 'equityCurve', label: 'Equity curve' },
+  { id: 'monthly', label: 'Months' },
+  { id: 'strategy', label: 'Setups' },
+  { id: 'symbol', label: 'Symbols' },
+  { id: 'tradeType', label: 'Long and short' },
+  { id: 'distribution', label: 'Result sizes' },
+  { id: 'heatmap', label: 'Day and hour' },
+];
 
 const ExportData: React.FC<ExportDataProps> = ({
   isOpen,
@@ -69,8 +63,6 @@ const ExportData: React.FC<ExportDataProps> = ({
   const [selectedDataTypes, setSelectedDataTypes] = useState<ExportDataType[]>(['trades']);
   const [isExporting, setIsExporting] = useState(false);
 
-  if (!isOpen) return null;
-
   const handleToggleDataType = (dataType: ExportDataType) => {
     if (selectedDataTypes.includes(dataType)) {
       setSelectedDataTypes(selectedDataTypes.filter(type => type !== dataType));
@@ -79,17 +71,7 @@ const ExportData: React.FC<ExportDataProps> = ({
     }
   };
 
-  const handleSelectAll = () => {
-    const allDataTypes: ExportDataType[] = [
-      'trades', 'metrics', 'equityCurve', 'distribution', 
-      'monthly', 'strategy', 'symbol', 'tradeType', 'heatmap'
-    ];
-    setSelectedDataTypes(allDataTypes);
-  };
-
-  const handleUnselectAll = () => {
-    setSelectedDataTypes([]);
-  };
+  const allSelected = selectedDataTypes.length === DATA_TYPES.length;
 
   const convertToCSV = (data: any[]): string => {
     if (data.length === 0) return '';
@@ -126,6 +108,7 @@ const ExportData: React.FC<ExportDataProps> = ({
     const link = document.createElement('a');
     
     const url = URL.createObjectURL(blob);
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
     link.setAttribute('href', url);
     link.setAttribute('download', `${filename}.csv`);
     link.style.visibility = 'hidden';
@@ -141,6 +124,7 @@ const ExportData: React.FC<ExportDataProps> = ({
     const link = document.createElement('a');
     
     const url = URL.createObjectURL(blob);
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
     link.setAttribute('href', url);
     link.setAttribute('download', `${filename}.json`);
     link.style.visibility = 'hidden';
@@ -155,12 +139,12 @@ const ExportData: React.FC<ExportDataProps> = ({
     
     try {
       // Create a timestamp for filenames
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const timestamp = localDay(Date.now());
       
       // Export each selected data type
       for (const dataType of selectedDataTypes) {
         let data;
-        let filename = `trading-journal-${dataType}-${timestamp}`;
+        let filename = `tradetrackr-${dataType}-${timestamp}`;
         
         switch (dataType) {
           case 'trades':
@@ -207,193 +191,43 @@ const ExportData: React.FC<ExportDataProps> = ({
       onClose();
     } catch (error) {
       console.error('Error exporting data:', error);
+      toast.error('The export did not finish. Try again.');
     } finally {
       setIsExporting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-[#151823] rounded-xl border border-[#1c2033] p-6 shadow-lg w-full max-w-2xl">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-white">Export data</h2>
-          <button 
-            onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors duration-150"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title="Export data"
+      description={`${plural(trades.length, 'trade')} in the current view. Each item downloads as its own file.`}
+      footer={
+        <>
+          <button type="button" className="btn-secondary h-9 py-0" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn-primary h-9 py-0" onClick={handleExport} disabled={selectedDataTypes.length === 0 || isExporting}>
+            {isExporting ? 'Exporting…' : `Export ${plural(selectedDataTypes.length, 'file')}`}
           </button>
-        </div>
-
-        {/* Export Format */}
-        <div className="mb-6">
-          <h3 className="text-sm font-medium text-gray-300 mb-3">Export format</h3>
-          <div className="flex space-x-4">
-            <label className="flex items-center hover:bg-[#1a1f2c]/40 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="radio"
-                name="format"
-                checked={exportFormat === 'csv'}
-                onChange={() => setExportFormat('csv')}
-                className="mr-2 text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">CSV</span>
-            </label>
-            <label className="flex items-center hover:bg-[#1a1f2c]/40 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="radio"
-                name="format"
-                checked={exportFormat === 'json'}
-                onChange={() => setExportFormat('json')}
-                className="mr-2 text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">JSON</span>
-            </label>
-            <label className="flex items-center opacity-50 cursor-not-allowed p-1.5">
-              <input
-                type="radio"
-                name="format"
-                disabled
-                className="mr-2 text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">PDF (Coming Soon)</span>
-            </label>
-          </div>
-        </div>
-
-        {/* Data Selection */}
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-3">
-            <h3 className="text-sm font-medium text-gray-300">Select Data to Export</h3>
-            <div className="flex space-x-3">
-              <button 
-                onClick={handleSelectAll}
-                className="text-xs text-blue-400 hover:text-blue-300 transition-colors duration-150 hover:underline"
-              >
-                Select all
-              </button>
-              <button 
-                onClick={handleUnselectAll}
-                className="text-xs text-gray-400 hover:text-gray-300 transition-colors duration-150 hover:underline"
-              >
-                Unselect all
-              </button>
-            </div>
-          </div>
-          
-          <div className="bg-[#1a1f2c] rounded-lg p-4 grid grid-cols-2 gap-3">
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('trades')}
-                onChange={() => handleToggleDataType('trades')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">Trade records</span>
-            </label>
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('metrics')}
-                onChange={() => handleToggleDataType('metrics')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">Performance metrics</span>
-            </label>
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('equityCurve')}
-                onChange={() => handleToggleDataType('equityCurve')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">Equity curve</span>
-            </label>
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('distribution')}
-                onChange={() => handleToggleDataType('distribution')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">P&L Distribution</span>
-            </label>
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('monthly')}
-                onChange={() => handleToggleDataType('monthly')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">Monthly performance</span>
-            </label>
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('strategy')}
-                onChange={() => handleToggleDataType('strategy')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">Strategy performance</span>
-            </label>
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('symbol')}
-                onChange={() => handleToggleDataType('symbol')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">Symbol performance</span>
-            </label>
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('tradeType')}
-                onChange={() => handleToggleDataType('tradeType')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">Long/Short Analysis</span>
-            </label>
-            <label className="flex items-center hover:bg-[#252a38]/50 p-1.5 rounded transition-colors duration-150 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedDataTypes.includes('heatmap')}
-                onChange={() => handleToggleDataType('heatmap')}
-                className="mr-2 rounded text-blue-500 focus:ring-blue-500 h-4 w-4"
-              />
-              <span className="text-gray-300 text-sm">Performance heatmap</span>
-            </label>
-          </div>
-        </div>
-
-        <div className="flex justify-end space-x-3">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-gray-300 hover:text-white text-sm transition-colors duration-150 hover:bg-[#1a1f2c]/50 rounded"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleExport}
-            disabled={selectedDataTypes.length === 0 || isExporting}
-            className={`px-6 py-2 bg-blue-600 text-white rounded-lg text-sm transition-all duration-150 flex items-center ${
-              selectedDataTypes.length === 0 || isExporting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-700 hover:shadow-lg'
-            }`}
-          >
-            {isExporting && (
-              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            )}
-            {isExporting ? 'Exporting...' : 'Export Data'}
-          </button>
-        </div>
+        </>
+      }
+    >
+      <div className="flex items-center justify-between">
+        <Segmented label="File format" options={[{ value: 'csv', label: 'CSV' }, { value: 'json', label: 'JSON' }]} value={exportFormat} onChange={setExportFormat} />
+        <button type="button" onClick={() => setSelectedDataTypes(allSelected ? [] : DATA_TYPES.map(d => d.id))} className="text-[13px] font-medium text-brand-700 hover:underline dark:text-brand-400">
+          {allSelected ? 'Clear all' : 'Select all'}
+        </button>
       </div>
-    </div>
+      <div className="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+        {DATA_TYPES.map(({ id, label }) => (
+          <label key={id} className="flex cursor-pointer items-center gap-2.5 py-2 text-sm text-[var(--foreground)]">
+            <input type="checkbox" className="h-4 w-4 rounded" checked={selectedDataTypes.includes(id)} onChange={() => handleToggleDataType(id)} />
+            {label}
+          </label>
+        ))}
+      </div>
+    </Dialog>
   );
 };
 
-export default ExportData; 
+export default ExportData;

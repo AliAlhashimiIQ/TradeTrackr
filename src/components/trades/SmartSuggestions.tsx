@@ -216,10 +216,6 @@ const SmartSuggestions: React.FC<SmartSuggestionsProps> = ({
     percentageGain || 
     noteSuggestions.length > 0;
   
-  if (!hasSuggestions) {
-    return null; // No suggestions available
-  }
-
   // Get AI suggestions when trade data changes
   useEffect(() => {
     // In a real app, this would call an API endpoint
@@ -272,6 +268,8 @@ const SmartSuggestions: React.FC<SmartSuggestionsProps> = ({
   const handleApplySuggestion = (field: string, value: string | number | string[] | undefined) => {
     onApplySuggestion(field, value);
   };
+
+  if (!hasSuggestions) return null;
 
   return (
     <div className={`bg-[#1a1f2c] rounded-lg p-4 ${className}`}>

@@ -3,15 +3,14 @@ import { supabase } from './supabaseClient';
 import * as tradeService from './services/tradeService';
 
 // Re-export type definitions/interfaces so that other files importing from tradingApi get them
-export type { PagedTradesResult, PagedTradesOptions, ImportRecord, BulkImportResult } from './services/tradeService';
+export type { ImportRecord, BulkImportResult } from './services/tradeService';
 
 // Delegate to tradeService
 export const getRecentTrades = tradeService.getRecentTrades;
 export const getAllTrades = tradeService.getAllTrades;
-export const getPagedTrades = tradeService.getPagedTrades;
-export const getFilteredTradeMetrics = tradeService.getFilteredTradeMetrics;
 export const addTrade = tradeService.addTrade;
 export const updateTrade = tradeService.updateTrade;
+export const updateTradesBulk = tradeService.updateTradesBulk;
 export const deleteTrade = tradeService.deleteTrade;
 export const deleteTradesBulk = tradeService.deleteTradesBulk;
 export const getTradeMetrics = tradeService.getTradeMetrics;
@@ -31,7 +30,6 @@ export const getUserTags = tradeService.getUserTags;
 export const getTradeTagsById = tradeService.getTradeTagsById;
 export const updateTag = tradeService.updateTag;
 export const deleteTag = tradeService.deleteTag;
-export const getExistingTradeKeys = tradeService.getExistingTradeKeys;
 export const bulkInsertTrades = tradeService.bulkInsertTrades;
 export const getTradingAccounts = tradeService.getTradingAccounts;
 export const deleteTradingAccount = tradeService.deleteTradingAccount;
@@ -44,7 +42,8 @@ export const deleteImportRecord = tradeService.deleteImportRecord;
  * Adds a new trading account.
  */
 export async function addTradingAccount(
-  account: Omit<TradingAccount, 'id' | 'created_at' | 'updated_at' | 'balance' | 'connection_status' | 'last_sync'>
+  account: Pick<TradingAccount, 'name' | 'type' | 'platform' | 'connection_type'>
+    & Partial<Pick<TradingAccount, 'account_number' | 'server_name' | 'password' | 'initial_balance'>>
 ): Promise<TradingAccount> {
   const { data: { session } } = await supabase.auth.getSession();
   const token = session?.access_token;

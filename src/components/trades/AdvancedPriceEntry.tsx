@@ -119,7 +119,7 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
   };
   
   // Handle using market price
-  const useMarketPrice = (field: 'entry' | 'exit') => {
+  const applyMarketPrice = (field: 'entry' | 'exit') => {
     if (!marketPrice) return;
     
     if (field === 'entry') {
@@ -231,7 +231,7 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => useMarketPrice('entry')}
+                onClick={() => applyMarketPrice('entry')}
                 disabled={!marketPrice}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all ${
                   marketPrice
@@ -264,7 +264,7 @@ const AdvancedPriceEntry: React.FC<AdvancedPriceEntryProps> = ({
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => useMarketPrice('exit')}
+                onClick={() => applyMarketPrice('exit')}
                 disabled={!marketPrice}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all ${
                   marketPrice

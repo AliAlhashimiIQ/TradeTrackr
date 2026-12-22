@@ -117,7 +117,7 @@ const DashboardPerformanceOverview: React.FC<DashboardPerformanceOverviewProps> 
           <div className="h-80">
             <EquityCurve 
               data={formattedEquityData}
-              type={chartType}
+
               initialCapital={initialCapital}
             />
           </div>

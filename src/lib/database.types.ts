@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_journals: {
+        Row: {
+          chart_url: string | null
+          confidence_rating: number | null
+          created_at: string
+          daily_goal: string | null
+          date: string
+          discipline_grade: string | null
+          economic_notes: string | null
+          id: string
+          key_levels: string | null
+          market_bias: string | null
+          post_market_reflection: string | null
+          rules_checklist: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chart_url?: string | null
+          confidence_rating?: number | null
+          created_at?: string
+          daily_goal?: string | null
+          date: string
+          discipline_grade?: string | null
+          economic_notes?: string | null
+          id?: string
+          key_levels?: string | null
+          market_bias?: string | null
+          post_market_reflection?: string | null
+          rules_checklist?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          chart_url?: string | null
+          confidence_rating?: number | null
+          created_at?: string
+          daily_goal?: string | null
+          date?: string
+          discipline_grade?: string | null
+          economic_notes?: string | null
+          id?: string
+          key_levels?: string | null
+          market_bias?: string | null
+          post_market_reflection?: string | null
+          rules_checklist?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       economic_calendar_cache: {
         Row: {
           cached_at: string | null
@@ -32,6 +83,135 @@ export type Database = {
           data?: Json
           date_key?: string
           id?: string
+        }
+        Relationships: []
+      }
+      backtest_sessions: {
+        Row: {
+          active_trade: Json | null
+          created_at: string | null
+          current_balance: number
+          current_index: number
+          description: string | null
+          drawings: Json | null
+          id: string
+          indicators_config: Json | null
+          initial_balance: number
+          name: string
+          pending_orders: Json | null
+          start_date: string
+          strategy: string | null
+          symbol: string
+          timeframe: string
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          active_trade?: Json | null
+          created_at?: string | null
+          current_balance?: number
+          current_index?: number
+          description?: string | null
+          drawings?: Json | null
+          id?: string
+          indicators_config?: Json | null
+          initial_balance?: number
+          name: string
+          pending_orders?: Json | null
+          start_date: string
+          strategy?: string | null
+          symbol: string
+          timeframe: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          active_trade?: Json | null
+          created_at?: string | null
+          current_balance?: number
+          current_index?: number
+          description?: string | null
+          drawings?: Json | null
+          id?: string
+          indicators_config?: Json | null
+          initial_balance?: number
+          name?: string
+          pending_orders?: Json | null
+          start_date?: string
+          strategy?: string | null
+          symbol?: string
+          timeframe?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      backtest_trades: {
+        Row: {
+          close_reason: string | null
+          created_at: string | null
+          entry_price: number
+          entry_time: string
+          exit_price: number
+          exit_time: string
+          id: string
+          notes: string | null
+          pips: number | null
+          profit_loss: number
+          quantity: number
+          r_multiple: number | null
+          risk_amount: number | null
+          risk_percent: number | null
+          session_id: string
+          stop_loss: number | null
+          symbol: string
+          take_profit: number | null
+          type: string
+          user_id: string | null
+        }
+        Insert: {
+          close_reason?: string | null
+          created_at?: string | null
+          entry_price: number
+          entry_time: string
+          exit_price: number
+          exit_time: string
+          id?: string
+          notes?: string | null
+          pips?: number | null
+          profit_loss?: number
+          quantity?: number
+          r_multiple?: number | null
+          risk_amount?: number | null
+          risk_percent?: number | null
+          session_id: string
+          stop_loss?: number | null
+          symbol: string
+          take_profit?: number | null
+          type: string
+          user_id?: string | null
+        }
+        Update: {
+          close_reason?: string | null
+          created_at?: string | null
+          entry_price?: number
+          entry_time?: string
+          exit_price?: number
+          exit_time?: string
+          id?: string
+          notes?: string | null
+          pips?: number | null
+          profit_loss?: number
+          quantity?: number
+          r_multiple?: number | null
+          risk_amount?: number | null
+          risk_percent?: number | null
+          session_id?: string
+          stop_loss?: number | null
+          symbol?: string
+          take_profit?: number | null
+          type?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -443,6 +623,7 @@ export type Database = {
           connection_type: string | null
           created_at: string | null
           id: string
+          initial_balance: number | null
           last_sync: string | null
           name: string
           password: string | null
@@ -459,6 +640,7 @@ export type Database = {
           connection_type?: string | null
           created_at?: string | null
           id?: string
+          initial_balance?: number | null
           last_sync?: string | null
           name: string
           password?: string | null
@@ -475,6 +657,7 @@ export type Database = {
           connection_type?: string | null
           created_at?: string | null
           id?: string
+          initial_balance?: number | null
           last_sync?: string | null
           name?: string
           password?: string | null

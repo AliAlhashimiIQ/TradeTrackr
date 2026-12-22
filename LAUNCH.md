@@ -11,8 +11,9 @@ The steps to take TradeTrackr from this repository to taking payments. Do them i
    3. `supabase/add_backtesting_schema.sql`
    4. `supabase/migrations/20261221_billing_and_plan_limits.sql` (plan limits, and stops users changing their own plan)
    5. `supabase/migrations/20261222_feature_waitlist.sql`
+   6. `supabase/migrations/20261223_app_tables.sql` (setups, journal, starting balances and chart replay; without it, saving any of these fails)
 
-   Both migration files are safe to run twice.
+   The three migration files are safe to run twice. **Already have a live database? Run file 6 there too.**
 3. **Authentication → URL Configuration**:
    - Set **Site URL** to `https://yourdomain.com`.
    - Add `https://yourdomain.com/**` to **Redirect URLs**.
@@ -80,7 +81,7 @@ Paid plans list the AI coach and broker sync as features. Don't take live paymen
    - Generate `DB_ENCRYPTION_KEY` and `CRON_SECRET` with `openssl rand -hex 32`.
    - Don't change `DB_ENCRYPTION_KEY` after launch, or saved broker passwords can't be read.
 3. **Settings → Domains**: add your domain.
-4. `vercel.json` schedules the weekly digest for Mondays at 08:00 UTC. Vercel sends `CRON_SECRET` automatically. Users who turn off "Weekly performance report" in Settings don't get it.
+4. `vercel.json` schedules the weekly digest for Mondays at 08:00 UTC. Vercel sends `CRON_SECRET` automatically. Users who turn off "Weekly report" in Settings don't get it.
 
 ## 5. Legal and business
 
@@ -103,6 +104,6 @@ Paid plans list the AI coach and broker sync as features. Don't take live paymen
 
 ## Known gaps
 
-- **Chart replay** is in early access: `/backtesting` is a practice demo with a waitlist. Signups go to the `feature_waitlist` table. Pricing and the landing page call it early access. Change that copy when full replay ships.
+- **Chart replay** needs prices. Without `TWELVE_DATA_API_KEY` it uses Yahoo, which only goes back a few days for 1-minute candles and about two months for 5 to 15-minute ones. Gold and silver then come from futures, and the page says so. Before launch, open one session for each market you advertise and check that candles load.
 - **public/uploads** holds about 228 MB of `.webm` videos. They are publicly served and nothing in the app links to them. Review and remove them if they aren't meant to be public.
 - `npm run lint` fails because of an older ESLint config, so it doesn't run in the build. Fix it when there's time.

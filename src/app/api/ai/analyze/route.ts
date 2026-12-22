@@ -1,3 +1,4 @@
+import { OPENAI_MODEL } from '@/lib/openaiModel';
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, checkRateLimit, rateLimitExceeded } from '@/lib/apiAuth';
 import { requireFeature } from '@/lib/planServer';
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
         'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: 'gpt-3.5-turbo',
+        model: OPENAI_MODEL,
         messages: [
           { role: 'system', content: 'You are a professional trading coach AI. Respond in JSON.' },
           { role: 'user', content: prompt },

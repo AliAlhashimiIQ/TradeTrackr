@@ -4,7 +4,7 @@ import { SUPPORT_EMAIL } from '@/lib/site'
 import { TRIAL_DAYS } from '@/lib/plans'
 
 export const metadata: Metadata = {
-  title: 'Refund Policy · TradeTrackr',
+  title: 'Refund Policy | TradeTrackr',
   description: 'Free trial, cancellation and refunds for TradeTrackr subscriptions.',
   alternates: { canonical: '/refunds' },
 }
@@ -22,7 +22,7 @@ export default function RefundsPage() {
 
       <h2>Cancelling</h2>
       <p>
-        Cancel any time in Settings → Billing → Manage billing. Your plan stays active until the end of the period you have paid for and then
+        Cancel any time in Settings, under Plan and billing, with the Manage billing button. Your plan stays active until the end of the period you have paid for and then
         moves to Free. Your trades are not deleted.
       </p>
 
