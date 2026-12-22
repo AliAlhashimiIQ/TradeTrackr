@@ -22,7 +22,7 @@ Tailwind palettes in `tailwind.config.js`.
 | Hairline | `var(--hairline)`, `var(--card-border)` | Dividers, borders |
 | Text | `var(--foreground)`, `var(--fg-muted)`, `var(--fg-subtle)` | Primary, secondary, tertiary |
 | Brand (azure) | `brand-*` (600 = `#0070db`) | Primary actions, focus, selection |
-| Gain | `gain-*`, `var(--gain)` | Positive money only |
+| Gain | `gain-*`, `var(--gain)`, `var(--gain-text)` | Positive money only. Fills and lines use `--gain`; text uses `--gain-text`, which is dark enough to read on white |
 | Loss | `loss-*`, `var(--loss)` | Negative money and broken rules only |
 | Warning | `amber-*` | Limits close to breach, mistakes |
 
@@ -37,7 +37,7 @@ Colorblind mode swaps gain to blue and loss to orange through the same variables
   for `.tabular-nums` and `font-mono`.
 - **Schibsted Grotesk** (`font-display`, `--font-display`): `h1`, `h2` and marketing headlines only.
 - Code and IDs: `font-code`.
-- Page title: `text-[28px] leading-tight font-semibold`. Panel title: `text-[15px]`–`text-lg font-semibold`.
+- Titles come from `PageHeader` and `Panel`, so do not size them by hand.
 - Weights stop at 700. Do not use `font-black` or `font-extrabold` (both map to 700 anyway).
 
 ## Shape and depth
@@ -47,20 +47,52 @@ Colorblind mode swaps gain to blue and loss to orange through the same variables
 - Motion: 150–220ms, `ease-out` (`cubic-bezier(0.22,1,0.36,1)`). Nothing loops forever. Respect
   `prefers-reduced-motion`.
 
-## Components
+## Page parts
+
+Every signed-in screen is built from `src/components/ui/Page.tsx`. Use these before writing markup.
+
+| Part | Use |
+| --- | --- |
+| `PageShell`, `PageHeader` | Page width, title, one-line description, actions on the right |
+| `PageTabs`, `Segmented` | Sections of a page; a choice of two to six |
+| `Panel` | A titled surface. `flush` lets a table reach the edges |
+| `StatStrip` + `Stat` | Key figures on one surface split by hairlines. Never separate floating cards |
+| `EmptyNote`, `LoadError` | Nothing here yet, with the next step; could not load, with a retry |
 
 - Buttons: `.btn-primary` (one per view), `.btn-secondary`, `.btn-ghost`, `.btn-danger`. Heights 36–44px.
-- Inputs: `.input`. Labels above fields, sentence case.
-- **Ledger strip:** KPIs live in one `.card` split by hairlines (dashboard, trades, accounts), not in
-  separate floating cards with icon tiles.
-- Tables: hairline rows, right-aligned numbers, tabular figures, P&L colored text with a sign.
-- Empty states: say what is missing and give one recommended next step.
+- Forms: `FormRow` puts the label and its help beside the field on wide screens and above it on phones.
+  `.input` for fields, `Switch` for on/off, `ChipPicker` for tags, setups, mistakes and feelings.
+- `Dialog` and `ConfirmModal` for every dialog. A destructive button names what it deletes.
+- Tables: `.ledger-table`, with `.num` on number cells and `data-href` on rows that open something.
+  Hide the least important columns on phones instead of scrolling sideways.
+- Money, percent and prices go through `src/lib/format.ts`. Never format them by hand.
+- The command menu (Ctrl or Cmd + K) lists every page. Add new pages to `PAGES` in `CommandPalette.tsx`.
+
+## Charts
+
+Shared parts are in `src/components/charts/theme.tsx`.
+
+- One axis. Round ticks from `niceTicks`. Horizontal grid lines only.
+- Lines are 2px and straight between points; bars start at zero. No smoothing that invents values.
+- Two or more series need a legend. A second line is dashed, so it does not depend on color.
+- Every chart has a tooltip (`ChartTip`). Text uses the text tokens, not the series color.
+- Never draw made-up data as if it were the trader's. If prices come from a stand-in market, say so.
 
 ## Signature moves
 
-1. **Discipline receipt** (landing): an itemized receipt of what broken rules cost, with a torn edge.
-2. **Ledger strip** (app): one surface, hairline-divided metrics.
+1. **The receipt** (`MistakeReceipt`): what broken rules cost, itemised, with a torn edge. It is the one bold
+   element, so nothing else competes with it. It appears on the dashboard, analytics, landing, sign-in and
+   weekly email. On public pages it carries the word "Example".
+2. **The ledger strip**: one surface, figures split by hairlines.
 3. **Color means money.** Green and red appear only on signed money, P&L days and rule warnings.
+
+## Public pages
+
+- Show the product. `ProductShot` displays a real screen in the visitor's theme, with a separate phone
+  capture so the text stays readable. The files are in `public/product`, taken with example trades.
+- The shots and `src/lib/exampleReceipt.ts` show the same account. Update them together.
+- One entrance only: the receipt prints when the landing page opens. Sections do not fade in.
+- Say which plan a feature belongs to, next to the feature.
 
 ## Copy rules
 
@@ -78,4 +110,6 @@ Colorblind mode swaps gain to blue and loss to orange through the same variables
 - `animate-pulse` / `animate-ping` / `animate-bounce` on static content
 - Uppercase, widely tracked micro labels on everything
 - Title Case Buttons And Headings
+- Small labels above headings, text joined with middle dots, arrows on buttons
+- Shortcuts, settings or buttons that do nothing
 - More than one primary button in a view

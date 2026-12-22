@@ -116,7 +116,7 @@ export default function ChipPicker({ noun, value, options, onChange, single = fa
               {value.length > 1 && <span className="shrink-0 text-[var(--fg-subtle)]">+{value.length - 1}</span>}
             </>
           ) : (
-            <span className="text-[var(--fg-subtle)] opacity-60 group-hover/cell:opacity-100">{empty}</span>
+            <span className="text-[var(--fg-subtle)] group-hover/cell:text-[var(--foreground)]">{empty}</span>
           )}
         </PopoverButton>
         {panel}

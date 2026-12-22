@@ -87,5 +87,5 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocal
 export function moneyTone(value: number | null | undefined): string {
   const n = Number(value) || 0;
   if (Math.abs(n) < 0.005) return 'text-[var(--foreground)]';
-  return n > 0 ? 'text-[var(--gain)]' : 'text-[var(--loss)]';
+  return n > 0 ? 'text-[var(--gain-text)]' : 'text-[var(--loss)]';
 }

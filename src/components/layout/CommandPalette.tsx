@@ -62,6 +62,7 @@ export default function CommandPalette() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setQuery('');
         setOpen(shown => !shown);
       }
     };

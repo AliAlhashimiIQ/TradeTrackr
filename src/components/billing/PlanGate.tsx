@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
+import ProductShot from '@/components/marketing/ProductShot';
+import { SHOTS } from '@/components/marketing/shots';
 import { usePlan } from '@/hooks/usePlan';
 import { startCheckout } from '@/lib/billingClient';
 import { FEATURE_LABELS, PLANS, TRIAL_DAYS, planForFeature, type Feature } from '@/lib/plans';
@@ -15,6 +17,13 @@ const FEATURE_PITCH: Record<Feature, string> = {
   whatIf: 'See your equity curve with the rule-breaking trades taken out, and what those habits cost you.',
   aiCoach: 'Get a plain-language read on your patterns: when you overtrade, which setups pay and which habits cost money.',
   backtesting: 'Replay past sessions one candle at a time and practise your setups without risking an account.',
+};
+
+/** What the page looks like on the plan, for features that have a screen of their own. */
+const FEATURE_SHOT: Partial<Record<Feature, (typeof SHOTS)[keyof typeof SHOTS]>> = {
+  propFirm: SHOTS.prop,
+  whatIf: SHOTS.whatif,
+  backtesting: SHOTS.replay,
 };
 
 interface PlanGateProps {
@@ -35,6 +44,7 @@ export function PlanGate({ feature, children, variant = 'card', className = '' }
 
 export function UpgradeCard({ feature, variant = 'card', className = '' }: Omit<PlanGateProps, 'children'>) {
   const needed = PLANS[planForFeature(feature)];
+  const shot = FEATURE_SHOT[feature];
   const [busy, setBusy] = useState(false);
 
   const onUpgrade = async () => {
@@ -80,6 +90,14 @@ export function UpgradeCard({ feature, variant = 'card', className = '' }: Omit<
           ${needed.monthly} a month after the trial. Cancel any time before it ends and you pay nothing.
         </p>
       </div>
+      {shot && (
+        <figure className="mt-8 border-t border-[var(--hairline)] pt-6">
+          <figcaption className="mb-4 text-[13px] text-[var(--fg-subtle)]">What it looks like, with example trades</figcaption>
+          <div className="max-w-[960px] overflow-hidden rounded-[10px] border border-[var(--card-border)]">
+            <ProductShot {...shot} />
+          </div>
+        </figure>
+      )}
     </div>
   );
 }

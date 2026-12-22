@@ -53,7 +53,7 @@ export default function BreakdownTable({ rows, nameLabel, empty, limit }: {
               </td>
               <td className="num">{row.trades}</td>
               <td className="num">{percent(row.winRate, 0)}</td>
-              <td className="num font-semibold" style={{ color: row.pnL > 0 ? 'var(--gain)' : row.pnL < 0 ? 'var(--loss)' : 'var(--foreground)' }}>{pnl(row.pnL)}</td>
+              <td className="num font-semibold" style={{ color: row.pnL > 0 ? 'var(--gain-text)' : row.pnL < 0 ? 'var(--loss)' : 'var(--foreground)' }}>{pnl(row.pnL)}</td>
             </tr>
           ))}
         </tbody>

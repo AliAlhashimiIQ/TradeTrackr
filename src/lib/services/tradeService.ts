@@ -3,6 +3,10 @@ import { Trade, TradeMetrics, OpenPosition, ChartData, TradeNote, TradingAccount
 import { sanitizeTradeInput } from '../sanitize';
 import { chunk, fetchAllRows } from '../fetchAllRows';
 import { tradeKey, shiftedTradeKey } from '../tradeKey';
+import type { Database } from '../database.types';
+
+type TradeInsert = Database['public']['Tables']['trades']['Insert'];
+type TradeUpdate = Database['public']['Tables']['trades']['Update'];
 
 const lastBulkOperations: number[] = [];
 
@@ -183,7 +187,7 @@ export async function addTrade(trade: Trade): Promise<Trade> {
 
     const { data, error } = await supabase
       .from('trades')
-      .insert([tradeData as any]) // eslint-disable-line @typescript-eslint/no-explicit-any
+      .insert([tradeData as TradeInsert])
       .select()
       .single();
 
@@ -260,7 +264,7 @@ export async function updateTrade(trade: Trade): Promise<Trade> {
 
     const { data, error } = await supabase
       .from('trades')
-      .update(tradeData as any) // eslint-disable-line @typescript-eslint/no-explicit-any
+      .update(tradeData as TradeUpdate)
       .eq('id', trade.id)
       .select()
       .single();

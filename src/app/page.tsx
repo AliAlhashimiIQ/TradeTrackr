@@ -5,6 +5,7 @@ import { PricingCards } from '@/components/billing/PricingCards'
 import MistakeReceipt from '@/components/dashboard/MistakeReceipt'
 import ProductShot from '@/components/marketing/ProductShot'
 import RedirectSignedIn from '@/components/marketing/RedirectSignedIn'
+import { SHOTS } from '@/components/marketing/shots'
 import { SiteFooter, SiteHeader } from '@/components/marketing/SiteChrome'
 import { EXAMPLE_RECEIPT } from '@/lib/exampleReceipt'
 import { PLANS, TRIAL_DAYS } from '@/lib/plans'
@@ -85,25 +86,25 @@ const FEATURES = [
     title: 'See the month you could have had',
     body: 'Take out revenge trades, moved stops or anything else you tagged, and the chart redraws your account without them. It is the quickest way to pick the one habit to fix first.',
     plan: 'The cost of each mistake is on every plan. The what-if chart is on Prop.',
-    shot: { name: 'whatif', size: { width: 1904, height: 1090 }, phoneSize: { width: 716, height: 1285 }, alt: 'What-if chart: net profit of $1,750 as it happened, and $5,018 without the trades that broke a rule.' },
+    shot: SHOTS.whatif,
   },
   {
     title: 'Know how much you can lose today',
     body: 'Pick your firm and account size. You see your profit target, what is left of the daily loss limit and what is left before the account is gone. You can also try a challenge with your own win rate before you pay for one.',
     plan: 'On the Prop plan.',
-    shot: { name: 'prop', size: { width: 1904, height: 648 }, phoneSize: { width: 716, height: 911 }, alt: 'Progress on an FTMO 100K challenge: profit target, loss today and total loss, each against its limit.' },
+    shot: SHOTS.prop,
   },
   {
     title: 'Find the days that hurt you',
     body: 'Every day shows its result and how many trades you took. Open one to see the trades and what you wrote that evening. Bad Fridays and overtrading are easy to spot from here.',
     plan: 'On every plan.',
-    shot: { name: 'calendar', size: { width: 1904, height: 1184 }, phoneSize: { width: 716, height: 1088 }, alt: 'Monthly calendar with the profit or loss and the number of trades on each day, and a total for each week.' },
+    shot: SHOTS.calendar,
   },
   {
     title: 'Practise on the past',
     body: 'Go back to any day the price feed covers and step through it one candle at a time. Place orders with a stop and a target, and find out in an evening if a setup works.',
     plan: 'On the Prop plan.',
-    shot: { name: 'replay', size: { width: 1904, height: 1168 }, phoneSize: { width: 716, height: 1023 }, alt: 'Chart replay of EURUSD on 15-minute candles with an open trade, its stop and its target.' },
+    shot: SHOTS.replay,
   },
 ]
 
